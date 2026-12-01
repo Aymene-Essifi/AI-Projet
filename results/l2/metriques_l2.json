@@ -1,0 +1,16 @@
+{
+  "questions_total": 20,
+  "questions_scored": 18,
+  "questions_unscored": 2,
+  "metrics": {
+    "text_only": {
+      "recall_at_5": 0.8055555555555556,
+      "mrr_at_10": 0.675
+    },
+    "multimodal": {
+      "recall_at_5": 0.2222222222222222,
+      "mrr_at_10": 0.23379629629629628
+    }
+  },
+  "note": "Recall@5 and MRR@10 are macro-averaged over cases with judged document/page references. Cases without authorized or unambiguous evidence are reported but not included in these metrics."
+}

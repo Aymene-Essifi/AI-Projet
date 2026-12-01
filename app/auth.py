@@ -1,0 +1,273 @@
+from __future__ import annotations
+
+import base64
+import binascii
+import hashlib
+import hmac
+import json
+import os
+import time
+from dataclasses import dataclass
+from typing import Any
+
+from app.security import AuthenticatedPrincipal, authorized_group_ids
+
+
+SESSION_COOKIE_NAME = "maintidoc_session"
+SESSION_TTL_SECONDS = 8 * 60 * 60
+_PASSWORD_HASH_ALGORITHM = "pbkdf2_sha256"
+_MIN_PASSWORD_ITERATIONS = 100_000
+_DEFAULT_PASSWORD_ITERATIONS = 260_000
+
+
+class AuthenticationConfigurationError(ValueError):
+    pass
+
+
+@dataclass(frozen=True)
+class DemoUser:
+    user_id: str
+    password_hash: str
+    groups: frozenset[str]
+
+
+def hash_password(
+    password: str,
+    *,
+    iterations: int = _DEFAULT_PASSWORD_ITERATIONS,
+) -> str:
+    if len(password) < 12:
+        raise ValueError("Demo passwords must contain at least 12 characters.")
+    if iterations < _MIN_PASSWORD_ITERATIONS:
+        raise ValueError(
+            f"Password hashing iterations must be at least {_MIN_PASSWORD_ITERATIONS}."
+        )
+    salt = os.urandom(18)
+    digest = hashlib.pbkdf2_hmac(
+        "sha256",
+        password.encode("utf-8"),
+        salt,
+        iterations,
+    )
+    return "$".join(
+        (
+            _PASSWORD_HASH_ALGORITHM,
+            str(iterations),
+            _encode_base64(salt),
+            _encode_base64(digest),
+        )
+    )
+
+
+def _encode_base64(value: bytes) -> str:
+    return base64.urlsafe_b64encode(value).decode("ascii").rstrip("=")
+
+
+def _decode_base64(value: str) -> bytes:
+    padding = "=" * (-len(value) % 4)
+    return base64.b64decode(
+        value + padding,
+        altchars=b"-_",
+        validate=True,
+    )
+
+
+def _parse_password_hash(value: str) -> tuple[int, bytes, bytes]:
+    try:
+        algorithm, raw_iterations, raw_salt, raw_digest = value.split("$")
+        iterations = int(raw_iterations)
+        salt = _decode_base64(raw_salt)
+        digest = _decode_base64(raw_digest)
+    except (ValueError, binascii.Error) as exc:
+        raise AuthenticationConfigurationError(
+            "A configured demo password hash is invalid."
+        ) from exc
+    if (
+        algorithm != _PASSWORD_HASH_ALGORITHM
+        or iterations < _MIN_PASSWORD_ITERATIONS
+        or len(salt) < 16
+        or len(digest) != hashlib.sha256().digest_size
+    ):
+        raise AuthenticationConfigurationError(
+            "A configured demo password hash is invalid."
+        )
+    return iterations, salt, digest
+
+
+def _load_demo_users(serialized_users: str) -> dict[str, DemoUser]:
+    try:
+        values = json.loads(serialized_users)
+    except json.JSONDecodeError as exc:
+        raise AuthenticationConfigurationError(
+            "DEMO_USERS_JSON must contain a JSON array."
+        ) from exc
+    if not isinstance(values, list) or not values:
+        raise AuthenticationConfigurationError(
+            "DEMO_USERS_JSON must contain at least one demo user."
+        )
+
+    users: dict[str, DemoUser] = {}
+    for value in values:
+        if not isinstance(value, dict) or set(value) != {
+            "user_id",
+            "password_hash",
+            "groups",
+        }:
+            raise AuthenticationConfigurationError(
+                "Each demo user must contain user_id, password_hash, and groups."
+            )
+        user_id = value["user_id"]
+        password_hash_value = value["password_hash"]
+        groups = value["groups"]
+        if (
+            not isinstance(user_id, str)
+            or not user_id.strip()
+            or not isinstance(password_hash_value, str)
+            or not isinstance(groups, list)
+            or not groups
+            or not all(isinstance(group, str) and group.strip() for group in groups)
+        ):
+            raise AuthenticationConfigurationError(
+                "Demo user IDs, password hashes, and access groups are required."
+            )
+        user_id = user_id.strip()
+        groups = [group.strip() for group in groups]
+        _parse_password_hash(password_hash_value)
+        if user_id in users:
+            raise AuthenticationConfigurationError(
+                f"Duplicate demo user ID: {user_id}."
+            )
+        users[user_id] = DemoUser(
+            user_id=user_id,
+            password_hash=password_hash_value,
+            groups=frozenset(groups),
+        )
+    return users
+
+
+class DemoAuthenticator:
+    """Local demo login with server-owned groups and signed session cookies."""
+
+    def __init__(self, secret: str, serialized_users: str) -> None:
+        self._secret = secret.encode("utf-8")
+        self._users: dict[str, DemoUser] = {}
+        self._configuration_error: AuthenticationConfigurationError | None = None
+        if not secret.strip():
+            self._configuration_error = AuthenticationConfigurationError(
+                "APP_AUTH_SECRET is required."
+            )
+        elif len(self._secret) < 32:
+            self._configuration_error = AuthenticationConfigurationError(
+                "APP_AUTH_SECRET must contain at least 32 bytes."
+            )
+        try:
+            self._users = _load_demo_users(serialized_users)
+        except AuthenticationConfigurationError as exc:
+            self._configuration_error = exc
+
+    def _ensure_configured(self) -> None:
+        if self._configuration_error is not None:
+            raise self._configuration_error
+        if not self._users:
+            raise AuthenticationConfigurationError(
+                "At least one demo user must be configured."
+            )
+
+    def authenticate(
+        self,
+        user_id: str,
+        password: str,
+    ) -> tuple[str, AuthenticatedPrincipal] | None:
+        self._ensure_configured()
+        user = self._users.get(user_id)
+        if user is None:
+            hashlib.pbkdf2_hmac(
+                "sha256",
+                password.encode("utf-8"),
+                b"maintidoc-demo-dummy-salt",
+                _DEFAULT_PASSWORD_ITERATIONS,
+            )
+            return None
+
+        iterations, salt, expected_digest = _parse_password_hash(user.password_hash)
+        actual_digest = hashlib.pbkdf2_hmac(
+            "sha256",
+            password.encode("utf-8"),
+            salt,
+            iterations,
+        )
+        if not hmac.compare_digest(actual_digest, expected_digest):
+            return None
+        principal = AuthenticatedPrincipal(
+            user_id=user.user_id,
+            groups=user.groups,
+        )
+        return self.issue_token(principal), principal
+
+    def issue_token(self, principal: AuthenticatedPrincipal) -> str:
+        self._ensure_configured()
+        groups = authorized_group_ids(principal)
+        user = self._users.get(principal.user_id)
+        if user is None or not groups.issubset(user.groups):
+            raise PermissionError(
+                "A session can only be issued for the configured user groups."
+            )
+        payload = {
+            "user_id": principal.user_id,
+            "groups": sorted(groups),
+            "exp": int(time.time()) + SESSION_TTL_SECONDS,
+        }
+        encoded_payload = _encode_base64(
+            json.dumps(payload, separators=(",", ":"), sort_keys=True).encode("utf-8")
+        )
+        signature = hmac.new(
+            self._secret,
+            encoded_payload.encode("ascii"),
+            hashlib.sha256,
+        ).digest()
+        return f"{encoded_payload}.{_encode_base64(signature)}"
+
+    def verify_token(self, token: str) -> AuthenticatedPrincipal | None:
+        self._ensure_configured()
+        try:
+            encoded_payload, encoded_signature = token.split(".")
+            supplied_signature = _decode_base64(encoded_signature)
+            payload_bytes = _decode_base64(encoded_payload)
+            expected_signature = hmac.new(
+                self._secret,
+                encoded_payload.encode("ascii"),
+                hashlib.sha256,
+            ).digest()
+            if not hmac.compare_digest(supplied_signature, expected_signature):
+                return None
+            payload: Any = json.loads(payload_bytes.decode("utf-8"))
+        except (ValueError, UnicodeDecodeError, binascii.Error):
+            return None
+
+        if not isinstance(payload, dict):
+            return None
+        user_id = payload.get("user_id")
+        groups = payload.get("groups")
+        expires_at = payload.get("exp")
+        if (
+            not isinstance(user_id, str)
+            or not isinstance(groups, list)
+            or not all(isinstance(group, str) for group in groups)
+            or not isinstance(expires_at, int)
+            or isinstance(expires_at, bool)
+            or expires_at <= int(time.time())
+        ):
+            return None
+        if user_id not in self._users:
+            return None
+        principal = AuthenticatedPrincipal(
+            user_id=user_id,
+            groups=frozenset(groups),
+        )
+        try:
+            authorized_group_ids(principal)
+        except PermissionError:
+            return None
+        if not principal.groups.issubset(self._users[user_id].groups):
+            return None
+        return principal

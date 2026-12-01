@@ -1,0 +1,259 @@
+from __future__ import annotations
+
+import base64
+import io
+import json
+import tempfile
+import unittest
+from pathlib import Path
+
+from fastapi import HTTPException
+from fastapi.testclient import TestClient
+from PIL import Image
+from starlette.requests import Request
+
+from app.auth import hash_password
+from app.main import create_app, require_authenticated_principal
+from app.retrieval import RetrievalIndex
+from app.security import AuthenticatedPrincipal
+from app.settings import Settings
+from ingestion.pdf_ingestion import DocumentBlock
+
+
+def _png() -> bytes:
+    image = Image.new("RGB", (20, 20), "orange")
+    output = io.BytesIO()
+    image.save(output, format="PNG")
+    return output.getvalue()
+
+
+class SearchApiTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.temporary_directory = tempfile.TemporaryDirectory()
+        self.index = RetrievalIndex(
+            Path(self.temporary_directory.name) / "api.sqlite3",
+        )
+        self.index.index_document(
+            [
+                DocumentBlock(
+                    document_id="DOC-PMP-001",
+                    version="1.0",
+                    page=3,
+                    element_id="alarm:PMP-A01",
+                    block_type="text",
+                    text="Débit de transfert absent.",
+                    access_groups=["GRP-PMP"],
+                    page_image=_png(),
+                )
+            ]
+        )
+        offline_configuration = Settings(
+            app_env="test",
+            app_auth_secret="test-authentication-secret-32-bytes",
+            demo_users_json=json.dumps(
+                [
+                    {
+                        "user_id": "USR-PMP",
+                        "password_hash": hash_password(
+                            "test-password",
+                            iterations=100_000,
+                        ),
+                        "groups": ["GRP-PMP"],
+                    }
+                ]
+            ),
+            vlm_api_base_url="",
+            vlm_model="",
+            vlm_api_key="",
+            vlm_max_image_bytes=None,
+            vlm_max_context_chars=None,
+            vlm_max_output_tokens=None,
+        )
+        self.application = create_app(
+            self.index,
+            configuration=offline_configuration,
+        )
+
+    def tearDown(self) -> None:
+        self.temporary_directory.cleanup()
+
+    def test_search_requires_an_authenticated_principal(self) -> None:
+        response = TestClient(self.application).post(
+            "/search",
+            json={"question": "débit"},
+        )
+
+        self.assertEqual(response.status_code, 401)
+
+    def test_search_returns_cited_results_for_trusted_principal(self) -> None:
+        principal = AuthenticatedPrincipal(
+            user_id="USR-PMP",
+            groups=frozenset({"GRP-PMP"}),
+        )
+        self.application.dependency_overrides[
+            require_authenticated_principal
+        ] = lambda: principal
+
+        response = TestClient(self.application).post(
+            "/search",
+            json={"question": "débit absent"},
+        )
+
+        self.assertEqual(response.status_code, 200)
+        body = response.json()
+        self.assertEqual(body["status"], "evidence_found")
+        self.assertEqual(body["results"][0]["document_id"], "DOC-PMP-001")
+        self.assertEqual(body["results"][0]["page"], 3)
+        self.assertEqual(body["results"][0]["element_id"], "alarm:PMP-A01")
+        self.assertNotIn("access_groups", body["results"][0])
+
+    def test_search_rejects_unscoped_principals_and_malformed_images(self) -> None:
+        request = Request(
+            {
+                "type": "http",
+                "state": {
+                    "principal": AuthenticatedPrincipal(
+                        user_id="USR-EMPTY",
+                        groups=frozenset(),
+                    )
+                },
+            }
+        )
+        with self.assertRaises(HTTPException) as error:
+            require_authenticated_principal(request)
+        self.assertEqual(error.exception.status_code, 403)
+
+        principal = AuthenticatedPrincipal(
+            user_id="USR-PMP",
+            groups=frozenset({"GRP-PMP"}),
+        )
+        self.application.dependency_overrides[
+            require_authenticated_principal
+        ] = lambda: principal
+        malformed = TestClient(self.application).post(
+            "/search",
+            json={
+                "image_base64": base64.b64encode(b"not an image").decode("ascii"),
+                "image_media_type": "image/png",
+            },
+        )
+        self.assertEqual(malformed.status_code, 422)
+
+    def test_search_rejects_client_supplied_access_identity(self) -> None:
+        response = TestClient(self.application).post(
+            "/search",
+            headers={"X-User-Id": "USR-PMP", "X-Access-Groups": "GRP-PMP"},
+            json={"question": "débit"},
+        )
+
+        self.assertEqual(response.status_code, 401)
+
+    def test_demo_login_sets_signed_http_only_session_cookie(self) -> None:
+        client = TestClient(self.application)
+        response = client.post(
+            "/auth/login",
+            json={
+                "user_id": "USR-PMP",
+                "password": "test-password",
+                "groups": ["GRP-CMP"],
+            },
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.json()["authenticated"])
+        self.assertTrue(response.cookies.get("maintidoc_session"))
+        self.assertIn("httponly", response.headers["set-cookie"].lower())
+        current_user = client.get("/auth/me")
+        self.assertEqual(
+            current_user.json(),
+            {"user_id": "USR-PMP", "groups": ["GRP-PMP"]},
+        )
+        self.assertEqual(
+            client.post("/auth/logout").json(),
+            {"authenticated": False},
+        )
+        self.assertEqual(client.get("/auth/me").status_code, 401)
+
+    def test_demo_login_rejects_invalid_password(self) -> None:
+        response = TestClient(self.application).post(
+            "/auth/login",
+            json={"user_id": "USR-PMP", "password": "incorrect"},
+        )
+
+        self.assertEqual(response.status_code, 401)
+
+    def test_demo_login_reports_missing_server_configuration(self) -> None:
+        configuration = Settings(
+            app_env="test",
+            app_auth_secret="",
+            demo_users_json="",
+            vlm_api_base_url="",
+            vlm_model="",
+            vlm_api_key="",
+            vlm_max_image_bytes=None,
+            vlm_max_context_chars=None,
+            vlm_max_output_tokens=None,
+        )
+        application = create_app(self.index, configuration=configuration)
+
+        response = TestClient(application).post(
+            "/auth/login",
+            json={"user_id": "USR-PMP", "password": "test-password"},
+        )
+
+        self.assertEqual(response.status_code, 503)
+
+    def test_homepage_serves_the_demo_interface(self) -> None:
+        response = TestClient(self.application).get("/")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("MaintiDoc", response.text)
+
+    def test_ask_returns_an_extractive_answer_and_verified_citation_offline(self) -> None:
+        principal = AuthenticatedPrincipal(
+            user_id="USR-PMP",
+            groups=frozenset({"GRP-PMP"}),
+        )
+        self.application.dependency_overrides[
+            require_authenticated_principal
+        ] = lambda: principal
+
+        response = TestClient(self.application).post(
+            "/ask",
+            json={"question": "débit absent"},
+        )
+
+        self.assertEqual(response.status_code, 200)
+        body = response.json()
+        self.assertEqual(body["status"], "answered")
+        self.assertEqual(body["mode"], "extractive")
+        self.assertEqual(
+            body["citations"][0],
+            {
+                "document_id": "DOC-PMP-001",
+                "version": "1.0",
+                "page": 3,
+                "element_id": "alarm:PMP-A01",
+            },
+        )
+
+    def test_ask_abstains_when_no_authorized_evidence_exists(self) -> None:
+        principal = AuthenticatedPrincipal(
+            user_id="USR-PMP",
+            groups=frozenset({"GRP-PMP"}),
+        )
+        self.application.dependency_overrides[
+            require_authenticated_principal
+        ] = lambda: principal
+        response = TestClient(self.application).post(
+            "/ask",
+            json={"question": "information sans correspondance XYZQ"},
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["status"], "insufficient_evidence")
+        self.assertEqual(response.json()["citations"], [])
+
+
+if __name__ == "__main__":
+    unittest.main()

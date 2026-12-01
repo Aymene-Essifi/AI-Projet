@@ -1,0 +1,12 @@
+{
+  "RapidOCR": {
+    "pages": 4,
+    "mean_cer": 0.728665,
+    "mean_seconds_per_page": 8.9697
+  },
+  "EasyOCR": {
+    "pages": 4,
+    "mean_cer": 0.70537,
+    "mean_seconds_per_page": 34.1147
+  }
+}

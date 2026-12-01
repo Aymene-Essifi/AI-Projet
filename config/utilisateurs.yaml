@@ -1,0 +1,15 @@
+utilisateurs:
+  - utilisateur: tech_pompes
+    groupes:
+      - grp_pompes
+  - utilisateur: tech_compresseurs
+    groupes:
+      - grp_compresseurs
+  - utilisateur: responsable
+    groupes:
+      - grp_pompes
+      - grp_compresseurs
+      - grp_responsables
+  - utilisateur: sous_traitant
+    groupes:
+      - grp_soustraitants

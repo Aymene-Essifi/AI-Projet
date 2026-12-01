@@ -1,0 +1,72 @@
+{
+  "dataset_id": "maintidoc-univers-synthetique",
+  "universe_version": "1.0",
+  "seed": 20261028,
+  "target_example_count": 1200,
+  "split_counts": {
+    "train": 960,
+    "val": 120,
+    "test": 120
+  },
+  "easy_negative_count": 360,
+  "easy_negative_ratio": 0.3,
+  "train_family_id": "PMP",
+  "evaluation_family_id": "CMP",
+  "held_out_train_model_ids": [
+    "PMP-M02"
+  ],
+  "documents_by_split": {
+    "train": [
+      "MDOC-ALM-PMP-A01",
+      "MDOC-ALM-PMP-A02",
+      "MDOC-ALM-PMP-A03",
+      "MDOC-ALM-PMP-A04",
+      "MDOC-CONFLICT-PMP-A03",
+      "MDOC-PART-PMP-P01",
+      "MDOC-PART-PMP-P02",
+      "MDOC-PART-PMP-P03",
+      "MDOC-PART-PMP-P04",
+      "MDOC-PART-PMP-P05",
+      "MDOC-PLATE-PMP-M01",
+      "MDOC-PLATE-PMP-M02",
+      "MDOC-PMP-001",
+      "MDOC-PMP-ARCHIVE-001",
+      "MDOC-PROC-PMP-PROC-DRAFT-TICKET",
+      "MDOC-PROC-PMP-PROC-HANDLE-UNCERTAINTY",
+      "MDOC-PROC-PMP-PROC-IDENTIFY-MODEL",
+      "MDOC-PROC-PMP-PROC-READ-ALARM"
+    ],
+    "val": [
+      "MDOC-ABSENT-CMP-A01",
+      "MDOC-ALM-CMP-A01",
+      "MDOC-ALM-CMP-A04",
+      "MDOC-CONFLICT-CMP-A01",
+      "MDOC-PART-CMP-P04",
+      "MDOC-PLATE-CMP-M01",
+      "MDOC-PLATE-CMP-M02",
+      "MDOC-PROC-CMP-PROC-DRAFT-TICKET",
+      "MDOC-PROC-CMP-PROC-HANDLE-UNCERTAINTY",
+      "MDOC-PROC-CMP-PROC-IDENTIFY-MODEL",
+      "MDOC-REF-001"
+    ],
+    "test": [
+      "MDOC-ALM-CMP-A02",
+      "MDOC-ALM-CMP-A03",
+      "MDOC-CMP-001",
+      "MDOC-PART-CMP-P01",
+      "MDOC-PART-CMP-P02",
+      "MDOC-PART-CMP-P03",
+      "MDOC-PART-CMP-P05",
+      "MDOC-PROC-CMP-PROC-READ-ALARM",
+      "MDOC-SCN-VISUAL-AMB-01",
+      "MDOC-SCN-VISUAL-RED-02",
+      "MDOC-UNIVERSE-INDEX-001"
+    ]
+  },
+  "anchors_by_split": {
+    "train": 26,
+    "val": 17,
+    "test": 12
+  },
+  "note": "Train positif limité à la famille configurée ; val et test partagent la famille d'évaluation mais ont des documents disjoints."
+}

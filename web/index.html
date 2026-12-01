@@ -1,0 +1,562 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#123b35">
+    <title>MaintiDoc — assistant documentaire</title>
+    <style>
+      :root {
+        color-scheme: light;
+        font-family: "Segoe UI", Arial, sans-serif;
+        color: #172522;
+        background: #f3f6f4;
+        font-synthesis: none;
+      }
+
+      * { box-sizing: border-box; }
+
+      body { margin: 0; min-width: 320px; }
+
+      header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        padding: 1rem max(1.25rem, calc((100% - 980px) / 2));
+        color: #fff;
+        background: #123b35;
+      }
+
+      header h1 { margin: 0; font-size: 1.15rem; }
+      header p { margin: .25rem 0 0; color: #c9ded8; font-size: .88rem; }
+
+      main { width: min(100% - 2rem, 850px); margin: 2rem auto; }
+
+      .card {
+        margin-bottom: 1rem;
+        padding: clamp(1rem, 3vw, 1.5rem);
+        border: 1px solid #dce5e0;
+        border-radius: 14px;
+        background: #fff;
+        box-shadow: 0 5px 18px #18342a0d;
+      }
+
+      h2 { margin: 0 0 1rem; font-size: 1.15rem; }
+      label { display: block; margin: .85rem 0 .35rem; font-weight: 600; }
+      input, textarea, button { font: inherit; }
+
+      input[type="text"], input[type="password"], textarea, input[type="file"] {
+        width: 100%;
+        padding: .7rem .75rem;
+        border: 1px solid #bbc9c1;
+        border-radius: 8px;
+        background: #fff;
+      }
+
+      textarea { min-height: 110px; resize: vertical; }
+
+      button {
+        min-height: 42px;
+        padding: .65rem 1rem;
+        border: 0;
+        border-radius: 8px;
+        color: #fff;
+        background: #176b58;
+        font-weight: 650;
+        cursor: pointer;
+      }
+
+      button:hover { background: #105544; }
+      button:focus-visible, input:focus-visible, textarea:focus-visible {
+        outline: 3px solid #f1b84b;
+        outline-offset: 2px;
+      }
+
+      button.secondary { color: #174239; background: #e2eee8; }
+      .actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1rem; }
+      .hint { color: #53645d; font-size: .9rem; line-height: 1.5; }
+      .notice { margin: 0 0 1rem; color: #79431c; }
+      .error { color: #a12622; }
+      .result-answer { white-space: pre-wrap; line-height: 1.65; }
+      .citation-list, .evidence-list { padding-left: 1.25rem; }
+      .citation-list li, .evidence-list li { margin: .5rem 0; overflow-wrap: anywhere; }
+      .tag {
+        display: inline-block;
+        margin: 0 .35rem .35rem 0;
+        padding: .2rem .5rem;
+        border-radius: 999px;
+        color: #174239;
+        background: #e2eee8;
+        font-size: .8rem;
+      }
+
+      [hidden] { display: none !important; }
+
+      @media (max-width: 520px) {
+        header { align-items: flex-start; }
+        header p { max-width: 24rem; }
+        main { margin-top: 1rem; }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div>
+        <h1>MaintiDoc</h1>
+        <p>Assistant documentaire de maintenance — corpus synthétique</p>
+      </div>
+      <button id="logout-button" class="secondary" type="button" hidden>Déconnexion</button>
+    </header>
+
+    <main>
+      <p class="notice">
+        Prototype pédagogique : il ne diagnostique pas une panne et ne remplace pas
+        les procédures de sécurité.
+      </p>
+      <p id="global-message" class="hint" role="status" aria-live="polite"></p>
+
+      <section id="login-panel" class="card" aria-labelledby="login-title">
+        <h2 id="login-title">Connexion de démonstration</h2>
+        <p class="hint">
+          Les comptes et leurs groupes sont définis côté serveur. Les identifiants
+          saisis ici ne permettent pas de choisir ses propres autorisations.
+        </p>
+        <form id="login-form">
+          <label for="user-id">Identifiant</label>
+          <input id="user-id" name="user_id" type="text" autocomplete="username" required maxlength="128">
+          <label for="password">Mot de passe</label>
+          <input id="password" name="password" type="password" autocomplete="current-password" required maxlength="256">
+          <div class="actions">
+            <button type="submit">Se connecter</button>
+          </div>
+        </form>
+      </section>
+
+      <section id="assistant-panel" class="card" aria-labelledby="assistant-title" hidden>
+        <h2 id="assistant-title">Recherche documentaire</h2>
+        <p id="signed-in-user" class="hint"></p>
+        <form id="question-form">
+          <label for="question">Question</label>
+          <textarea id="question" name="question" maxlength="4000" placeholder="Décrivez le symptôme ou posez une question documentaire."></textarea>
+          <label for="image">Photo (facultative)</label>
+          <input id="image" name="image" type="file" accept="image/png,image/jpeg,image/webp">
+          <div class="actions">
+            <button id="ask-button" type="submit">Rechercher et répondre</button>
+          </div>
+        </form>
+      </section>
+
+      <section id="mcp-panel" class="card" aria-labelledby="mcp-title" hidden>
+        <h2 id="mcp-title">Historique de maintenance</h2>
+        <p class="hint">
+          La lecture est contrôlée par le serveur MCP et les droits du compte.
+          Exemple de référence synthétique : EQ-001.
+        </p>
+        <form id="history-form">
+          <label for="history-equipment">Équipement</label>
+          <input id="history-equipment" type="text" value="EQ-001" required maxlength="64">
+          <div class="actions">
+            <button type="submit">Charger l’historique</button>
+          </div>
+        </form>
+        <div id="history-results" hidden>
+          <h3>Interventions</h3>
+          <ul id="intervention-list" class="evidence-list"></ul>
+          <h3>Tickets ouverts</h3>
+          <ul id="open-ticket-list" class="evidence-list"></ul>
+        </div>
+      </section>
+
+      <section id="ticket-panel" class="card" aria-labelledby="ticket-title" hidden>
+        <h2 id="ticket-title">Brouillon de ticket</h2>
+        <p class="hint">
+          La demande reste en attente jusqu’à l’approbation d’un compte autorisé.
+          La création est ensuite vérifiée et dédupliquée côté MCP.
+        </p>
+        <form id="ticket-form">
+          <label for="draft-equipment">Équipement</label>
+          <input id="draft-equipment" type="text" value="EQ-001" required maxlength="64">
+          <label for="draft-intervention">Intervention liée</label>
+          <input id="draft-intervention" type="text" value="INT-001" required maxlength="64">
+          <label for="draft-title">Titre</label>
+          <input id="draft-title" type="text" required maxlength="200">
+          <label for="draft-description">Description</label>
+          <textarea id="draft-description" required maxlength="4000"></textarea>
+          <div class="actions">
+            <button type="submit">Soumettre le brouillon</button>
+          </div>
+        </form>
+        <label for="ticket-thread-id">Identifiant à transmettre à l’approbateur</label>
+        <input id="ticket-thread-id" type="text" autocomplete="off" placeholder="UUID retourné après soumission">
+        <div class="actions">
+          <button id="load-ticket-button" class="secondary" type="button">Charger un brouillon en attente</button>
+        </div>
+        <p id="ticket-message" class="hint" role="status" aria-live="polite"></p>
+        <section id="approval-panel" aria-labelledby="approval-title" hidden>
+          <h3 id="approval-title">Vérification et approbation</h3>
+          <p class="hint">Relisez le contenu exact. Toute modification crée une nouvelle demande d’approbation.</p>
+          <form id="approval-form">
+            <label for="approval-equipment">Équipement</label>
+            <input id="approval-equipment" type="text" required maxlength="64">
+            <label for="approval-intervention">Intervention liée</label>
+            <input id="approval-intervention" type="text" required maxlength="64">
+            <label for="approval-title-input">Titre</label>
+            <input id="approval-title-input" type="text" required maxlength="200">
+            <label for="approval-description">Description</label>
+            <textarea id="approval-description" required maxlength="4000"></textarea>
+            <div class="actions">
+              <button type="submit">Approuver le contenu affiché</button>
+              <button id="reject-ticket-button" class="secondary" type="button">Refuser</button>
+            </div>
+          </form>
+        </section>
+      </section>
+
+      <section id="answer-panel" class="card" aria-labelledby="answer-title" hidden>
+        <h2 id="answer-title">Résultat</h2>
+        <p id="answer-status" class="hint"></p>
+        <p id="answer-mode" class="hint"></p>
+        <p id="answer-text" class="result-answer"></p>
+        <div id="clarification-container" hidden>
+          <strong>Précision demandée</strong>
+          <p id="clarification-text"></p>
+        </div>
+        <div>
+          <h3>Citations</h3>
+          <ul id="citation-list" class="citation-list"></ul>
+        </div>
+        <details>
+          <summary>Preuves récupérées</summary>
+          <ul id="evidence-list" class="evidence-list"></ul>
+        </details>
+      </section>
+    </main>
+
+    <script>
+      const loginPanel = document.querySelector("#login-panel");
+      const assistantPanel = document.querySelector("#assistant-panel");
+      const mcpPanel = document.querySelector("#mcp-panel");
+      const ticketPanel = document.querySelector("#ticket-panel");
+      const answerPanel = document.querySelector("#answer-panel");
+      const logoutButton = document.querySelector("#logout-button");
+      const globalMessage = document.querySelector("#global-message");
+      let currentUser = null;
+
+      function showMessage(message, isError = false) {
+        globalMessage.textContent = message;
+        globalMessage.classList.toggle("error", isError);
+      }
+
+      async function requestJson(path, options = {}) {
+        const response = await fetch(path, {
+          ...options,
+          headers: { "Content-Type": "application/json", ...(options.headers || {}) },
+          credentials: "same-origin",
+        });
+        const body = await response.json().catch(() => ({}));
+        if (!response.ok) {
+          const error = new Error(body.detail || `Erreur HTTP ${response.status}`);
+          error.status = response.status;
+          throw error;
+        }
+        return body;
+      }
+
+      function setAuthenticated(user) {
+        currentUser = user;
+        loginPanel.hidden = Boolean(user);
+        assistantPanel.hidden = !user;
+        mcpPanel.hidden = !user;
+        ticketPanel.hidden = !user;
+        logoutButton.hidden = !user;
+        if (user) {
+          document.querySelector("#signed-in-user").textContent =
+            `Connecté : ${user.user_id} · groupes : ${user.groups.join(", ")}`;
+          showMessage("");
+        }
+      }
+
+      async function loadImageAsBase64(file) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onerror = () => reject(new Error("Impossible de lire l’image."));
+          reader.onload = () => {
+            const value = String(reader.result || "");
+            const separator = value.indexOf(",");
+            if (separator < 0) {
+              reject(new Error("Le format de l’image est invalide."));
+              return;
+            }
+            resolve(value.slice(separator + 1));
+          };
+          reader.readAsDataURL(file);
+        });
+      }
+
+      function citationLabel(citation) {
+        return `${citation.document_id} · v${citation.version} · page ${citation.page} · ${citation.element_id}`;
+      }
+
+      function renderRecords(list, records, format) {
+        list.replaceChildren();
+        if (!records.length) {
+          const item = document.createElement("li");
+          item.textContent = "Aucun enregistrement.";
+          list.append(item);
+          return;
+        }
+        for (const record of records) {
+          const item = document.createElement("li");
+          item.textContent = format(record);
+          list.append(item);
+        }
+      }
+
+      function currentTicketDraft() {
+        return {
+          equipment_id: document.querySelector("#approval-equipment").value,
+          intervention_id: document.querySelector("#approval-intervention").value,
+          title: document.querySelector("#approval-title-input").value,
+          description: document.querySelector("#approval-description").value,
+        };
+      }
+
+      function showPendingTicket(data) {
+        document.querySelector("#ticket-thread-id").value = data.thread_id;
+        const draft = data.draft;
+        document.querySelector("#approval-equipment").value = draft.equipment_id;
+        document.querySelector("#approval-intervention").value = draft.intervention_id;
+        document.querySelector("#approval-title-input").value = draft.title;
+        document.querySelector("#approval-description").value = draft.description;
+        document.querySelector("#approval-panel").hidden = false;
+        const isApprover = currentUser?.groups.includes("GRP-SUP") || false;
+        const isRequester = currentUser?.user_id === data.requester_id;
+        document.querySelector("#approval-form").hidden = !isApprover;
+        document.querySelector("#reject-ticket-button").hidden =
+          !isApprover && !isRequester;
+        document.querySelector("#ticket-message").textContent =
+          data.message || "En attente d’une validation humaine.";
+      }
+
+      function renderAnswer(data) {
+        answerPanel.hidden = false;
+        document.querySelector("#answer-status").textContent =
+          `Statut : ${data.status}`;
+        document.querySelector("#answer-mode").textContent =
+          `Mode : ${data.mode}`;
+        document.querySelector("#answer-text").textContent = data.answer || "";
+        const clarificationContainer = document.querySelector("#clarification-container");
+        clarificationContainer.hidden = !data.clarification_question;
+        document.querySelector("#clarification-text").textContent =
+          data.clarification_question || "";
+
+        const citationList = document.querySelector("#citation-list");
+        citationList.replaceChildren();
+        for (const citation of data.citations || []) {
+          const item = document.createElement("li");
+          item.textContent = citationLabel(citation);
+          citationList.append(item);
+        }
+
+        const evidenceList = document.querySelector("#evidence-list");
+        evidenceList.replaceChildren();
+        for (const evidence of data.results || []) {
+          const item = document.createElement("li");
+          const source = document.createElement("strong");
+          source.textContent = citationLabel(evidence);
+          const text = document.createElement("p");
+          text.textContent = evidence.text || "Aucun extrait textuel.";
+          item.append(source, text);
+          for (const modality of evidence.modalities || []) {
+            const tag = document.createElement("span");
+            tag.className = "tag";
+            tag.textContent = modality;
+            item.append(tag);
+          }
+          evidenceList.append(item);
+        }
+      }
+
+      document.querySelector("#login-form").addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const formElement = event.currentTarget;
+        showMessage("Connexion…");
+        const form = new FormData(formElement);
+        try {
+          await requestJson("/auth/login", {
+            method: "POST",
+            body: JSON.stringify({
+              user_id: form.get("user_id"),
+              password: form.get("password"),
+            }),
+          });
+          formElement.reset();
+          setAuthenticated(await requestJson("/auth/me"));
+        } catch (error) {
+          showMessage(error.message, true);
+        }
+      });
+
+      document.querySelector("#question-form").addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const button = document.querySelector("#ask-button");
+        button.disabled = true;
+        showMessage("Recherche des preuves autorisées…");
+        const image = document.querySelector("#image").files[0];
+        try {
+          const payload = {
+            question: document.querySelector("#question").value,
+            limit: 5,
+          };
+          if (image) {
+            payload.image_base64 = await loadImageAsBase64(image);
+            payload.image_media_type = image.type;
+          }
+          renderAnswer(await requestJson("/ask", {
+            method: "POST",
+            body: JSON.stringify(payload),
+          }));
+          showMessage("Recherche terminée. Vérifiez les citations avant toute décision.");
+        } catch (error) {
+          if (error.status === 401) {
+            answerPanel.hidden = true;
+            setAuthenticated(null);
+            showMessage("Session expirée. Reconnectez-vous.", true);
+          } else {
+            showMessage(error.message, true);
+          }
+        } finally {
+          button.disabled = false;
+        }
+      });
+
+      document.querySelector("#history-form").addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const equipmentId = document.querySelector("#history-equipment").value.trim();
+        showMessage("Chargement de l’historique autorisé…");
+        try {
+          const data = await requestJson(`/mcp/equipment/${encodeURIComponent(equipmentId)}`);
+          renderRecords(
+            document.querySelector("#intervention-list"),
+            data.history || [],
+            (item) => `${item.intervention_id} · ${item.occurred_at} · ${item.alarm_code} · ${item.summary}`,
+          );
+          renderRecords(
+            document.querySelector("#open-ticket-list"),
+            data.open_tickets || [],
+            (item) => `${item.ticket_id} · ${item.status} · ${item.title}`,
+          );
+          document.querySelector("#history-results").hidden = false;
+          showMessage("Historique chargé. Les données sont synthétiques.");
+        } catch (error) {
+          showMessage(error.message, true);
+        }
+      });
+
+      document.querySelector("#ticket-form").addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const draft = {
+          equipment_id: document.querySelector("#draft-equipment").value.trim(),
+          intervention_id: document.querySelector("#draft-intervention").value.trim(),
+          title: document.querySelector("#draft-title").value.trim(),
+          description: document.querySelector("#draft-description").value.trim(),
+        };
+        try {
+          const result = await requestJson("/mcp/ticket-drafts", {
+            method: "POST",
+            body: JSON.stringify(draft),
+          });
+          if (result.status === "approval_required") {
+            showPendingTicket(result);
+            showMessage("Brouillon transmis. L’approbation humaine reste obligatoire.");
+          } else {
+            document.querySelector("#ticket-message").textContent =
+              `État du workflow : ${result.status}`;
+          }
+        } catch (error) {
+          showMessage(error.message, true);
+        }
+      });
+
+      document.querySelector("#load-ticket-button").addEventListener("click", async () => {
+        const threadId = document.querySelector("#ticket-thread-id").value.trim();
+        if (!threadId) {
+          showMessage("Saisissez l’identifiant du brouillon à vérifier.", true);
+          return;
+        }
+        try {
+          const result = await requestJson(
+            `/mcp/ticket-drafts/${encodeURIComponent(threadId)}`,
+          );
+          showPendingTicket(result);
+          showMessage("Brouillon chargé. Vérifiez chaque champ avant approbation.");
+        } catch (error) {
+          showMessage(error.message, true);
+        }
+      });
+
+      async function submitTicketDecision(approved) {
+        const threadId = document.querySelector("#ticket-thread-id").value.trim();
+        if (!threadId) {
+          showMessage("Aucun brouillon en attente n’est sélectionné.", true);
+          return;
+        }
+        try {
+          const result = await requestJson(
+            `/mcp/ticket-drafts/${encodeURIComponent(threadId)}/approval`,
+            {
+              method: "POST",
+              body: JSON.stringify({
+                approved,
+                approved_content: currentTicketDraft(),
+              }),
+            },
+          );
+          if (result.status === "approval_required") {
+            showPendingTicket(result);
+            document.querySelector("#ticket-message").textContent =
+              "Le contenu a changé : une nouvelle approbation est requise.";
+          } else {
+            document.querySelector("#approval-panel").hidden = true;
+            document.querySelector("#ticket-message").textContent =
+              result.status === "ticket_created"
+                ? `Ticket créé après approbation : ${result.ticket.ticket_id}`
+                : `Workflow terminé : ${result.status}`;
+          }
+        } catch (error) {
+          showMessage(error.message, true);
+        }
+      }
+
+      document.querySelector("#approval-form").addEventListener("submit", async (event) => {
+        event.preventDefault();
+        await submitTicketDecision(true);
+      });
+
+      document.querySelector("#reject-ticket-button").addEventListener("click", async () => {
+        await submitTicketDecision(false);
+      });
+
+      logoutButton.addEventListener("click", async () => {
+        try {
+          await requestJson("/auth/logout", { method: "POST", body: "{}" });
+          answerPanel.hidden = true;
+          setAuthenticated(null);
+          showMessage("Vous êtes déconnecté.");
+        } catch (error) {
+          showMessage(error.message, true);
+        }
+      });
+
+      requestJson("/auth/me")
+        .then(setAuthenticated)
+        .catch((error) => {
+          setAuthenticated(null);
+          if (error.message !== "An authenticated principal is required.") {
+            showMessage("Connexion indisponible : configurez les comptes de démonstration côté serveur.", true);
+          }
+        });
+    </script>
+  </body>
+</html>

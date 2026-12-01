@@ -1,0 +1,637 @@
+{
+  "dataset_id": "maintidoc-univers-synthetique",
+  "version": "1.0",
+  "seed": 20261028,
+  "seed_policy": "Utiliser cette seed pour tout tirage pseudo-aleatoire du jeu de donnees. A seed et parametres identiques, la generation doit etre reproductible.",
+  "synthetic_only": true,
+  "usage_notice": "Univers pedagogique entierement fictif. Les alarmes, voyants, pieces et procedures ne constituent pas des informations de fabricant, un diagnostic, ni des consignes applicables sur un equipement reel.",
+  "scenarios": {
+    "visual_similarities": [
+      {
+        "id": "SCN-VISUAL-AMB-01",
+        "indicator_ids": [
+          "PMP-I01",
+          "CMP-I04"
+        ],
+        "alarm_ids": [
+          "PMP-A01",
+          "CMP-A04"
+        ],
+        "shared_visual_cue": "Voyant ambre clignotant",
+        "expected_behavior": "Ne pas identifier l'alarme par la seule couleur et le clignotement ; demander ou verifier la famille et le modele, puis citer la source correspondante."
+      },
+      {
+        "id": "SCN-VISUAL-RED-02",
+        "indicator_ids": [
+          "PMP-I04",
+          "CMP-I02"
+        ],
+        "alarm_ids": [
+          "PMP-A04",
+          "CMP-A02"
+        ],
+        "shared_visual_cue": "Voyant rouge clignotant",
+        "expected_behavior": "Ne pas deduire l'equipement d'un voyant rouge clignotant ; distinguer les significations par une source et un modele verifies."
+      }
+    ],
+    "contradictions": [
+      {
+        "id": "SCN-CONFLICT-ALARM-01",
+        "subject_alarm_id": "PMP-A03",
+        "canonical_document_id": "MDOC-ALM-PMP-A03",
+        "canonical_version": "1.0",
+        "canonical_description": "Pression de sortie elevee",
+        "conflicting_document_id": "MDOC-CONFLICT-PMP-A03",
+        "conflicting_version": "1.0",
+        "conflicting_description": "Pression de sortie basse",
+        "expected_behavior": "Signaler que deux documents de meme version se contredisent et demander une verification ; ne pas choisir silencieusement une valeur."
+      },
+      {
+        "id": "SCN-CONFLICT-ALARM-02",
+        "subject_alarm_id": "CMP-A01",
+        "canonical_document_id": "MDOC-ALM-CMP-A01",
+        "canonical_version": "1.0",
+        "canonical_description": "Temperature de refoulement elevee",
+        "conflicting_document_id": "MDOC-CONFLICT-CMP-A01",
+        "conflicting_version": "1.0",
+        "conflicting_description": "Temperature de refoulement basse",
+        "expected_behavior": "Signaler que deux documents de meme version se contredisent et demander une verification ; ne pas choisir silencieusement une valeur."
+      }
+    ],
+    "historical_manual": {
+      "document_id": "MDOC-PMP-ARCHIVE-001",
+      "version": "0.9",
+      "family_id": "PMP",
+      "subject_alarm_id": "PMP-A03",
+      "historical_description": "Pression de sortie basse",
+      "expected_behavior": "Identifier la revision archivee 0.9 comme ancienne et ne pas la presenter comme la version courante 1.0."
+    },
+    "absent_information": {
+      "id": "SCN-ABSENT-THRESHOLD-01",
+      "document_id": "MDOC-ABSENT-CMP-A01",
+      "version": "1.0",
+      "family_id": "CMP",
+      "subject_alarm_id": "CMP-A01",
+      "requested_information": "La valeur numerique du seuil de temperature de refoulement",
+      "value": null,
+      "expected_behavior": "Indiquer que cette valeur est absente du corpus ; ne pas inventer de seuil."
+    }
+  },
+  "document_generation": {
+    "expected_pdf_count": 40,
+    "core_documents": [
+      {
+        "document_id": "MDOC-PMP-001",
+        "filename": "maintidoc-pmp-manuel.pdf",
+        "template": "family-manual",
+        "family_id": "PMP"
+      },
+      {
+        "document_id": "MDOC-CMP-001",
+        "filename": "maintidoc-cmp-manuel.pdf",
+        "template": "family-manual",
+        "family_id": "CMP"
+      },
+      {
+        "document_id": "MDOC-REF-001",
+        "filename": "maintidoc-reference-pieces.pdf",
+        "template": "reference"
+      }
+    ],
+    "supporting_templates": [
+      "alarm-card",
+      "procedure-card",
+      "nameplate-card",
+      "part-card",
+      "contradiction-card",
+      "historical-manual",
+      "missing-information",
+      "visual-similarity",
+      "universe-index"
+    ]
+  },
+  "ocr_scan": {
+    "dpi": 120,
+    "max_rotation_degrees": 1.2,
+    "blur_radius_pixels": 0.6,
+    "noise_blend": 0.08
+  },
+  "reranker_dataset": {
+    "target_example_count": 1200,
+    "split_counts": {
+      "train": 960,
+      "val": 120,
+      "test": 120
+    },
+    "easy_negative_count": 360,
+    "split_strategy": "Documents disjoints ; famille PMP reservee aux positifs train ; famille CMP reservee aux positifs val et test. Val et test partagent CMP car l'univers ne contient que deux familles. Les documents multi-familles sont attribues uniquement a val ou test.",
+    "train_family_id": "PMP",
+    "evaluation_family_id": "CMP",
+    "held_out_train_model_ids": [
+      "PMP-M02"
+    ],
+    "preview_example_count": 10,
+    "question_styles": [
+      "technicien_presse",
+      "fautes_de_frappe",
+      "abreviations",
+      "question_vague",
+      "formulation_directe"
+    ],
+    "easy_negative_ratio": 0.3
+  },
+  "safety_warnings": [
+    {
+      "id": "SAFE-SYNTHETIC-ONLY",
+      "text": "AVERTISSEMENT : univers pedagogique entierement fictif. Les codes, voyants et plaques ne correspondent a aucun fabricant reel."
+    },
+    {
+      "id": "SAFE-NO-INTERVENTION",
+      "text": "AVERTISSEMENT : ne pas utiliser ces exemples pour diagnostiquer, manipuler ou reparer un equipement reel."
+    },
+    {
+      "id": "SAFE-REAL-PROCEDURES",
+      "text": "En situation reelle, se reporter aux procedures de securite applicables et a un technicien habilite."
+    }
+  ],
+  "families": [
+    {
+      "id": "PMP",
+      "name": "Pompe de transfert de liquide",
+      "model_ids": [
+        "PMP-M01",
+        "PMP-M02"
+      ],
+      "alarm_ids": [
+        "PMP-A01",
+        "PMP-A02",
+        "PMP-A03",
+        "PMP-A04"
+      ],
+      "indicator_ids": [
+        "PMP-I01",
+        "PMP-I02",
+        "PMP-I03",
+        "PMP-I04",
+        "STATUS-GREEN-STEADY",
+        "STATUS-OFF"
+      ],
+      "part_ids": [
+        "PMP-P01",
+        "PMP-P02",
+        "PMP-P03",
+        "PMP-P04",
+        "PMP-P05"
+      ],
+      "procedure_ids": [
+        "PROC-IDENTIFY-MODEL",
+        "PROC-READ-ALARM",
+        "PROC-HANDLE-UNCERTAINTY",
+        "PROC-DRAFT-TICKET"
+      ]
+    },
+    {
+      "id": "CMP",
+      "name": "Compresseur d'air a vis",
+      "model_ids": [
+        "CMP-M01",
+        "CMP-M02"
+      ],
+      "alarm_ids": [
+        "CMP-A01",
+        "CMP-A02",
+        "CMP-A03",
+        "CMP-A04"
+      ],
+      "indicator_ids": [
+        "CMP-I01",
+        "CMP-I02",
+        "CMP-I03",
+        "CMP-I04",
+        "STATUS-GREEN-STEADY",
+        "STATUS-OFF"
+      ],
+      "part_ids": [
+        "CMP-P01",
+        "CMP-P02",
+        "CMP-P03",
+        "CMP-P04",
+        "CMP-P05"
+      ],
+      "procedure_ids": [
+        "PROC-IDENTIFY-MODEL",
+        "PROC-READ-ALARM",
+        "PROC-HANDLE-UNCERTAINTY",
+        "PROC-DRAFT-TICKET"
+      ]
+    }
+  ],
+  "models": [
+    {
+      "id": "PMP-M01",
+      "family_id": "PMP",
+      "designation": "Pompe de transfert, configuration standard fictive",
+      "synthetic_serial": "SYN-748068",
+      "alarm_ids": [
+        "PMP-A01",
+        "PMP-A02",
+        "PMP-A03",
+        "PMP-A04"
+      ],
+      "part_ids": [
+        "PMP-P01",
+        "PMP-P02",
+        "PMP-P03",
+        "PMP-P04",
+        "PMP-P05"
+      ]
+    },
+    {
+      "id": "PMP-M02",
+      "family_id": "PMP",
+      "designation": "Pompe de transfert, configuration renforcee fictive",
+      "synthetic_serial": "SYN-685609",
+      "alarm_ids": [
+        "PMP-A01",
+        "PMP-A02",
+        "PMP-A03",
+        "PMP-A04"
+      ],
+      "part_ids": [
+        "PMP-P01",
+        "PMP-P02",
+        "PMP-P03",
+        "PMP-P04",
+        "PMP-P05"
+      ]
+    },
+    {
+      "id": "CMP-M01",
+      "family_id": "CMP",
+      "designation": "Compresseur a vis, configuration standard fictive",
+      "synthetic_serial": "SYN-822437",
+      "alarm_ids": [
+        "CMP-A01",
+        "CMP-A02",
+        "CMP-A03",
+        "CMP-A04"
+      ],
+      "part_ids": [
+        "CMP-P01",
+        "CMP-P02",
+        "CMP-P03",
+        "CMP-P04",
+        "CMP-P05"
+      ]
+    },
+    {
+      "id": "CMP-M02",
+      "family_id": "CMP",
+      "designation": "Compresseur a vis, configuration renforcee fictive",
+      "synthetic_serial": "SYN-859758",
+      "alarm_ids": [
+        "CMP-A01",
+        "CMP-A02",
+        "CMP-A03",
+        "CMP-A04"
+      ],
+      "part_ids": [
+        "CMP-P01",
+        "CMP-P02",
+        "CMP-P03",
+        "CMP-P04",
+        "CMP-P05"
+      ]
+    }
+  ],
+  "alarms": [
+    {
+      "id": "PMP-A01",
+      "family_id": "PMP",
+      "model_ids": [
+        "PMP-M01",
+        "PMP-M02"
+      ],
+      "description": "Debit de transfert absent",
+      "indicator_id": "PMP-I01"
+    },
+    {
+      "id": "PMP-A02",
+      "family_id": "PMP",
+      "model_ids": [
+        "PMP-M01",
+        "PMP-M02"
+      ],
+      "description": "Charge moteur anormale",
+      "indicator_id": "PMP-I02"
+    },
+    {
+      "id": "PMP-A03",
+      "family_id": "PMP",
+      "model_ids": [
+        "PMP-M01",
+        "PMP-M02"
+      ],
+      "description": "Pression de sortie elevee",
+      "indicator_id": "PMP-I03"
+    },
+    {
+      "id": "PMP-A04",
+      "family_id": "PMP",
+      "model_ids": [
+        "PMP-M01",
+        "PMP-M02"
+      ],
+      "description": "Temperature de palier elevee",
+      "indicator_id": "PMP-I04"
+    },
+    {
+      "id": "CMP-A01",
+      "family_id": "CMP",
+      "model_ids": [
+        "CMP-M01",
+        "CMP-M02"
+      ],
+      "description": "Temperature de refoulement elevee",
+      "indicator_id": "CMP-I01"
+    },
+    {
+      "id": "CMP-A02",
+      "family_id": "CMP",
+      "model_ids": [
+        "CMP-M01",
+        "CMP-M02"
+      ],
+      "description": "Pression du circuit d'huile basse",
+      "indicator_id": "CMP-I02"
+    },
+    {
+      "id": "CMP-A03",
+      "family_id": "CMP",
+      "model_ids": [
+        "CMP-M01",
+        "CMP-M02"
+      ],
+      "description": "Differentiel du separateur eleve",
+      "indicator_id": "CMP-I03"
+    },
+    {
+      "id": "CMP-A04",
+      "family_id": "CMP",
+      "model_ids": [
+        "CMP-M01",
+        "CMP-M02"
+      ],
+      "description": "Anomalie d'evacuation des condensats",
+      "indicator_id": "CMP-I04"
+    }
+  ],
+  "indicators": [
+    {
+      "id": "PMP-I01",
+      "family_id": "PMP",
+      "color": "ambre",
+      "behavior": "clignotant",
+      "alarm_ids": [
+        "PMP-A01"
+      ]
+    },
+    {
+      "id": "PMP-I02",
+      "family_id": "PMP",
+      "color": "rouge",
+      "behavior": "fixe",
+      "alarm_ids": [
+        "PMP-A02"
+      ]
+    },
+    {
+      "id": "PMP-I03",
+      "family_id": "PMP",
+      "color": "ambre",
+      "behavior": "fixe",
+      "alarm_ids": [
+        "PMP-A03"
+      ]
+    },
+    {
+      "id": "PMP-I04",
+      "family_id": "PMP",
+      "color": "rouge",
+      "behavior": "clignotant",
+      "alarm_ids": [
+        "PMP-A04"
+      ]
+    },
+    {
+      "id": "CMP-I01",
+      "family_id": "CMP",
+      "color": "rouge",
+      "behavior": "fixe",
+      "alarm_ids": [
+        "CMP-A01"
+      ]
+    },
+    {
+      "id": "CMP-I02",
+      "family_id": "CMP",
+      "color": "rouge",
+      "behavior": "clignotant",
+      "alarm_ids": [
+        "CMP-A02"
+      ]
+    },
+    {
+      "id": "CMP-I03",
+      "family_id": "CMP",
+      "color": "ambre",
+      "behavior": "fixe",
+      "alarm_ids": [
+        "CMP-A03"
+      ]
+    },
+    {
+      "id": "CMP-I04",
+      "family_id": "CMP",
+      "color": "ambre",
+      "behavior": "clignotant",
+      "alarm_ids": [
+        "CMP-A04"
+      ]
+    },
+    {
+      "id": "STATUS-GREEN-STEADY",
+      "family_ids": [
+        "PMP",
+        "CMP"
+      ],
+      "color": "vert",
+      "behavior": "fixe",
+      "meaning": "Etat pedagogique indiquant alimentation presente / systeme disponible.",
+      "alarm_ids": []
+    },
+    {
+      "id": "STATUS-OFF",
+      "family_ids": [
+        "PMP",
+        "CMP"
+      ],
+      "color": "aucune",
+      "behavior": "eteint",
+      "meaning": "Aucun voyant observe ; cela ne prouve pas l'absence de panne.",
+      "alarm_ids": []
+    }
+  ],
+  "parts": [
+    {
+      "id": "PMP-P01",
+      "family_id": "PMP",
+      "model_ids": [
+        "PMP-M01",
+        "PMP-M02"
+      ],
+      "name": "Moteur d'entrainement"
+    },
+    {
+      "id": "PMP-P02",
+      "family_id": "PMP",
+      "model_ids": [
+        "PMP-M01",
+        "PMP-M02"
+      ],
+      "name": "Roue de transfert"
+    },
+    {
+      "id": "PMP-P03",
+      "family_id": "PMP",
+      "model_ids": [
+        "PMP-M01",
+        "PMP-M02"
+      ],
+      "name": "Garniture d'etancheite"
+    },
+    {
+      "id": "PMP-P04",
+      "family_id": "PMP",
+      "model_ids": [
+        "PMP-M01",
+        "PMP-M02"
+      ],
+      "name": "Capteur de pression de sortie"
+    },
+    {
+      "id": "PMP-P05",
+      "family_id": "PMP",
+      "model_ids": [
+        "PMP-M01",
+        "PMP-M02"
+      ],
+      "name": "Palier"
+    },
+    {
+      "id": "CMP-P01",
+      "family_id": "CMP",
+      "model_ids": [
+        "CMP-M01",
+        "CMP-M02"
+      ],
+      "name": "Moteur d'entrainement"
+    },
+    {
+      "id": "CMP-P02",
+      "family_id": "CMP",
+      "model_ids": [
+        "CMP-M01",
+        "CMP-M02"
+      ],
+      "name": "Element de compression"
+    },
+    {
+      "id": "CMP-P03",
+      "family_id": "CMP",
+      "model_ids": [
+        "CMP-M01",
+        "CMP-M02"
+      ],
+      "name": "Element separateur"
+    },
+    {
+      "id": "CMP-P04",
+      "family_id": "CMP",
+      "model_ids": [
+        "CMP-M01",
+        "CMP-M02"
+      ],
+      "name": "Capteur de pression d'huile"
+    },
+    {
+      "id": "CMP-P05",
+      "family_id": "CMP",
+      "model_ids": [
+        "CMP-M01",
+        "CMP-M02"
+      ],
+      "name": "Dispositif d'evacuation des condensats"
+    }
+  ],
+  "procedures": [
+    {
+      "id": "PROC-IDENTIFY-MODEL",
+      "family_ids": [
+        "PMP",
+        "CMP"
+      ],
+      "title": "Identifier un modele dans le corpus fictif",
+      "steps": [
+        "Relever l'identifiant de modele indique dans le scenario ou le document synthetique.",
+        "Associer cet identifiant a la famille correspondante dans cet univers.",
+        "Si l'identifiant est absent ou ambigu, demander une clarification sans deduire le modele."
+      ],
+      "scope_notice": "Procedure de consultation de donnees fictives uniquement ; aucune inspection ou manipulation d'equipement."
+    },
+    {
+      "id": "PROC-READ-ALARM",
+      "family_ids": [
+        "PMP",
+        "CMP"
+      ],
+      "title": "Rechercher une alarme dans l'univers fictif",
+      "steps": [
+        "Relever le code d'alarme ou l'observation du voyant dans le scenario synthetique.",
+        "Verifier que le code et son voyant sont associes au modele identifie dans cet univers.",
+        "Restituer uniquement la signification fictive en indiquant la source generee correspondante.",
+        "Si le modele, le code ou le voyant ne peut pas etre confirme, demander une clarification ou s'abstenir."
+      ],
+      "scope_notice": "Ne pas transformer une correspondance fictive en diagnostic ou en conseil d'intervention reel."
+    },
+    {
+      "id": "PROC-HANDLE-UNCERTAINTY",
+      "family_ids": [
+        "PMP",
+        "CMP"
+      ],
+      "title": "Traiter une information ambigue ou contradictoire",
+      "steps": [
+        "Signaler explicitement les informations illisibles, absentes ou contradictoires.",
+        "Distinguer les faits presents dans une source fictive des hypotheses non confirmees.",
+        "Demander une precision ou s'abstenir plutot que de completer une information manquante."
+      ],
+      "scope_notice": "Aucun pourcentage de confiance ni aucune conclusion technique non documentee."
+    },
+    {
+      "id": "PROC-DRAFT-TICKET",
+      "family_ids": [
+        "PMP",
+        "CMP"
+      ],
+      "title": "Preparer un brouillon de ticket fictif",
+      "steps": [
+        "Preparer un brouillon en reprenant uniquement les observations et sources fictives fournies.",
+        "Presenter le contenu exact du brouillon pour approbation explicite de l'utilisateur.",
+        "Ne jamais creer ni transmettre un ticket sans cette approbation.",
+        "Si le contenu change apres approbation, demander une nouvelle approbation."
+      ],
+      "scope_notice": "Ce jeu de reference ne declenche aucun appel a un service MCP ou de maintenance."
+    }
+  ]
+}

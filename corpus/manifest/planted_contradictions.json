@@ -1,0 +1,41 @@
+[
+ {
+  "id": "CTR-01",
+  "equip": "pompe_a",
+  "sujet": "seuil d'alarme de température du palier de la pompe A (NV-P200)",
+  "doc_a": [
+   "manuel_pompe_a",
+   "80 °C"
+  ],
+  "doc_b": [
+   "guide_alarmes_pompe_a",
+   "85 °C"
+  ]
+ },
+ {
+  "id": "CTR-02",
+  "equip": "compresseur_c",
+  "sujet": "intervalle de vidange d'huile du compresseur C (NV-C150)",
+  "doc_a": [
+   "manuel_compresseur_c",
+   "4 000 h"
+  ],
+  "doc_b": [
+   "procedure_vidange_compresseurs",
+   "3 000 h"
+  ]
+ },
+ {
+  "id": "CTR-03",
+  "equip": "pompe_b",
+  "sujet": "pression de refoulement minimale de la pompe B (NV-P300)",
+  "doc_a": [
+   "manuel_pompe_b",
+   "5,0 bar"
+  ],
+  "doc_b": [
+   "fiche_tech_pompe_b",
+   "4,5 bar"
+  ]
+ }
+]

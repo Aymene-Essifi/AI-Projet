@@ -1,0 +1,77 @@
+# Semaine 4 — interface web et authentification de démonstration
+
+## Livrable
+
+Le prototype fournit une interface web en français servie à la racine (`/`). Elle
+permet de se connecter, poser une question, joindre une image, consulter la réponse
+et ses citations, puis fermer la session. Le navigateur n’envoie ni groupes d’accès
+ni identité à la recherche : les groupes sont associés au compte côté serveur.
+
+L’interface est un fichier HTML autonome, sans dépendance de compilation. Elle
+appelle les routes `/auth/login`, `/auth/me`, `/auth/logout` et `/ask`. Les textes
+issus des réponses sont insérés comme texte, pas interprétés comme HTML.
+
+## Configurer les comptes locaux
+
+L’authentification reste désactivée tant que les valeurs de `.env` ne sont pas
+renseignées. Générer une clé de session aléatoire et des empreintes de mot de passe :
+
+```powershell
+python -c "import secrets; print(secrets.token_urlsafe(48))"
+python -m scripts.create_demo_password_hash
+```
+
+Le générateur demande deux fois le mot de passe, exige au moins 12 caractères et
+affiche uniquement une empreinte PBKDF2. Mettre la clé générée dans
+`APP_AUTH_SECRET` et créer `DEMO_USERS_JSON` dans `.env`, par exemple :
+
+```json
+[{"user_id":"USR-PMP","password_hash":"<empreinte générée>","groups":["GRP-PMP"]}]
+```
+
+Ce JSON est la valeur de `DEMO_USERS_JSON`. Ajouter un objet par utilisateur et
+attribuer les groupes uniquement dans cette configuration serveur. Ne pas utiliser
+un secret d’exemple, un mot de passe partagé ou un compte avec plusieurs groupes
+pour contourner les règles d’accès. `.env` doit rester ignoré par Git.
+
+L’application signe une session contenant l’identifiant, les groupes configurés et
+une expiration de huit heures. Le cookie est `HttpOnly`, `SameSite=Strict`, limité à
+`/` et marqué `Secure` si `APP_ENV=production`. Un identifiant ou des groupes
+fournis dans le corps d’une requête n’accordent jamais de droits. Le serveur
+renvoie `503` si l’authentification n’est pas correctement configurée.
+
+## Démarrer l’application
+
+Après installation des dépendances du projet et configuration de `.env` :
+
+```powershell
+python -m scripts.ingest_corpus
+python -m uvicorn app.main:app --reload
+```
+
+Ouvrir `http://127.0.0.1:8000/`. N’utiliser que les données synthétiques fournies
+pour cette démonstration. En environnement `production`, l’application doit être
+derrière HTTPS ; la configuration de déploiement et la gestion de secrets de
+production ne sont pas livrées dans cette étape.
+
+## Limites de sécurité
+
+- Cette authentification locale sert à la démonstration, pas à une mise en
+  production. Elle ne s’intègre ni à OAuth/OIDC, ni à un annuaire ou SSO.
+- Les comptes et groupes sont chargés depuis la configuration au démarrage ; un
+  changement de groupes invalide les anciennes sessions qui dépassent les groupes
+  toujours attribués, mais la suppression d’un utilisateur ne fournit pas de
+  révocation centralisée d’une session déjà copiée.
+- Le cookie signé est protégé contre la modification et l’expiration, mais les
+  sessions ne sont pas stockées dans une base permettant une révocation immédiate.
+- Les clients ne peuvent pas choisir leurs groupes via les routes ou l’interface.
+  Les intégrations hôtes peuvent également fournir un principal dans
+  `request.state.principal`, mais uniquement depuis une couche serveur de confiance.
+
+## Explication courte pour la présentation orale
+
+L’interface web sert de point d’entrée au technicien : elle prend une question et
+une photo, puis montre les preuves et leurs citations. Les comptes de démonstration
+sont définis côté serveur avec des mots de passe hachés et des groupes associés.
+Une session signée dans un cookie HttpOnly protège les appels, et les en-têtes ou
+paramètres du navigateur ne peuvent pas élargir les droits.

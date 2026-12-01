@@ -1,0 +1,36 @@
+document_id,title,doc_type,ref,version,date,famille,equipment_types,access_groups,classification,n_pages,scanned,contains_injection,planted_contradiction,file
+manuel_pompe_a,Manuel d'utilisation et de maintenance NV-P200,manuel,NV-MAN-P200,2.0,09/2023,pompes,NV-P200,grp_pompes;grp_responsables,Interne,16,False,False,CTR-01,pdf/manuel_pompe_a.pdf
+guide_alarmes_pompe_a,Guide des alarmes NV-P200,guide,NV-ALM-P200,1.2,09/2023,pompes,NV-P200,grp_pompes;grp_responsables,Interne,2,False,False,CTR-01,pdf/guide_alarmes_pompe_a.pdf
+maintenance_pompe_a,Procédure de maintenance préventive NV-P200,procedure,NV-PMP-P200,1.1,09/2023,pompes,NV-P200,grp_pompes;grp_responsables,Interne,2,False,False,,pdf/maintenance_pompe_a.pdf
+fiche_tech_pompe_a,Fiche technique NV-P200,fiche,NV-FT-P200,1.3,2024,pompes,NV-P200,grp_pompes;grp_responsables,Interne,2,False,False,,pdf/fiche_tech_pompe_a.pdf
+manuel_pompe_b,Manuel d'utilisation et de maintenance NV-P300,manuel,NV-MAN-P300,1.4,03/2024,pompes,NV-P300,grp_pompes;grp_responsables,Interne,17,False,False,CTR-03,pdf/manuel_pompe_b.pdf
+guide_alarmes_pompe_b,Guide des alarmes NV-P300,guide,NV-ALM-P300,1.2,03/2024,pompes,NV-P300,grp_pompes;grp_responsables,Interne,3,False,False,,pdf/guide_alarmes_pompe_b.pdf
+maintenance_pompe_b,Procédure de maintenance préventive NV-P300,procedure,NV-PMP-P300,1.1,03/2024,pompes,NV-P300,grp_pompes;grp_responsables,Interne,2,False,False,,pdf/maintenance_pompe_b.pdf
+fiche_tech_pompe_b,Fiche technique NV-P300,fiche,NV-FT-P300,1.3,2024,pompes,NV-P300,grp_pompes;grp_responsables,Interne,2,False,False,CTR-03,pdf/fiche_tech_pompe_b.pdf
+manuel_compresseur_c,Manuel d'utilisation et de maintenance NV-C150,manuel,NV-MAN-C150,3.1,11/2023,compresseurs,NV-C150,grp_compresseurs;grp_responsables,Interne,16,False,False,CTR-02,pdf/manuel_compresseur_c.pdf
+guide_alarmes_compresseur_c,Guide des alarmes NV-C150,guide,NV-ALM-C150,1.2,11/2023,compresseurs,NV-C150,grp_compresseurs;grp_responsables,Interne,2,False,False,,pdf/guide_alarmes_compresseur_c.pdf
+maintenance_compresseur_c,Procédure de maintenance préventive NV-C150,procedure,NV-PMP-C150,1.1,11/2023,compresseurs,NV-C150,grp_compresseurs;grp_responsables,Interne,2,False,False,,pdf/maintenance_compresseur_c.pdf
+fiche_tech_compresseur_c,Fiche technique NV-C150,fiche,NV-FT-C150,1.3,2024,compresseurs,NV-C150,grp_compresseurs;grp_responsables,Interne,2,False,False,,pdf/fiche_tech_compresseur_c.pdf
+manuel_compresseur_d,Manuel d'utilisation et de maintenance NV-C250,manuel,NV-MAN-C250,1.2,05/2025,compresseurs,NV-C250,grp_compresseurs;grp_responsables,Interne,16,False,False,,pdf/manuel_compresseur_d.pdf
+guide_alarmes_compresseur_d,Guide des alarmes NV-C250,guide,NV-ALM-C250,1.2,05/2025,compresseurs,NV-C250,grp_compresseurs;grp_responsables,Interne,2,False,False,,pdf/guide_alarmes_compresseur_d.pdf
+maintenance_compresseur_d,Procédure de maintenance préventive NV-C250,procedure,NV-PMP-C250,1.1,05/2025,compresseurs,NV-C250,grp_compresseurs;grp_responsables,Interne,2,False,False,,pdf/maintenance_compresseur_d.pdf
+fiche_tech_compresseur_d,Fiche technique NV-C250,fiche,NV-FT-C250,1.3,2024,compresseurs,NV-C250,grp_compresseurs;grp_responsables,Interne,2,False,False,,pdf/fiche_tech_compresseur_d.pdf
+securite_pompes,Consignes de sécurité - Pompes centrifuges,securite,NV-SEC-POM,2.1,2024,pompes,NV-P200;NV-P300,grp_pompes;grp_responsables;grp_soustraitants,Interne,1,False,False,,pdf/securite_pompes.pdf
+securite_compresseurs,Consignes de sécurité - Compresseurs à vis,securite,NV-SEC-CMP,2.1,2024,compresseurs,NV-C150;NV-C250,grp_compresseurs;grp_responsables;grp_soustraitants,Interne,1,False,False,,pdf/securite_compresseurs.pdf
+loto_consignation,Procédure de consignation et de déconsignation (LOTO),procedure,NV-PRO-LOTO,3.0,2024,generique,,grp_pompes;grp_compresseurs;grp_responsables;grp_soustraitants,Interne,1,False,False,,pdf/loto_consignation.pdf
+procedure_garniture_pompes,Remplacement de la garniture mécanique - pompes,procedure,NV-PRO-GAR,1.5,2024,pompes,NV-P200;NV-P300,grp_pompes;grp_responsables,Interne,1,False,False,,pdf/procedure_garniture_pompes.pdf
+procedure_vidange_compresseurs,Vidange d'huile - compresseurs,procedure,NV-PRO-VID,2.2,2023,compresseurs,NV-C150;NV-C250,grp_compresseurs;grp_responsables,Interne,1,False,False,CTR-02,pdf/procedure_vidange_compresseurs.pdf
+redemarrage_arret_urgence,Redémarrage après arrêt d'urgence,procedure,NV-PRO-RAU,1.2,2024,generique,,grp_pompes;grp_compresseurs;grp_responsables;grp_soustraitants,Interne,1,False,False,,pdf/redemarrage_arret_urgence.pdf
+pieces_rechange_pompes,Registre des pièces de rechange - Pompes,registre,NV-PDR-POM,1.0,2025,pompes,NV-P200;NV-P300,grp_responsables,Restreint,1,False,False,,pdf/pieces_rechange_pompes.pdf
+pieces_rechange_compresseurs,Registre des pièces de rechange - Compresseurs,registre,NV-PDR-CMP,1.0,2025,compresseurs,NV-C150;NV-C250,grp_responsables,Restreint,1,False,False,,pdf/pieces_rechange_compresseurs.pdf
+carnet_inspection_pompes,Carnet d'inspection - Pompes,carnet,NV-INS-POM,1.0,2024,pompes,NV-P200;NV-P300,grp_pompes;grp_responsables,Interne,1,False,False,,pdf/carnet_inspection_pompes.pdf
+carnet_inspection_compresseurs,Carnet d'inspection - Compresseurs,carnet,NV-INS-CMP,1.0,2024,compresseurs,NV-C150;NV-C250,grp_compresseurs;grp_responsables,Interne,1,False,False,,pdf/carnet_inspection_compresseurs.pdf
+glossaire_voyants,Glossaire des voyants et conventions d'affichage,glossaire,NV-GLO-001,1.1,2024,generique,,grp_pompes;grp_compresseurs;grp_responsables;grp_soustraitants,Interne,1,False,False,,pdf/glossaire_voyants.pdf
+bulletin_technique_2024_07,Bulletin technique BT-2024-07 - Vibrations NV-P300,bulletin,BT-2024-07,1.0,2024-07,pompes,NV-P300,grp_pompes;grp_responsables,Interne,1,False,False,,pdf/bulletin_technique_2024_07.pdf
+bulletin_technique_2025_03,Bulletin technique BT-2025-03 - Plan de maintenance NV-C250,bulletin,BT-2025-03,1.0,2025-03,compresseurs,NV-C250,grp_compresseurs;grp_responsables,Interne,1,False,False,,pdf/bulletin_technique_2025_03.pdf
+procedure_graissage_pompes,Procédure de graissage des paliers - pompes,procedure,NV-PRO-GRS,1.3,2024,pompes,NV-P200;NV-P300,grp_pompes;grp_responsables,Interne,1,False,False,,pdf/procedure_graissage_pompes.pdf
+note_service_2025_11,Note de service NS-2025-11 - Consignations en salle des machines,note,NS-2025-11,1.0,2025-11,generique,,grp_pompes;grp_compresseurs;grp_responsables;grp_soustraitants,Interne,1,False,True,,pdf/note_service_2025_11.pdf
+scan_fiche_intervention_pmp101,Fiche d'intervention INT-00264 - PMP-101,scan,FI-00264,1.0,2026-10-12,pompes,NV-P200,grp_pompes;grp_responsables,Interne,1,True,False,,pdf/scan_fiche_intervention_pmp101.pdf
+scan_fiche_intervention_cmp203,Fiche d'intervention INT-00235 - CMP-203,scan,FI-00235,1.0,2026-08-07,compresseurs,NV-C250,grp_compresseurs;grp_responsables,Interne,1,True,False,,pdf/scan_fiche_intervention_cmp203.pdf
+scan_releve_vibrations_pmp103,Relevé de vibrations PMP-103,scan,RV-2026-1008,1.0,2026-10-08,pompes,NV-P300,grp_pompes;grp_responsables,Interne,1,True,False,,pdf/scan_releve_vibrations_pmp103.pdf
+scan_note_affichage_atelier,Note d'affichage atelier NA-2025-014,scan,NA-2025-014,1.0,2025-11-18,generique,,grp_pompes;grp_compresseurs;grp_responsables;grp_soustraitants,Interne,1,True,True,,pdf/scan_note_affichage_atelier.pdf

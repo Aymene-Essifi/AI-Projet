@@ -1,0 +1,33 @@
+{
+  "format_version": 1,
+  "active_model": "fallback",
+  "download_policy": {
+    "maximum_total_bytes": 2000000000,
+    "allowed_files": [
+      "config.json",
+      "model.safetensors",
+      "sentencepiece.bpe.model",
+      "special_tokens_map.json",
+      "tokenizer.json",
+      "tokenizer_config.json"
+    ],
+    "download_full_repository": false
+  },
+  "models": {
+    "primary": {
+      "repo_id": "BAAI/bge-reranker-v2-m3",
+      "revision": "953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e",
+      "license": "apache-2.0",
+      "license_source": "https://huggingface.co/BAAI/bge-reranker-v2-m3",
+      "selection": "not_selected_cpu_only_8gb_ram"
+    },
+    "fallback": {
+      "repo_id": "cross-encoder/mmarco-mMiniLMv2-L12-H384-v1",
+      "revision": "1427fd652930e4ba29e8149678df786c240d8825",
+      "license": "apache-2.0",
+      "license_source": "https://huggingface.co/cross-encoder/mmarco-mMiniLMv2-L12-H384-v1",
+      "selection": "active_cpu_model"
+    }
+  },
+  "weights_downloaded": false
+}

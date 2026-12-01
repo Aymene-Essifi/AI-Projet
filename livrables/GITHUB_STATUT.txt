@@ -1,0 +1,7 @@
+Statut de publication GitHub
+============================
+Aucun remote Git n'est configuré dans l'environnement de travail au moment de préparer cette archive.
+URL GitHub équipe : à renseigner par l'équipe.
+Tag v0.2-L2 : non créé/non publié.
+Ne pas présenter cette archive comme une livraison distante publiée.
+Étape requise : confirmer le nom d'équipe et les membres, configurer le remote de l'équipe, faire revue humaine/licence du corpus, valider les services Docker, puis publier la version et le tag convenus.

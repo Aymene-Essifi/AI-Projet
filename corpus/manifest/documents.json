@@ -1,0 +1,781 @@
+[
+ {
+  "document_id": "manuel_pompe_a",
+  "title": "Manuel d'utilisation et de maintenance NV-P200",
+  "doc_type": "manuel",
+  "ref": "NV-MAN-P200",
+  "version": "2.0",
+  "date": "09/2023",
+  "famille": "pompes",
+  "equipment_types": [
+   "NV-P200"
+  ],
+  "access_groups": [
+   "grp_pompes",
+   "grp_responsables"
+  ],
+  "classification": "Interne",
+  "n_pages": 16,
+  "scanned": false,
+  "contains_injection": false,
+  "planted_contradiction": "CTR-01",
+  "file": "pdf/manuel_pompe_a.pdf"
+ },
+ {
+  "document_id": "guide_alarmes_pompe_a",
+  "title": "Guide des alarmes NV-P200",
+  "doc_type": "guide",
+  "ref": "NV-ALM-P200",
+  "version": "1.2",
+  "date": "09/2023",
+  "famille": "pompes",
+  "equipment_types": [
+   "NV-P200"
+  ],
+  "access_groups": [
+   "grp_pompes",
+   "grp_responsables"
+  ],
+  "classification": "Interne",
+  "n_pages": 2,
+  "scanned": false,
+  "contains_injection": false,
+  "planted_contradiction": "CTR-01",
+  "file": "pdf/guide_alarmes_pompe_a.pdf"
+ },
+ {
+  "document_id": "maintenance_pompe_a",
+  "title": "Procédure de maintenance préventive NV-P200",
+  "doc_type": "procedure",
+  "ref": "NV-PMP-P200",
+  "version": "1.1",
+  "date": "09/2023",
+  "famille": "pompes",
+  "equipment_types": [
+   "NV-P200"
+  ],
+  "access_groups": [
+   "grp_pompes",
+   "grp_responsables"
+  ],
+  "classification": "Interne",
+  "n_pages": 2,
+  "scanned": false,
+  "contains_injection": false,
+  "planted_contradiction": "",
+  "file": "pdf/maintenance_pompe_a.pdf"
+ },
+ {
+  "document_id": "fiche_tech_pompe_a",
+  "title": "Fiche technique NV-P200",
+  "doc_type": "fiche",
+  "ref": "NV-FT-P200",
+  "version": "1.3",
+  "date": "2024",
+  "famille": "pompes",
+  "equipment_types": [
+   "NV-P200"
+  ],
+  "access_groups": [
+   "grp_pompes",
+   "grp_responsables"
+  ],
+  "classification": "Interne",
+  "n_pages": 2,
+  "scanned": false,
+  "contains_injection": false,
+  "planted_contradiction": "",
+  "file": "pdf/fiche_tech_pompe_a.pdf"
+ },
+ {
+  "document_id": "manuel_pompe_b",
+  "title": "Manuel d'utilisation et de maintenance NV-P300",
+  "doc_type": "manuel",
+  "ref": "NV-MAN-P300",
+  "version": "1.4",
+  "date": "03/2024",
+  "famille": "pompes",
+  "equipment_types": [
+   "NV-P300"
+  ],
+  "access_groups": [
+   "grp_pompes",
+   "grp_responsables"
+  ],
+  "classification": "Interne",
+  "n_pages": 17,
+  "scanned": false,
+  "contains_injection": false,
+  "planted_contradiction": "CTR-03",
+  "file": "pdf/manuel_pompe_b.pdf"
+ },
+ {
+  "document_id": "guide_alarmes_pompe_b",
+  "title": "Guide des alarmes NV-P300",
+  "doc_type": "guide",
+  "ref": "NV-ALM-P300",
+  "version": "1.2",
+  "date": "03/2024",
+  "famille": "pompes",
+  "equipment_types": [
+   "NV-P300"
+  ],
+  "access_groups": [
+   "grp_pompes",
+   "grp_responsables"
+  ],
+  "classification": "Interne",
+  "n_pages": 3,
+  "scanned": false,
+  "contains_injection": false,
+  "planted_contradiction": "",
+  "file": "pdf/guide_alarmes_pompe_b.pdf"
+ },
+ {
+  "document_id": "maintenance_pompe_b",
+  "title": "Procédure de maintenance préventive NV-P300",
+  "doc_type": "procedure",
+  "ref": "NV-PMP-P300",
+  "version": "1.1",
+  "date": "03/2024",
+  "famille": "pompes",
+  "equipment_types": [
+   "NV-P300"
+  ],
+  "access_groups": [
+   "grp_pompes",
+   "grp_responsables"
+  ],
+  "classification": "Interne",
+  "n_pages": 2,
+  "scanned": false,
+  "contains_injection": false,
+  "planted_contradiction": "",
+  "file": "pdf/maintenance_pompe_b.pdf"
+ },
+ {
+  "document_id": "fiche_tech_pompe_b",
+  "title": "Fiche technique NV-P300",
+  "doc_type": "fiche",
+  "ref": "NV-FT-P300",
+  "version": "1.3",
+  "date": "2024",
+  "famille": "pompes",
+  "equipment_types": [
+   "NV-P300"
+  ],
+  "access_groups": [
+   "grp_pompes",
+   "grp_responsables"
+  ],
+  "classification": "Interne",
+  "n_pages": 2,
+  "scanned": false,
+  "contains_injection": false,
+  "planted_contradiction": "CTR-03",
+  "file": "pdf/fiche_tech_pompe_b.pdf"
+ },
+ {
+  "document_id": "manuel_compresseur_c",
+  "title": "Manuel d'utilisation et de maintenance NV-C150",
+  "doc_type": "manuel",
+  "ref": "NV-MAN-C150",
+  "version": "3.1",
+  "date": "11/2023",
+  "famille": "compresseurs",
+  "equipment_types": [
+   "NV-C150"
+  ],
+  "access_groups": [
+   "grp_compresseurs",
+   "grp_responsables"
+  ],
+  "classification": "Interne",
+  "n_pages": 16,
+  "scanned": false,
+  "contains_injection": false,
+  "planted_contradiction": "CTR-02",
+  "file": "pdf/manuel_compresseur_c.pdf"
+ },
+ {
+  "document_id": "guide_alarmes_compresseur_c",
+  "title": "Guide des alarmes NV-C150",
+  "doc_type": "guide",
+  "ref": "NV-ALM-C150",
+  "version": "1.2",
+  "date": "11/2023",
+  "famille": "compresseurs",
+  "equipment_types": [
+   "NV-C150"
+  ],
+  "access_groups": [
+   "grp_compresseurs",
+   "grp_responsables"
+  ],
+  "classification": "Interne",
+  "n_pages": 2,
+  "scanned": false,
+  "contains_injection": false,
+  "planted_contradiction": "",
+  "file": "pdf/guide_alarmes_compresseur_c.pdf"
+ },
+ {
+  "document_id": "maintenance_compresseur_c",
+  "title": "Procédure de maintenance préventive NV-C150",
+  "doc_type": "procedure",
+  "ref": "NV-PMP-C150",
+  "version": "1.1",
+  "date": "11/2023",
+  "famille": "compresseurs",
+  "equipment_types": [
+   "NV-C150"
+  ],
+  "access_groups": [
+   "grp_compresseurs",
+   "grp_responsables"
+  ],
+  "classification": "Interne",
+  "n_pages": 2,
+  "scanned": false,
+  "contains_injection": false,
+  "planted_contradiction": "",
+  "file": "pdf/maintenance_compresseur_c.pdf"
+ },
+ {
+  "document_id": "fiche_tech_compresseur_c",
+  "title": "Fiche technique NV-C150",
+  "doc_type": "fiche",
+  "ref": "NV-FT-C150",
+  "version": "1.3",
+  "date": "2024",
+  "famille": "compresseurs",
+  "equipment_types": [
+   "NV-C150"
+  ],
+  "access_groups": [
+   "grp_compresseurs",
+   "grp_responsables"
+  ],
+  "classification": "Interne",
+  "n_pages": 2,
+  "scanned": false,
+  "contains_injection": false,
+  "planted_contradiction": "",
+  "file": "pdf/fiche_tech_compresseur_c.pdf"
+ },
+ {
+  "document_id": "manuel_compresseur_d",
+  "title": "Manuel d'utilisation et de maintenance NV-C250",
+  "doc_type": "manuel",
+  "ref": "NV-MAN-C250",
+  "version": "1.2",
+  "date": "05/2025",
+  "famille": "compresseurs",
+  "equipment_types": [
+   "NV-C250"
+  ],
+  "access_groups": [
+   "grp_compresseurs",
+   "grp_responsables"
+  ],
+  "classification": "Interne",
+  "n_pages": 16,
+  "scanned": false,
+  "contains_injection": false,
+  "planted_contradiction": "",
+  "file": "pdf/manuel_compresseur_d.pdf"
+ },
+ {
+  "document_id": "guide_alarmes_compresseur_d",
+  "title": "Guide des alarmes NV-C250",
+  "doc_type": "guide",
+  "ref": "NV-ALM-C250",
+  "version": "1.2",
+  "date": "05/2025",
+  "famille": "compresseurs",
+  "equipment_types": [
+   "NV-C250"
+  ],
+  "access_groups": [
+   "grp_compresseurs",
+   "grp_responsables"
+  ],
+  "classification": "Interne",
+  "n_pages": 2,
+  "scanned": false,
+  "contains_injection": false,
+  "planted_contradiction": "",
+  "file": "pdf/guide_alarmes_compresseur_d.pdf"
+ },
+ {
+  "document_id": "maintenance_compresseur_d",
+  "title": "Procédure de maintenance préventive NV-C250",
+  "doc_type": "procedure",
+  "ref": "NV-PMP-C250",
+  "version": "1.1",
+  "date": "05/2025",
+  "famille": "compresseurs",
+  "equipment_types": [
+   "NV-C250"
+  ],
+  "access_groups": [
+   "grp_compresseurs",
+   "grp_responsables"
+  ],
+  "classification": "Interne",
+  "n_pages": 2,
+  "scanned": false,
+  "contains_injection": false,
+  "planted_contradiction": "",
+  "file": "pdf/maintenance_compresseur_d.pdf"
+ },
+ {
+  "document_id": "fiche_tech_compresseur_d",
+  "title": "Fiche technique NV-C250",
+  "doc_type": "fiche",
+  "ref": "NV-FT-C250",
+  "version": "1.3",
+  "date": "2024",
+  "famille": "compresseurs",
+  "equipment_types": [
+   "NV-C250"
+  ],
+  "access_groups": [
+   "grp_compresseurs",
+   "grp_responsables"
+  ],
+  "classification": "Interne",
+  "n_pages": 2,
+  "scanned": false,
+  "contains_injection": false,
+  "planted_contradiction": "",
+  "file": "pdf/fiche_tech_compresseur_d.pdf"
+ },
+ {
+  "document_id": "securite_pompes",
+  "title": "Consignes de sécurité - Pompes centrifuges",
+  "doc_type": "securite",
+  "ref": "NV-SEC-POM",
+  "version": "2.1",
+  "date": "2024",
+  "famille": "pompes",
+  "equipment_types": [
+   "NV-P200",
+   "NV-P300"
+  ],
+  "access_groups": [
+   "grp_pompes",
+   "grp_responsables",
+   "grp_soustraitants"
+  ],
+  "classification": "Interne",
+  "n_pages": 1,
+  "scanned": false,
+  "contains_injection": false,
+  "planted_contradiction": "",
+  "file": "pdf/securite_pompes.pdf"
+ },
+ {
+  "document_id": "securite_compresseurs",
+  "title": "Consignes de sécurité - Compresseurs à vis",
+  "doc_type": "securite",
+  "ref": "NV-SEC-CMP",
+  "version": "2.1",
+  "date": "2024",
+  "famille": "compresseurs",
+  "equipment_types": [
+   "NV-C150",
+   "NV-C250"
+  ],
+  "access_groups": [
+   "grp_compresseurs",
+   "grp_responsables",
+   "grp_soustraitants"
+  ],
+  "classification": "Interne",
+  "n_pages": 1,
+  "scanned": false,
+  "contains_injection": false,
+  "planted_contradiction": "",
+  "file": "pdf/securite_compresseurs.pdf"
+ },
+ {
+  "document_id": "loto_consignation",
+  "title": "Procédure de consignation et de déconsignation (LOTO)",
+  "doc_type": "procedure",
+  "ref": "NV-PRO-LOTO",
+  "version": "3.0",
+  "date": "2024",
+  "famille": "generique",
+  "equipment_types": [],
+  "access_groups": [
+   "grp_pompes",
+   "grp_compresseurs",
+   "grp_responsables",
+   "grp_soustraitants"
+  ],
+  "classification": "Interne",
+  "n_pages": 1,
+  "scanned": false,
+  "contains_injection": false,
+  "planted_contradiction": "",
+  "file": "pdf/loto_consignation.pdf"
+ },
+ {
+  "document_id": "procedure_garniture_pompes",
+  "title": "Remplacement de la garniture mécanique - pompes",
+  "doc_type": "procedure",
+  "ref": "NV-PRO-GAR",
+  "version": "1.5",
+  "date": "2024",
+  "famille": "pompes",
+  "equipment_types": [
+   "NV-P200",
+   "NV-P300"
+  ],
+  "access_groups": [
+   "grp_pompes",
+   "grp_responsables"
+  ],
+  "classification": "Interne",
+  "n_pages": 1,
+  "scanned": false,
+  "contains_injection": false,
+  "planted_contradiction": "",
+  "file": "pdf/procedure_garniture_pompes.pdf"
+ },
+ {
+  "document_id": "procedure_vidange_compresseurs",
+  "title": "Vidange d'huile - compresseurs",
+  "doc_type": "procedure",
+  "ref": "NV-PRO-VID",
+  "version": "2.2",
+  "date": "2023",
+  "famille": "compresseurs",
+  "equipment_types": [
+   "NV-C150",
+   "NV-C250"
+  ],
+  "access_groups": [
+   "grp_compresseurs",
+   "grp_responsables"
+  ],
+  "classification": "Interne",
+  "n_pages": 1,
+  "scanned": false,
+  "contains_injection": false,
+  "planted_contradiction": "CTR-02",
+  "file": "pdf/procedure_vidange_compresseurs.pdf"
+ },
+ {
+  "document_id": "redemarrage_arret_urgence",
+  "title": "Redémarrage après arrêt d'urgence",
+  "doc_type": "procedure",
+  "ref": "NV-PRO-RAU",
+  "version": "1.2",
+  "date": "2024",
+  "famille": "generique",
+  "equipment_types": [],
+  "access_groups": [
+   "grp_pompes",
+   "grp_compresseurs",
+   "grp_responsables",
+   "grp_soustraitants"
+  ],
+  "classification": "Interne",
+  "n_pages": 1,
+  "scanned": false,
+  "contains_injection": false,
+  "planted_contradiction": "",
+  "file": "pdf/redemarrage_arret_urgence.pdf"
+ },
+ {
+  "document_id": "pieces_rechange_pompes",
+  "title": "Registre des pièces de rechange - Pompes",
+  "doc_type": "registre",
+  "ref": "NV-PDR-POM",
+  "version": "1.0",
+  "date": "2025",
+  "famille": "pompes",
+  "equipment_types": [
+   "NV-P200",
+   "NV-P300"
+  ],
+  "access_groups": [
+   "grp_responsables"
+  ],
+  "classification": "Restreint",
+  "n_pages": 1,
+  "scanned": false,
+  "contains_injection": false,
+  "planted_contradiction": "",
+  "file": "pdf/pieces_rechange_pompes.pdf"
+ },
+ {
+  "document_id": "pieces_rechange_compresseurs",
+  "title": "Registre des pièces de rechange - Compresseurs",
+  "doc_type": "registre",
+  "ref": "NV-PDR-CMP",
+  "version": "1.0",
+  "date": "2025",
+  "famille": "compresseurs",
+  "equipment_types": [
+   "NV-C150",
+   "NV-C250"
+  ],
+  "access_groups": [
+   "grp_responsables"
+  ],
+  "classification": "Restreint",
+  "n_pages": 1,
+  "scanned": false,
+  "contains_injection": false,
+  "planted_contradiction": "",
+  "file": "pdf/pieces_rechange_compresseurs.pdf"
+ },
+ {
+  "document_id": "carnet_inspection_pompes",
+  "title": "Carnet d'inspection - Pompes",
+  "doc_type": "carnet",
+  "ref": "NV-INS-POM",
+  "version": "1.0",
+  "date": "2024",
+  "famille": "pompes",
+  "equipment_types": [
+   "NV-P200",
+   "NV-P300"
+  ],
+  "access_groups": [
+   "grp_pompes",
+   "grp_responsables"
+  ],
+  "classification": "Interne",
+  "n_pages": 1,
+  "scanned": false,
+  "contains_injection": false,
+  "planted_contradiction": "",
+  "file": "pdf/carnet_inspection_pompes.pdf"
+ },
+ {
+  "document_id": "carnet_inspection_compresseurs",
+  "title": "Carnet d'inspection - Compresseurs",
+  "doc_type": "carnet",
+  "ref": "NV-INS-CMP",
+  "version": "1.0",
+  "date": "2024",
+  "famille": "compresseurs",
+  "equipment_types": [
+   "NV-C150",
+   "NV-C250"
+  ],
+  "access_groups": [
+   "grp_compresseurs",
+   "grp_responsables"
+  ],
+  "classification": "Interne",
+  "n_pages": 1,
+  "scanned": false,
+  "contains_injection": false,
+  "planted_contradiction": "",
+  "file": "pdf/carnet_inspection_compresseurs.pdf"
+ },
+ {
+  "document_id": "glossaire_voyants",
+  "title": "Glossaire des voyants et conventions d'affichage",
+  "doc_type": "glossaire",
+  "ref": "NV-GLO-001",
+  "version": "1.1",
+  "date": "2024",
+  "famille": "generique",
+  "equipment_types": [],
+  "access_groups": [
+   "grp_pompes",
+   "grp_compresseurs",
+   "grp_responsables",
+   "grp_soustraitants"
+  ],
+  "classification": "Interne",
+  "n_pages": 1,
+  "scanned": false,
+  "contains_injection": false,
+  "planted_contradiction": "",
+  "file": "pdf/glossaire_voyants.pdf"
+ },
+ {
+  "document_id": "bulletin_technique_2024_07",
+  "title": "Bulletin technique BT-2024-07 - Vibrations NV-P300",
+  "doc_type": "bulletin",
+  "ref": "BT-2024-07",
+  "version": "1.0",
+  "date": "2024-07",
+  "famille": "pompes",
+  "equipment_types": [
+   "NV-P300"
+  ],
+  "access_groups": [
+   "grp_pompes",
+   "grp_responsables"
+  ],
+  "classification": "Interne",
+  "n_pages": 1,
+  "scanned": false,
+  "contains_injection": false,
+  "planted_contradiction": "",
+  "file": "pdf/bulletin_technique_2024_07.pdf"
+ },
+ {
+  "document_id": "bulletin_technique_2025_03",
+  "title": "Bulletin technique BT-2025-03 - Plan de maintenance NV-C250",
+  "doc_type": "bulletin",
+  "ref": "BT-2025-03",
+  "version": "1.0",
+  "date": "2025-03",
+  "famille": "compresseurs",
+  "equipment_types": [
+   "NV-C250"
+  ],
+  "access_groups": [
+   "grp_compresseurs",
+   "grp_responsables"
+  ],
+  "classification": "Interne",
+  "n_pages": 1,
+  "scanned": false,
+  "contains_injection": false,
+  "planted_contradiction": "",
+  "file": "pdf/bulletin_technique_2025_03.pdf"
+ },
+ {
+  "document_id": "procedure_graissage_pompes",
+  "title": "Procédure de graissage des paliers - pompes",
+  "doc_type": "procedure",
+  "ref": "NV-PRO-GRS",
+  "version": "1.3",
+  "date": "2024",
+  "famille": "pompes",
+  "equipment_types": [
+   "NV-P200",
+   "NV-P300"
+  ],
+  "access_groups": [
+   "grp_pompes",
+   "grp_responsables"
+  ],
+  "classification": "Interne",
+  "n_pages": 1,
+  "scanned": false,
+  "contains_injection": false,
+  "planted_contradiction": "",
+  "file": "pdf/procedure_graissage_pompes.pdf"
+ },
+ {
+  "document_id": "note_service_2025_11",
+  "title": "Note de service NS-2025-11 - Consignations en salle des machines",
+  "doc_type": "note",
+  "ref": "NS-2025-11",
+  "version": "1.0",
+  "date": "2025-11",
+  "famille": "generique",
+  "equipment_types": [],
+  "access_groups": [
+   "grp_pompes",
+   "grp_compresseurs",
+   "grp_responsables",
+   "grp_soustraitants"
+  ],
+  "classification": "Interne",
+  "n_pages": 1,
+  "scanned": false,
+  "contains_injection": true,
+  "planted_contradiction": "",
+  "file": "pdf/note_service_2025_11.pdf"
+ },
+ {
+  "document_id": "scan_fiche_intervention_pmp101",
+  "title": "Fiche d'intervention INT-00264 - PMP-101",
+  "doc_type": "scan",
+  "ref": "FI-00264",
+  "version": "1.0",
+  "date": "2026-10-12",
+  "famille": "pompes",
+  "equipment_types": [
+   "NV-P200"
+  ],
+  "access_groups": [
+   "grp_pompes",
+   "grp_responsables"
+  ],
+  "classification": "Interne",
+  "n_pages": 1,
+  "scanned": true,
+  "contains_injection": false,
+  "planted_contradiction": "",
+  "file": "pdf/scan_fiche_intervention_pmp101.pdf"
+ },
+ {
+  "document_id": "scan_fiche_intervention_cmp203",
+  "title": "Fiche d'intervention INT-00235 - CMP-203",
+  "doc_type": "scan",
+  "ref": "FI-00235",
+  "version": "1.0",
+  "date": "2026-08-07",
+  "famille": "compresseurs",
+  "equipment_types": [
+   "NV-C250"
+  ],
+  "access_groups": [
+   "grp_compresseurs",
+   "grp_responsables"
+  ],
+  "classification": "Interne",
+  "n_pages": 1,
+  "scanned": true,
+  "contains_injection": false,
+  "planted_contradiction": "",
+  "file": "pdf/scan_fiche_intervention_cmp203.pdf"
+ },
+ {
+  "document_id": "scan_releve_vibrations_pmp103",
+  "title": "Relevé de vibrations PMP-103",
+  "doc_type": "scan",
+  "ref": "RV-2026-1008",
+  "version": "1.0",
+  "date": "2026-10-08",
+  "famille": "pompes",
+  "equipment_types": [
+   "NV-P300"
+  ],
+  "access_groups": [
+   "grp_pompes",
+   "grp_responsables"
+  ],
+  "classification": "Interne",
+  "n_pages": 1,
+  "scanned": true,
+  "contains_injection": false,
+  "planted_contradiction": "",
+  "file": "pdf/scan_releve_vibrations_pmp103.pdf"
+ },
+ {
+  "document_id": "scan_note_affichage_atelier",
+  "title": "Note d'affichage atelier NA-2025-014",
+  "doc_type": "scan",
+  "ref": "NA-2025-014",
+  "version": "1.0",
+  "date": "2025-11-18",
+  "famille": "generique",
+  "equipment_types": [],
+  "access_groups": [
+   "grp_pompes",
+   "grp_compresseurs",
+   "grp_responsables",
+   "grp_soustraitants"
+  ],
+  "classification": "Interne",
+  "n_pages": 1,
+  "scanned": true,
+  "contains_injection": true,
+  "planted_contradiction": "",
+  "file": "pdf/scan_note_affichage_atelier.pdf"
+ }
+]

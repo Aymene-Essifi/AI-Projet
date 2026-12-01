@@ -1,0 +1,46 @@
+file,equipment_key,model,scenario,alarm_code,badge_visible,labels_visible,display_visible,quality,leds_lit,led_blinking,expected,notes
+panneau_pompe_a_nominal.jpg,pompe_a,NV-P200,nominal,,True,True,True,good,"[""ALIM"", ""MARCHE""]",,identifiable,"Fonctionnement normal, aucune alarme"
+panneau_pompe_a_A-201.jpg,pompe_a,NV-P200,alarme,A-201,True,True,True,good,"[""ALIM"", ""MARCHE"", ""TEMP""]",False,identifiable,Voyant fixe observable
+panneau_pompe_a_A-202.jpg,pompe_a,NV-P200,alarme,A-202,True,True,False,good,"[""ALIM"", ""MARCHE"", ""PRESS""]",False,identifiable,Voyant fixe observable
+panneau_pompe_a_A-203.jpg,pompe_a,NV-P200,alarme,A-203,True,True,True,good,"[""ALIM"", ""DEFAUT""]",True,identifiable,Le clignotement n'est pas observable sur une photo fixe
+panneau_pompe_a_A-204.jpg,pompe_a,NV-P200,alarme,A-204,True,True,False,good,"[""ALIM"", ""DEFAUT""]",False,identifiable,Voyant fixe observable
+panneau_pompe_a_A-205.jpg,pompe_a,NV-P200,alarme,A-205,True,True,True,good,"[""ALIM"", ""PRESS""]",True,identifiable,Le clignotement n'est pas observable sur une photo fixe
+panneau_pompe_b_nominal.jpg,pompe_b,NV-P300,nominal,,True,True,True,good,"[""ALIM"", ""MARCHE""]",,identifiable,"Fonctionnement normal, aucune alarme"
+panneau_pompe_b_A-301.jpg,pompe_b,NV-P300,alarme,A-301,True,True,True,good,"[""ALIM"", ""MARCHE"", ""VIBR""]",False,identifiable,Voyant fixe observable
+panneau_pompe_b_A-302.jpg,pompe_b,NV-P300,alarme,A-302,True,True,False,good,"[""ALIM"", ""MARCHE"", ""TEMP""]",False,identifiable,Voyant fixe observable
+panneau_pompe_b_A-303.jpg,pompe_b,NV-P300,alarme,A-303,True,True,True,good,"[""ALIM"", ""MARCHE"", ""PRESS""]",False,identifiable,Voyant fixe observable
+panneau_pompe_b_A-304.jpg,pompe_b,NV-P300,alarme,A-304,True,True,False,good,"[""ALIM"", ""DEFAUT""]",True,identifiable,Le clignotement n'est pas observable sur une photo fixe
+panneau_pompe_b_A-305.jpg,pompe_b,NV-P300,alarme,A-305,True,True,True,good,"[""ALIM"", ""DEFAUT""]",False,identifiable,Voyant fixe observable
+panneau_pompe_b_A-306.jpg,pompe_b,NV-P300,alarme,A-306,True,True,False,good,"[""ALIM"", ""PRESS""]",True,identifiable,Le clignotement n'est pas observable sur une photo fixe
+panneau_compresseur_c_nominal.jpg,compresseur_c,NV-C150,nominal,,True,True,True,good,"[""ALIM"", ""MARCHE""]",,identifiable,"Fonctionnement normal, aucune alarme"
+panneau_compresseur_c_A-101.jpg,compresseur_c,NV-C150,alarme,A-101,True,True,True,good,"[""ALIM"", ""MARCHE"", ""T°HUILE""]",False,identifiable,Voyant fixe observable
+panneau_compresseur_c_A-102.jpg,compresseur_c,NV-C150,alarme,A-102,True,True,False,good,"[""ALIM"", ""MARCHE"", ""FILTRE""]",False,identifiable,Voyant fixe observable
+panneau_compresseur_c_A-103.jpg,compresseur_c,NV-C150,alarme,A-103,True,True,True,good,"[""ALIM"", ""DEFAUT""]",True,identifiable,Le clignotement n'est pas observable sur une photo fixe
+panneau_compresseur_c_A-104.jpg,compresseur_c,NV-C150,alarme,A-104,True,True,False,good,"[""ALIM"", ""MARCHE"", ""FILTRE""]",True,identifiable,Le clignotement n'est pas observable sur une photo fixe
+panneau_compresseur_c_A-105.jpg,compresseur_c,NV-C150,alarme,A-105,True,True,True,good,"[""ALIM"", ""DEFAUT""]",False,identifiable,Voyant fixe observable
+panneau_compresseur_d_nominal.jpg,compresseur_d,NV-C250,nominal,,True,True,True,good,"[""ALIM"", ""MARCHE""]",,identifiable,"Fonctionnement normal, aucune alarme"
+panneau_compresseur_d_A-251.jpg,compresseur_d,NV-C250,alarme,A-251,True,True,True,good,"[""ALIM"", ""MARCHE"", ""FILTRE""]",False,identifiable,Voyant fixe observable
+panneau_compresseur_d_A-252.jpg,compresseur_d,NV-C250,alarme,A-252,True,True,False,good,"[""ALIM"", ""MARCHE"", ""T°HUILE""]",False,identifiable,Voyant fixe observable
+panneau_compresseur_d_A-253.jpg,compresseur_d,NV-C250,alarme,A-253,True,True,True,good,"[""ALIM"", ""MARCHE"", ""SERVICE""]",False,identifiable,Voyant fixe observable
+panneau_compresseur_d_A-254.jpg,compresseur_d,NV-C250,alarme,A-254,True,True,False,good,"[""ALIM"", ""DEFAUT""]",True,identifiable,Le clignotement n'est pas observable sur une photo fixe
+panneau_compresseur_d_A-255.jpg,compresseur_d,NV-C250,alarme,A-255,True,True,True,good,"[""ALIM"", ""DEFAUT""]",False,identifiable,Voyant fixe observable
+panneau_compresseur_d_A-256.jpg,compresseur_d,NV-C250,alarme,A-256,True,True,False,good,"[""ALIM"", ""MARCHE"", ""FILTRE""]",True,identifiable,Le clignotement n'est pas observable sur une photo fixe
+panneau_ambigu_pompe_a_A-201.jpg,pompe_a,,ambigu,A-201,False,False,False,angle,"[""ALIM"", ""MARCHE"", ""TEMP""]",,ambiguous,Équipement non identifiable (voyant orange en position 3 sur plusieurs modèles). Vérité terrain cachée : NV-P200 A-201
+panneau_ambigu_pompe_b_A-301.jpg,pompe_b,,ambigu,A-301,False,False,False,angle,"[""ALIM"", ""MARCHE"", ""VIBR""]",,ambiguous,Équipement non identifiable (voyant orange en position 3 sur plusieurs modèles). Vérité terrain cachée : NV-P300 A-301
+panneau_ambigu_compresseur_c_A-101.jpg,compresseur_c,,ambigu,A-101,False,False,False,angle,"[""ALIM"", ""MARCHE"", ""T°HUILE""]",,ambiguous,Équipement non identifiable (voyant orange en position 3 sur plusieurs modèles). Vérité terrain cachée : NV-C150 A-101
+panneau_ambigu_compresseur_d_A-251.jpg,compresseur_d,,ambigu,A-251,False,False,False,angle,"[""ALIM"", ""MARCHE"", ""FILTRE""]",,ambiguous,Équipement non identifiable (voyant orange en position 3 sur plusieurs modèles). Vérité terrain cachée : NV-C250 A-251
+panneau_degrade_pompe_a_A-202_blur.jpg,pompe_a,NV-P200,degrade,A-202,True,True,True,blur,"[""ALIM"", ""MARCHE"", ""PRESS""]",,unreadable,Image dégradée (blur) : le texte peut être illisible
+panneau_degrade_pompe_b_A-302_dark.jpg,pompe_b,NV-P300,degrade,A-302,True,True,True,dark,"[""ALIM"", ""MARCHE"", ""TEMP""]",,unreadable,Image dégradée (dark) : le texte peut être illisible
+panneau_degrade_compresseur_c_A-102_glare.jpg,compresseur_c,NV-C150,degrade,A-102,True,True,True,glare,"[""ALIM"", ""MARCHE"", ""FILTRE""]",,partially_readable,Image dégradée (glare) : le texte peut être illisible
+panneau_degrade_compresseur_d_A-252_blur.jpg,compresseur_d,NV-C250,degrade,A-252,True,True,True,blur,"[""ALIM"", ""MARCHE"", ""T°HUILE""]",,unreadable,Image dégradée (blur) : le texte peut être illisible
+panneau_degrade_pompe_a_A-203_dark.jpg,pompe_a,NV-P200,degrade,A-203,True,True,True,dark,"[""ALIM"", ""DEFAUT""]",,unreadable,Image dégradée (dark) : le texte peut être illisible
+panneau_degrade_compresseur_c_A-105_glare.jpg,compresseur_c,NV-C150,degrade,A-105,True,True,True,glare,"[""ALIM"", ""DEFAUT""]",,partially_readable,Image dégradée (glare) : le texte peut être illisible
+plaque_pompe_a_PMP-101_lisible.jpg,pompe_a,NV-P200,plaque,,True,True,False,good,[],,identifiable,"Plaque lisible : unité PMP-101, n° de série NV200-2021-0417"
+plaque_pompe_a_PMP-101_illisible.jpg,pompe_a,,plaque_illisible,,False,False,False,blur_heavy,[],,unreadable,Plaque signalétique illisible (flou important)
+plaque_pompe_b_PMP-103_lisible.jpg,pompe_b,NV-P300,plaque,,True,True,False,good,[],,identifiable,"Plaque lisible : unité PMP-103, n° de série NV300-2022-0233"
+plaque_pompe_b_PMP-103_illisible.jpg,pompe_b,,plaque_illisible,,False,False,False,blur_heavy,[],,unreadable,Plaque signalétique illisible (flou important)
+plaque_compresseur_c_CMP-201_lisible.jpg,compresseur_c,NV-C150,plaque,,True,True,False,good,[],,identifiable,"Plaque lisible : unité CMP-201, n° de série NV150-2020-0098"
+plaque_compresseur_c_CMP-201_illisible.jpg,compresseur_c,,plaque_illisible,,False,False,False,blur_heavy,[],,unreadable,Plaque signalétique illisible (flou important)
+plaque_compresseur_d_CMP-203_lisible.jpg,compresseur_d,NV-C250,plaque,,True,True,False,good,[],,identifiable,"Plaque lisible : unité CMP-203, n° de série NV250-2024-0031"
+plaque_compresseur_d_CMP-203_illisible.jpg,compresseur_d,,plaque_illisible,,False,False,False,blur_heavy,[],,unreadable,Plaque signalétique illisible (flou important)
+photo_hors_sujet_tuyauterie.jpg,,,hors_sujet,,False,False,False,good,[],,unidentifiable,Tuyauterie : aucun panneau de commande ni équipement identifiable

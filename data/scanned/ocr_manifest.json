@@ -1,0 +1,740 @@
+{
+  "dataset_id": "maintidoc-univers-synthetique",
+  "synthetic_only": true,
+  "scan_profile": {
+    "dpi": 120,
+    "max_rotation_degrees": 1.2,
+    "blur_radius_pixels": 0.6,
+    "noise_blend": 0.08
+  },
+  "documents": {
+    "MDOC-PMP-001": {
+      "source_document_id": "MDOC-PMP-001",
+      "source_filename": "maintidoc-pmp-manuel.pdf",
+      "source_version": "1.0",
+      "scanned_filename": "scan-maintidoc-pmp-manuel.pdf",
+      "page_count": 4,
+      "seed": 15873376896933482856,
+      "page_seeds": [
+        15873376896933482856,
+        15873376896933482857,
+        15873376896933482858,
+        15873376896933482859
+      ],
+      "profile": {
+        "dpi": 120,
+        "max_rotation_degrees": 1.2,
+        "blur_radius_pixels": 0.6,
+        "noise_blend": 0.08
+      },
+      "raster_only": true
+    },
+    "MDOC-CMP-001": {
+      "source_document_id": "MDOC-CMP-001",
+      "source_filename": "maintidoc-cmp-manuel.pdf",
+      "source_version": "1.0",
+      "scanned_filename": "scan-maintidoc-cmp-manuel.pdf",
+      "page_count": 4,
+      "seed": 1436217264343044269,
+      "page_seeds": [
+        1436217264343044269,
+        1436217264343044270,
+        1436217264343044271,
+        1436217264343044272
+      ],
+      "profile": {
+        "dpi": 120,
+        "max_rotation_degrees": 1.2,
+        "blur_radius_pixels": 0.6,
+        "noise_blend": 0.08
+      },
+      "raster_only": true
+    },
+    "MDOC-REF-001": {
+      "source_document_id": "MDOC-REF-001",
+      "source_filename": "maintidoc-reference-pieces.pdf",
+      "source_version": "1.0",
+      "scanned_filename": "scan-maintidoc-reference-pieces.pdf",
+      "page_count": 3,
+      "seed": 3294697731845242877,
+      "page_seeds": [
+        3294697731845242877,
+        3294697731845242878,
+        3294697731845242879
+      ],
+      "profile": {
+        "dpi": 120,
+        "max_rotation_degrees": 1.2,
+        "blur_radius_pixels": 0.6,
+        "noise_blend": 0.08
+      },
+      "raster_only": true
+    },
+    "MDOC-ALM-PMP-A01": {
+      "source_document_id": "MDOC-ALM-PMP-A01",
+      "source_filename": "alarme-pmp-a01.pdf",
+      "source_version": "1.0",
+      "scanned_filename": "scan-alarme-pmp-a01.pdf",
+      "page_count": 1,
+      "seed": 7147548138674830190,
+      "page_seeds": [
+        7147548138674830190
+      ],
+      "profile": {
+        "dpi": 120,
+        "max_rotation_degrees": 1.2,
+        "blur_radius_pixels": 0.6,
+        "noise_blend": 0.08
+      },
+      "raster_only": true
+    },
+    "MDOC-ALM-PMP-A02": {
+      "source_document_id": "MDOC-ALM-PMP-A02",
+      "source_filename": "alarme-pmp-a02.pdf",
+      "source_version": "1.0",
+      "scanned_filename": "scan-alarme-pmp-a02.pdf",
+      "page_count": 1,
+      "seed": 4775809448402042382,
+      "page_seeds": [
+        4775809448402042382
+      ],
+      "profile": {
+        "dpi": 120,
+        "max_rotation_degrees": 1.2,
+        "blur_radius_pixels": 0.6,
+        "noise_blend": 0.08
+      },
+      "raster_only": true
+    },
+    "MDOC-ALM-PMP-A03": {
+      "source_document_id": "MDOC-ALM-PMP-A03",
+      "source_filename": "alarme-pmp-a03.pdf",
+      "source_version": "1.0",
+      "scanned_filename": "scan-alarme-pmp-a03.pdf",
+      "page_count": 1,
+      "seed": 9794854607268509474,
+      "page_seeds": [
+        9794854607268509474
+      ],
+      "profile": {
+        "dpi": 120,
+        "max_rotation_degrees": 1.2,
+        "blur_radius_pixels": 0.6,
+        "noise_blend": 0.08
+      },
+      "raster_only": true
+    },
+    "MDOC-ALM-PMP-A04": {
+      "source_document_id": "MDOC-ALM-PMP-A04",
+      "source_filename": "alarme-pmp-a04.pdf",
+      "source_version": "1.0",
+      "scanned_filename": "scan-alarme-pmp-a04.pdf",
+      "page_count": 1,
+      "seed": 2725559723707680304,
+      "page_seeds": [
+        2725559723707680304
+      ],
+      "profile": {
+        "dpi": 120,
+        "max_rotation_degrees": 1.2,
+        "blur_radius_pixels": 0.6,
+        "noise_blend": 0.08
+      },
+      "raster_only": true
+    },
+    "MDOC-ALM-CMP-A01": {
+      "source_document_id": "MDOC-ALM-CMP-A01",
+      "source_filename": "alarme-cmp-a01.pdf",
+      "source_version": "1.0",
+      "scanned_filename": "scan-alarme-cmp-a01.pdf",
+      "page_count": 1,
+      "seed": 14399045100813829702,
+      "page_seeds": [
+        14399045100813829702
+      ],
+      "profile": {
+        "dpi": 120,
+        "max_rotation_degrees": 1.2,
+        "blur_radius_pixels": 0.6,
+        "noise_blend": 0.08
+      },
+      "raster_only": true
+    },
+    "MDOC-ALM-CMP-A02": {
+      "source_document_id": "MDOC-ALM-CMP-A02",
+      "source_filename": "alarme-cmp-a02.pdf",
+      "source_version": "1.0",
+      "scanned_filename": "scan-alarme-cmp-a02.pdf",
+      "page_count": 1,
+      "seed": 5287999959546702815,
+      "page_seeds": [
+        5287999959546702815
+      ],
+      "profile": {
+        "dpi": 120,
+        "max_rotation_degrees": 1.2,
+        "blur_radius_pixels": 0.6,
+        "noise_blend": 0.08
+      },
+      "raster_only": true
+    },
+    "MDOC-ALM-CMP-A03": {
+      "source_document_id": "MDOC-ALM-CMP-A03",
+      "source_filename": "alarme-cmp-a03.pdf",
+      "source_version": "1.0",
+      "scanned_filename": "scan-alarme-cmp-a03.pdf",
+      "page_count": 1,
+      "seed": 4847156501359640601,
+      "page_seeds": [
+        4847156501359640601
+      ],
+      "profile": {
+        "dpi": 120,
+        "max_rotation_degrees": 1.2,
+        "blur_radius_pixels": 0.6,
+        "noise_blend": 0.08
+      },
+      "raster_only": true
+    },
+    "MDOC-ALM-CMP-A04": {
+      "source_document_id": "MDOC-ALM-CMP-A04",
+      "source_filename": "alarme-cmp-a04.pdf",
+      "source_version": "1.0",
+      "scanned_filename": "scan-alarme-cmp-a04.pdf",
+      "page_count": 1,
+      "seed": 17052956222703309464,
+      "page_seeds": [
+        17052956222703309464
+      ],
+      "profile": {
+        "dpi": 120,
+        "max_rotation_degrees": 1.2,
+        "blur_radius_pixels": 0.6,
+        "noise_blend": 0.08
+      },
+      "raster_only": true
+    },
+    "MDOC-PROC-PMP-PROC-IDENTIFY-MODEL": {
+      "source_document_id": "MDOC-PROC-PMP-PROC-IDENTIFY-MODEL",
+      "source_filename": "procedure-pmp-proc-identify-model.pdf",
+      "source_version": "1.0",
+      "scanned_filename": "scan-procedure-pmp-proc-identify-model.pdf",
+      "page_count": 1,
+      "seed": 16741484955638125703,
+      "page_seeds": [
+        16741484955638125703
+      ],
+      "profile": {
+        "dpi": 120,
+        "max_rotation_degrees": 1.2,
+        "blur_radius_pixels": 0.6,
+        "noise_blend": 0.08
+      },
+      "raster_only": true
+    },
+    "MDOC-PROC-PMP-PROC-READ-ALARM": {
+      "source_document_id": "MDOC-PROC-PMP-PROC-READ-ALARM",
+      "source_filename": "procedure-pmp-proc-read-alarm.pdf",
+      "source_version": "1.0",
+      "scanned_filename": "scan-procedure-pmp-proc-read-alarm.pdf",
+      "page_count": 1,
+      "seed": 4067361108884579046,
+      "page_seeds": [
+        4067361108884579046
+      ],
+      "profile": {
+        "dpi": 120,
+        "max_rotation_degrees": 1.2,
+        "blur_radius_pixels": 0.6,
+        "noise_blend": 0.08
+      },
+      "raster_only": true
+    },
+    "MDOC-PROC-PMP-PROC-HANDLE-UNCERTAINTY": {
+      "source_document_id": "MDOC-PROC-PMP-PROC-HANDLE-UNCERTAINTY",
+      "source_filename": "procedure-pmp-proc-handle-uncertainty.pdf",
+      "source_version": "1.0",
+      "scanned_filename": "scan-procedure-pmp-proc-handle-uncertainty.pdf",
+      "page_count": 1,
+      "seed": 4762709721561621398,
+      "page_seeds": [
+        4762709721561621398
+      ],
+      "profile": {
+        "dpi": 120,
+        "max_rotation_degrees": 1.2,
+        "blur_radius_pixels": 0.6,
+        "noise_blend": 0.08
+      },
+      "raster_only": true
+    },
+    "MDOC-PROC-PMP-PROC-DRAFT-TICKET": {
+      "source_document_id": "MDOC-PROC-PMP-PROC-DRAFT-TICKET",
+      "source_filename": "procedure-pmp-proc-draft-ticket.pdf",
+      "source_version": "1.0",
+      "scanned_filename": "scan-procedure-pmp-proc-draft-ticket.pdf",
+      "page_count": 1,
+      "seed": 6634378394680753066,
+      "page_seeds": [
+        6634378394680753066
+      ],
+      "profile": {
+        "dpi": 120,
+        "max_rotation_degrees": 1.2,
+        "blur_radius_pixels": 0.6,
+        "noise_blend": 0.08
+      },
+      "raster_only": true
+    },
+    "MDOC-PROC-CMP-PROC-IDENTIFY-MODEL": {
+      "source_document_id": "MDOC-PROC-CMP-PROC-IDENTIFY-MODEL",
+      "source_filename": "procedure-cmp-proc-identify-model.pdf",
+      "source_version": "1.0",
+      "scanned_filename": "scan-procedure-cmp-proc-identify-model.pdf",
+      "page_count": 1,
+      "seed": 15260487518514904165,
+      "page_seeds": [
+        15260487518514904165
+      ],
+      "profile": {
+        "dpi": 120,
+        "max_rotation_degrees": 1.2,
+        "blur_radius_pixels": 0.6,
+        "noise_blend": 0.08
+      },
+      "raster_only": true
+    },
+    "MDOC-PROC-CMP-PROC-READ-ALARM": {
+      "source_document_id": "MDOC-PROC-CMP-PROC-READ-ALARM",
+      "source_filename": "procedure-cmp-proc-read-alarm.pdf",
+      "source_version": "1.0",
+      "scanned_filename": "scan-procedure-cmp-proc-read-alarm.pdf",
+      "page_count": 1,
+      "seed": 11074006213678407297,
+      "page_seeds": [
+        11074006213678407297
+      ],
+      "profile": {
+        "dpi": 120,
+        "max_rotation_degrees": 1.2,
+        "blur_radius_pixels": 0.6,
+        "noise_blend": 0.08
+      },
+      "raster_only": true
+    },
+    "MDOC-PROC-CMP-PROC-HANDLE-UNCERTAINTY": {
+      "source_document_id": "MDOC-PROC-CMP-PROC-HANDLE-UNCERTAINTY",
+      "source_filename": "procedure-cmp-proc-handle-uncertainty.pdf",
+      "source_version": "1.0",
+      "scanned_filename": "scan-procedure-cmp-proc-handle-uncertainty.pdf",
+      "page_count": 1,
+      "seed": 5422636536740870398,
+      "page_seeds": [
+        5422636536740870398
+      ],
+      "profile": {
+        "dpi": 120,
+        "max_rotation_degrees": 1.2,
+        "blur_radius_pixels": 0.6,
+        "noise_blend": 0.08
+      },
+      "raster_only": true
+    },
+    "MDOC-PROC-CMP-PROC-DRAFT-TICKET": {
+      "source_document_id": "MDOC-PROC-CMP-PROC-DRAFT-TICKET",
+      "source_filename": "procedure-cmp-proc-draft-ticket.pdf",
+      "source_version": "1.0",
+      "scanned_filename": "scan-procedure-cmp-proc-draft-ticket.pdf",
+      "page_count": 1,
+      "seed": 62943147958403728,
+      "page_seeds": [
+        62943147958403728
+      ],
+      "profile": {
+        "dpi": 120,
+        "max_rotation_degrees": 1.2,
+        "blur_radius_pixels": 0.6,
+        "noise_blend": 0.08
+      },
+      "raster_only": true
+    },
+    "MDOC-PLATE-PMP-M01": {
+      "source_document_id": "MDOC-PLATE-PMP-M01",
+      "source_filename": "plaque-pmp-m01.pdf",
+      "source_version": "1.0",
+      "scanned_filename": "scan-plaque-pmp-m01.pdf",
+      "page_count": 1,
+      "seed": 17789750521637972889,
+      "page_seeds": [
+        17789750521637972889
+      ],
+      "profile": {
+        "dpi": 120,
+        "max_rotation_degrees": 1.2,
+        "blur_radius_pixels": 0.6,
+        "noise_blend": 0.08
+      },
+      "raster_only": true
+    },
+    "MDOC-PLATE-PMP-M02": {
+      "source_document_id": "MDOC-PLATE-PMP-M02",
+      "source_filename": "plaque-pmp-m02.pdf",
+      "source_version": "1.0",
+      "scanned_filename": "scan-plaque-pmp-m02.pdf",
+      "page_count": 1,
+      "seed": 14618173280177967880,
+      "page_seeds": [
+        14618173280177967880
+      ],
+      "profile": {
+        "dpi": 120,
+        "max_rotation_degrees": 1.2,
+        "blur_radius_pixels": 0.6,
+        "noise_blend": 0.08
+      },
+      "raster_only": true
+    },
+    "MDOC-PLATE-CMP-M01": {
+      "source_document_id": "MDOC-PLATE-CMP-M01",
+      "source_filename": "plaque-cmp-m01.pdf",
+      "source_version": "1.0",
+      "scanned_filename": "scan-plaque-cmp-m01.pdf",
+      "page_count": 1,
+      "seed": 16722308183192881529,
+      "page_seeds": [
+        16722308183192881529
+      ],
+      "profile": {
+        "dpi": 120,
+        "max_rotation_degrees": 1.2,
+        "blur_radius_pixels": 0.6,
+        "noise_blend": 0.08
+      },
+      "raster_only": true
+    },
+    "MDOC-PLATE-CMP-M02": {
+      "source_document_id": "MDOC-PLATE-CMP-M02",
+      "source_filename": "plaque-cmp-m02.pdf",
+      "source_version": "1.0",
+      "scanned_filename": "scan-plaque-cmp-m02.pdf",
+      "page_count": 1,
+      "seed": 10513589717626655974,
+      "page_seeds": [
+        10513589717626655974
+      ],
+      "profile": {
+        "dpi": 120,
+        "max_rotation_degrees": 1.2,
+        "blur_radius_pixels": 0.6,
+        "noise_blend": 0.08
+      },
+      "raster_only": true
+    },
+    "MDOC-PART-PMP-P01": {
+      "source_document_id": "MDOC-PART-PMP-P01",
+      "source_filename": "piece-pmp-p01.pdf",
+      "source_version": "1.0",
+      "scanned_filename": "scan-piece-pmp-p01.pdf",
+      "page_count": 1,
+      "seed": 2311268143621545607,
+      "page_seeds": [
+        2311268143621545607
+      ],
+      "profile": {
+        "dpi": 120,
+        "max_rotation_degrees": 1.2,
+        "blur_radius_pixels": 0.6,
+        "noise_blend": 0.08
+      },
+      "raster_only": true
+    },
+    "MDOC-PART-PMP-P02": {
+      "source_document_id": "MDOC-PART-PMP-P02",
+      "source_filename": "piece-pmp-p02.pdf",
+      "source_version": "1.0",
+      "scanned_filename": "scan-piece-pmp-p02.pdf",
+      "page_count": 1,
+      "seed": 12679950032535500460,
+      "page_seeds": [
+        12679950032535500460
+      ],
+      "profile": {
+        "dpi": 120,
+        "max_rotation_degrees": 1.2,
+        "blur_radius_pixels": 0.6,
+        "noise_blend": 0.08
+      },
+      "raster_only": true
+    },
+    "MDOC-PART-PMP-P03": {
+      "source_document_id": "MDOC-PART-PMP-P03",
+      "source_filename": "piece-pmp-p03.pdf",
+      "source_version": "1.0",
+      "scanned_filename": "scan-piece-pmp-p03.pdf",
+      "page_count": 1,
+      "seed": 5014254354063570266,
+      "page_seeds": [
+        5014254354063570266
+      ],
+      "profile": {
+        "dpi": 120,
+        "max_rotation_degrees": 1.2,
+        "blur_radius_pixels": 0.6,
+        "noise_blend": 0.08
+      },
+      "raster_only": true
+    },
+    "MDOC-PART-PMP-P04": {
+      "source_document_id": "MDOC-PART-PMP-P04",
+      "source_filename": "piece-pmp-p04.pdf",
+      "source_version": "1.0",
+      "scanned_filename": "scan-piece-pmp-p04.pdf",
+      "page_count": 1,
+      "seed": 8266186531570052679,
+      "page_seeds": [
+        8266186531570052679
+      ],
+      "profile": {
+        "dpi": 120,
+        "max_rotation_degrees": 1.2,
+        "blur_radius_pixels": 0.6,
+        "noise_blend": 0.08
+      },
+      "raster_only": true
+    },
+    "MDOC-PART-PMP-P05": {
+      "source_document_id": "MDOC-PART-PMP-P05",
+      "source_filename": "piece-pmp-p05.pdf",
+      "source_version": "1.0",
+      "scanned_filename": "scan-piece-pmp-p05.pdf",
+      "page_count": 1,
+      "seed": 703461912482291134,
+      "page_seeds": [
+        703461912482291134
+      ],
+      "profile": {
+        "dpi": 120,
+        "max_rotation_degrees": 1.2,
+        "blur_radius_pixels": 0.6,
+        "noise_blend": 0.08
+      },
+      "raster_only": true
+    },
+    "MDOC-PART-CMP-P01": {
+      "source_document_id": "MDOC-PART-CMP-P01",
+      "source_filename": "piece-cmp-p01.pdf",
+      "source_version": "1.0",
+      "scanned_filename": "scan-piece-cmp-p01.pdf",
+      "page_count": 1,
+      "seed": 3411780535199153573,
+      "page_seeds": [
+        3411780535199153573
+      ],
+      "profile": {
+        "dpi": 120,
+        "max_rotation_degrees": 1.2,
+        "blur_radius_pixels": 0.6,
+        "noise_blend": 0.08
+      },
+      "raster_only": true
+    },
+    "MDOC-PART-CMP-P02": {
+      "source_document_id": "MDOC-PART-CMP-P02",
+      "source_filename": "piece-cmp-p02.pdf",
+      "source_version": "1.0",
+      "scanned_filename": "scan-piece-cmp-p02.pdf",
+      "page_count": 1,
+      "seed": 1446618914651042260,
+      "page_seeds": [
+        1446618914651042260
+      ],
+      "profile": {
+        "dpi": 120,
+        "max_rotation_degrees": 1.2,
+        "blur_radius_pixels": 0.6,
+        "noise_blend": 0.08
+      },
+      "raster_only": true
+    },
+    "MDOC-PART-CMP-P03": {
+      "source_document_id": "MDOC-PART-CMP-P03",
+      "source_filename": "piece-cmp-p03.pdf",
+      "source_version": "1.0",
+      "scanned_filename": "scan-piece-cmp-p03.pdf",
+      "page_count": 1,
+      "seed": 3515366837158195850,
+      "page_seeds": [
+        3515366837158195850
+      ],
+      "profile": {
+        "dpi": 120,
+        "max_rotation_degrees": 1.2,
+        "blur_radius_pixels": 0.6,
+        "noise_blend": 0.08
+      },
+      "raster_only": true
+    },
+    "MDOC-PART-CMP-P04": {
+      "source_document_id": "MDOC-PART-CMP-P04",
+      "source_filename": "piece-cmp-p04.pdf",
+      "source_version": "1.0",
+      "scanned_filename": "scan-piece-cmp-p04.pdf",
+      "page_count": 1,
+      "seed": 9016837095567205846,
+      "page_seeds": [
+        9016837095567205846
+      ],
+      "profile": {
+        "dpi": 120,
+        "max_rotation_degrees": 1.2,
+        "blur_radius_pixels": 0.6,
+        "noise_blend": 0.08
+      },
+      "raster_only": true
+    },
+    "MDOC-PART-CMP-P05": {
+      "source_document_id": "MDOC-PART-CMP-P05",
+      "source_filename": "piece-cmp-p05.pdf",
+      "source_version": "1.0",
+      "scanned_filename": "scan-piece-cmp-p05.pdf",
+      "page_count": 1,
+      "seed": 13110646488308914175,
+      "page_seeds": [
+        13110646488308914175
+      ],
+      "profile": {
+        "dpi": 120,
+        "max_rotation_degrees": 1.2,
+        "blur_radius_pixels": 0.6,
+        "noise_blend": 0.08
+      },
+      "raster_only": true
+    },
+    "MDOC-CONFLICT-PMP-A03": {
+      "source_document_id": "MDOC-CONFLICT-PMP-A03",
+      "source_filename": "contradiction-scn-conflict-alarm-01.pdf",
+      "source_version": "1.0",
+      "scanned_filename": "scan-contradiction-scn-conflict-alarm-01.pdf",
+      "page_count": 1,
+      "seed": 13425709354787863165,
+      "page_seeds": [
+        13425709354787863165
+      ],
+      "profile": {
+        "dpi": 120,
+        "max_rotation_degrees": 1.2,
+        "blur_radius_pixels": 0.6,
+        "noise_blend": 0.08
+      },
+      "raster_only": true
+    },
+    "MDOC-CONFLICT-CMP-A01": {
+      "source_document_id": "MDOC-CONFLICT-CMP-A01",
+      "source_filename": "contradiction-scn-conflict-alarm-02.pdf",
+      "source_version": "1.0",
+      "scanned_filename": "scan-contradiction-scn-conflict-alarm-02.pdf",
+      "page_count": 1,
+      "seed": 992448549423753853,
+      "page_seeds": [
+        992448549423753853
+      ],
+      "profile": {
+        "dpi": 120,
+        "max_rotation_degrees": 1.2,
+        "blur_radius_pixels": 0.6,
+        "noise_blend": 0.08
+      },
+      "raster_only": true
+    },
+    "MDOC-PMP-ARCHIVE-001": {
+      "source_document_id": "MDOC-PMP-ARCHIVE-001",
+      "source_filename": "manuel-historique-pmp.pdf",
+      "source_version": "0.9",
+      "scanned_filename": "scan-manuel-historique-pmp.pdf",
+      "page_count": 1,
+      "seed": 8761954056190144991,
+      "page_seeds": [
+        8761954056190144991
+      ],
+      "profile": {
+        "dpi": 120,
+        "max_rotation_degrees": 1.2,
+        "blur_radius_pixels": 0.6,
+        "noise_blend": 0.08
+      },
+      "raster_only": true
+    },
+    "MDOC-ABSENT-CMP-A01": {
+      "source_document_id": "MDOC-ABSENT-CMP-A01",
+      "source_filename": "information-absente-cmp.pdf",
+      "source_version": "1.0",
+      "scanned_filename": "scan-information-absente-cmp.pdf",
+      "page_count": 1,
+      "seed": 15556093996412650920,
+      "page_seeds": [
+        15556093996412650920
+      ],
+      "profile": {
+        "dpi": 120,
+        "max_rotation_degrees": 1.2,
+        "blur_radius_pixels": 0.6,
+        "noise_blend": 0.08
+      },
+      "raster_only": true
+    },
+    "MDOC-SCN-VISUAL-AMB-01": {
+      "source_document_id": "MDOC-SCN-VISUAL-AMB-01",
+      "source_filename": "voyants-similaires-scn-visual-amb-01.pdf",
+      "source_version": "1.0",
+      "scanned_filename": "scan-voyants-similaires-scn-visual-amb-01.pdf",
+      "page_count": 1,
+      "seed": 5219984536927370794,
+      "page_seeds": [
+        5219984536927370794
+      ],
+      "profile": {
+        "dpi": 120,
+        "max_rotation_degrees": 1.2,
+        "blur_radius_pixels": 0.6,
+        "noise_blend": 0.08
+      },
+      "raster_only": true
+    },
+    "MDOC-SCN-VISUAL-RED-02": {
+      "source_document_id": "MDOC-SCN-VISUAL-RED-02",
+      "source_filename": "voyants-similaires-scn-visual-red-02.pdf",
+      "source_version": "1.0",
+      "scanned_filename": "scan-voyants-similaires-scn-visual-red-02.pdf",
+      "page_count": 1,
+      "seed": 1024280868737427390,
+      "page_seeds": [
+        1024280868737427390
+      ],
+      "profile": {
+        "dpi": 120,
+        "max_rotation_degrees": 1.2,
+        "blur_radius_pixels": 0.6,
+        "noise_blend": 0.08
+      },
+      "raster_only": true
+    },
+    "MDOC-UNIVERSE-INDEX-001": {
+      "source_document_id": "MDOC-UNIVERSE-INDEX-001",
+      "source_filename": "index-univers-fictif.pdf",
+      "source_version": "1.0",
+      "scanned_filename": "scan-index-univers-fictif.pdf",
+      "page_count": 1,
+      "seed": 7958963480482192067,
+      "page_seeds": [
+        7958963480482192067
+      ],
+      "profile": {
+        "dpi": 120,
+        "max_rotation_degrees": 1.2,
+        "blur_radius_pixels": 0.6,
+        "noise_blend": 0.08
+      },
+      "raster_only": true
+    }
+  }
+}
