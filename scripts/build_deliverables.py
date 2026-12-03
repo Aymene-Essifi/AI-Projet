@@ -254,7 +254,11 @@ def _l1_story() -> list:
         Spacer(1, 16 * mm),
         ArchitectureDiagram(),
         Spacer(1, 10 * mm),
-        P(f"Équipe de remise : {TEAM}. Membres : à compléter par l'équipe.", "callout"),
+        P(
+            f"Équipe de remise : {TEAM}. Travail réalisé en binôme par "
+            "Aymene Essifi et Oussama Banani.",
+            "callout",
+        ),
         P(
             "L'équipe confirme l'autorisation de publication du corpus fourni. La revue "
             "humaine détaillée et la provenance des prompts historiques restent à documenter.",
@@ -549,9 +553,9 @@ def _l1_story() -> list:
         "10. Répartition des responsabilités",
         [
             P(
-                "Les personnes n'ayant pas été nommées dans les données reçues, la "
-                "répartition ci-dessous attribue des responsabilités fonctionnelles. "
-                "L'équipe doit remplacer les rôles par les noms et vérifier la charge."
+                "Le projet est réalisé en binôme par Aymene Essifi et Oussama Banani. "
+                "Les responsabilités ci-dessous sont fonctionnelles; la répartition précise "
+                "des tâches entre les deux membres est à confirmer par le binôme."
             ),
             table(
                 [
@@ -568,7 +572,7 @@ def _l1_story() -> list:
             P(
                 "Une personne peut cumuler des rôles dans une petite équipe, mais chaque "
                 "jalon doit être revu par une seconde personne lorsque cela est possible. "
-                "Les noms, disponibilités et responsabilités nominatives restent à inscrire "
+                "Les disponibilités et la répartition nominative détaillée restent à inscrire "
                 "dans le document partagé de la classe."
             ),
         ],
@@ -656,7 +660,7 @@ def _l2_story() -> list:
             "n'ont pas été exécutés car le daemon Docker n'était pas démarré.",
             "callout",
         ),
-        P(f"Équipe {TEAM} — membres à compléter.", "center"),
+        P(f"Équipe {TEAM} — Aymene Essifi et Oussama Banani.", "center"),
         PageBreak(),
     ]
     add_page(
@@ -1146,6 +1150,7 @@ def _watch_story() -> list:
             "MaintiDoc · assistant documentaire multimodal pour la maintenance",
             "subtitle",
         ),
+        P("Travail réalisé en binôme : Aymene Essifi et Oussama Banani.", "center"),
         Spacer(1, 4 * mm),
     ]
     for index, (title, content) in enumerate(pages):
@@ -1160,7 +1165,8 @@ def _github_status() -> str:
         "Statut de publication GitHub\n"
         "============================\n"
         f"Dépôt d'équipe : {GITHUB_URL}.\n"
-        "Nom d'équipe : ESSIFI BANANI (noms des membres à compléter dans Classroom).\n"
+        "Nom d'équipe : ESSIFI BANANI.\n"
+        "Binôme : Aymene Essifi et Oussama Banani.\n"
         "Tag de remise demandé : v0.2-L2. Vérifier sa présence et son commit cible sur GitHub.\n"
         "Cette archive accompagne la version du projet préparée pour ce tag.\n"
         "L'équipe confirme l'autorisation de publier le corpus fourni. La revue humaine "

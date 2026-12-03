@@ -1,7 +1,8 @@
 Statut de publication GitHub
 ============================
 Dépôt d'équipe : https://github.com/Aymene-Essifi/AI-VIsuelle-.
-Nom d'équipe : ESSIFI BANANI (noms des membres à compléter dans Classroom).
+Nom d'équipe : ESSIFI BANANI.
+Binôme : Aymene Essifi et Oussama Banani.
 Tag de remise demandé : v0.2-L2. Vérifier sa présence et son commit cible sur GitHub.
 Cette archive accompagne la version du projet préparée pour ce tag.
 L'équipe confirme l'autorisation de publier le corpus fourni. La revue humaine détaillée et la provenance des prompts restent à documenter. Les services Docker doivent être validés avant un usage autre que pédagogique.
