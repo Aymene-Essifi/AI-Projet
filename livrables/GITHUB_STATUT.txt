@@ -1,7 +1,7 @@
 Statut de publication GitHub
 ============================
-Aucun remote Git n'est configuré dans l'environnement de travail au moment de préparer cette archive.
-URL GitHub équipe : à renseigner par l'équipe.
-Tag v0.2-L2 : non créé/non publié.
-Ne pas présenter cette archive comme une livraison distante publiée.
-Étape requise : confirmer le nom d'équipe et les membres, configurer le remote de l'équipe, faire revue humaine/licence du corpus, valider les services Docker, puis publier la version et le tag convenus.
+Dépôt d'équipe : https://github.com/Aymene-Essifi/AI-VIsuelle-.
+Nom d'équipe : ESSIFI BANANI (noms des membres à compléter dans Classroom).
+Tag de remise demandé : v0.2-L2. Vérifier sa présence et son commit cible sur GitHub.
+Cette archive accompagne la version du projet préparée pour ce tag.
+L'équipe confirme l'autorisation de publier le corpus fourni. La revue humaine détaillée et la provenance des prompts restent à documenter. Les services Docker doivent être validés avant un usage autre que pédagogique.

@@ -95,7 +95,7 @@ benchmarks indépendants sont exécutés avec `python -m scripts.benchmark_ocr` 
 `python -m scripts.benchmark_image_encoders`. Ils téléchargent leurs modèles et
 peuvent nécessiter plusieurs minutes et une connexion réseau.
 
-Le corpus est synthétique. La validation automatisée ne remplace ni la revue
-humaine de chaque document ni la confirmation des droits de remise; les prompts
-d'origine ne figurent pas dans les données reçues. Ne pas publier le corpus avant
-confirmation de son autorisation de redistribution.
+Le corpus est synthétique. L'équipe confirme l'autorisation de publier les données
+fournies, mais la validation automatisée ne remplace pas la revue humaine de
+chaque document. Les prompts d'origine et la licence de la source ne figurent pas
+dans les données reçues; ces éléments restent à documenter.

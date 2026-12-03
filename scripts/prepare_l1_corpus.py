@@ -69,7 +69,10 @@ def main() -> None:
                     "format": "pdf_scanne" if document["scanned"] else "pdf_texte",
                     "elements_visuels": "; ".join(sorted(figures.get(doc_id, set()))) or "aucun",
                     "provenance": "Jeu synthétique MaintiDoc remis avec le projet; manifest source",
-                    "licence": "Synthétique; usage pédagogique du projet, diffusion externe à confirmer",
+                    "licence": (
+                        "Synthétique; autorisation de publication confirmée par l'équipe; "
+                        "licence d'origine non fournie"
+                    ),
                     "genere_par_ia": "oui",
                     "outil_ia": "Jeu fourni; prompt d'origine non livré (voir prompts_corpus.md)",
                     "verifie_par": args.reviewer,

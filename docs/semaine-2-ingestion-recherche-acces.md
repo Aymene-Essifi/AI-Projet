@@ -81,5 +81,6 @@ python -m pytest -q tests/test_maintidoc_l2.py
 ```
 
 Le lancement réel des services impose Docker Desktop et un `.env` local distinct
-des secrets; le daemon était indisponible pendant l'exécution préparatoire. La
-publication du tag `v0.2-L2` dépend du remote Git de l'équipe, encore à configurer.
+des secrets; le daemon était indisponible pendant l'exécution préparatoire. Le
+remote de l'équipe est configuré vers
+`https://github.com/Aymene-Essifi/AI-VIsuelle-`; le tag `v0.2-L2` reste à publier.

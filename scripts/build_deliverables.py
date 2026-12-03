@@ -22,7 +22,9 @@ from reportlab.platypus import (
 
 
 ROOT = Path(__file__).resolve().parents[1]
-TEAM = "ESSIFI"
+TEAM = "ESSIFI BANANI"
+TEAM_FILENAME = "ESSIFI_BANANI"
+GITHUB_URL = "https://github.com/Aymene-Essifi/AI-VIsuelle-"
 OUTPUT = ROOT / "livrables"
 RESULTS = ROOT / "results" / "l2"
 NAVY = colors.HexColor("#14324A")
@@ -252,10 +254,10 @@ def _l1_story() -> list:
         Spacer(1, 16 * mm),
         ArchitectureDiagram(),
         Spacer(1, 10 * mm),
-        P(f"Équipe de remise : {TEAM} (nom provisoire, à confirmer par l'équipe pédagogique).", "callout"),
+        P(f"Équipe de remise : {TEAM}. Membres : à compléter par l'équipe.", "callout"),
         P(
-            "Dossier préparé à partir du sujet de cours et du corpus synthétique fourni. "
-            "Aucune revue humaine ou licence de redistribution n'est présumée.",
+            "L'équipe confirme l'autorisation de publication du corpus fourni. La revue "
+            "humaine détaillée et la provenance des prompts historiques restent à documenter.",
             "center",
         ),
         PageBreak(),
@@ -283,7 +285,7 @@ def _l1_story() -> list:
                     ["Corpus de travail", "35 PDF synthétiques remis; les 40 PDF déjà présents dans le dépôt restent un corpus distinct."],
                     ["Sortie", "Résultats document/page/élément; pas de diagnostic autonome ni de commande machine."],
                     ["Droits", "Habilitations établies côté serveur et appliquées avant récupération."],
-                    ["État probant", "8 tests L2 ciblés passent; services Docker et publication GitHub non vérifiés/non réalisés."],
+                    ["État probant", "25 tests ciblés passent; Docker Compose et déploiement serveur restent à valider."],
                 ],
                 [42 * mm, 123 * mm],
             ),
@@ -614,11 +616,11 @@ def _l1_story() -> list:
             P("À réaliser avant transmission", "h2"),
             *bullets(
                 [
-                    "Confirmer le nom officiel d'équipe, les membres et l'URL GitHub.",
+                    "Compléter les noms des membres dans le fichier d'équipe de la Classroom.",
                     "Exécuter Docker Compose, ingestion distante et tests end-to-end sur l'environnement d'équipe.",
-                    "Faire signer la revue humaine et confirmer les droits d'usage/remise du corpus.",
+                    "Consigner la revue humaine détaillée du corpus et conserver la confirmation d'autorisation.",
                     "Examiner les résultats/échecs d'évaluation et les sources OCR avant d'interpréter les métriques.",
-                    "Créer le tag v0.2-L2 et l'ajouter au dépôt distant après validation.",
+                    "Vérifier que le tag v0.2-L2 est publié et pointe vers le commit de remise.",
                 ]
             ),
             Spacer(1, 3 * mm),
@@ -654,7 +656,7 @@ def _l2_story() -> list:
             "n'ont pas été exécutés car le daemon Docker n'était pas démarré.",
             "callout",
         ),
-        P("Équipe ESSIFI — désignation provisoire, à confirmer.", "center"),
+        P(f"Équipe {TEAM} — membres à compléter.", "center"),
         PageBreak(),
     ]
     add_page(
@@ -671,11 +673,11 @@ def _l2_story() -> list:
                 [
                     ["Élément", "État vérifié"],
                     ["Corpus", "35 PDF inventoriés; 16 figures; manifeste photo de 45 entrées."],
-                    ["Tests ciblés", "8 tests L2 réussis (ingestion testée sur corpus, ACL/Qdrant embedded, API de source)."],
+                    ["Tests ciblés", "25 tests passés sur quatre fichiers de test L2 (ingestion, ACL, Qdrant embedded et API)."],
                     ["OCR", f"RapidOCR CER {ocr.get('RapidOCR',{}).get('mean_cer','non disponible')}; EasyOCR CER {ocr.get('EasyOCR',{}).get('mean_cer','non disponible')} sur 4 pages."],
                     ["Encodeurs visuels", f"{len(image)} modèles comparés sur 7 requêtes photo évaluables; candidates et scores dans results/l2."],
                     ["20 questions", "Sélection et jeu figés; évaluation retrieval L2 en attente d'index complet." if not retrieval else f"Résultats: voir métriques ci-dessous."],
-                    ["Docker / remote", "Non exécutés / non configuré; tag v0.2-L2 non publié."],
+                    ["Docker / GitHub", "Services Docker non exécutés; version préparée pour le dépôt d'équipe au tag demandé v0.2-L2."],
                 ],
                 [44 * mm, 121 * mm],
             ),
@@ -916,8 +918,8 @@ def _l2_story() -> list:
                     ["Photos synthétiques et 7 requêtes scorables", "Pas de généralisation terrain; score instable.", "Ajouter photos licenciées et varier éclairage/angle, séparer par équipement."],
                     ["Contradictions délibérées", "Recall page ne mesure pas la capacité à signaler une contradiction.", "Évaluer le statut needs_clarification séparément en semaine 3."],
                     ["Docker daemon hors service", "PostgreSQL/MinIO/Qdrant serveur non testés.", "Démarrer Docker Desktop puis valider Compose, healthchecks et parcours API."],
-                    ["Pas de remote Git", "Lien, tag et ZIP publiable absents.", "Configurer dépôt d'équipe et pousser tag v0.2-L2 après accord."],
-                    ["Revue/licence manquantes", "Redistribution publique non autorisée par défaut.", "Obtenir autorisation du fournisseur/enseignant et signer inventaire."],
+                    ["Publication/tag", "La disponibilité distante et le pointage du tag doivent être vérifiés.", "Vérifier le lien du dépôt et le commit ciblé par v0.2-L2."],
+                    ["Revue détaillée", "La revue humaine document par document et la provenance des prompts restent à consigner.", "Faire la revue visuelle, renseigner l'inventaire et garder la preuve d'autorisation."],
                 ],
                 [48 * mm, 56 * mm, 61 * mm],
             ),
@@ -958,15 +960,14 @@ def _l2_story() -> list:
             ),
             Spacer(1, 4 * mm),
             P(
-                "La remise préparée contient le présent rapport, la veille RAG distincte, "
-                "le README et les résultats. Le statut Git précise que l'URL d'équipe et "
-                "le tag v0.2-L2 ne sont pas publiés. Les documents remis sont fournis pour "
-                "le cadre pédagogique uniquement, sous réserve de confirmation des droits."
+                f"La remise préparée contient le présent rapport, la veille RAG distincte, "
+                f"le README et les résultats. Le dépôt d'équipe est {GITHUB_URL}; la branche "
+                "et le tag v0.2-L2 ne sont pas encore publiés au moment de génération. "
+                "L'équipe autorise la publication du corpus; sa revue humaine détaillée reste à consigner."
             ),
             P(
                 "Conclusion: ingestion, filtres d'accès unitaires et benchmarks candidats "
-                "ont des preuves locales. La mise en service Compose, l'évaluation complète "
-                "sur les 20 questions, la revue corpus et la publication d'équipe sont des "
+                "ont des preuves locales. La mise en service Compose et la revue du corpus sont des "
                 "jalons restants, explicitement séparés du travail vérifié.",
                 "callout",
             ),
@@ -1158,25 +1159,24 @@ def _github_status() -> str:
     return (
         "Statut de publication GitHub\n"
         "============================\n"
-        "Aucun remote Git n'est configuré dans l'environnement de travail au moment "
-        "de préparer cette archive.\n"
-        "URL GitHub équipe : à renseigner par l'équipe.\n"
-        "Tag v0.2-L2 : non créé/non publié.\n"
-        "Ne pas présenter cette archive comme une livraison distante publiée.\n"
-        "Étape requise : confirmer le nom d'équipe et les membres, configurer le remote "
-        "de l'équipe, faire revue humaine/licence du corpus, valider les services Docker, "
-        "puis publier la version et le tag convenus.\n"
+        f"Dépôt d'équipe : {GITHUB_URL}.\n"
+        "Nom d'équipe : ESSIFI BANANI (noms des membres à compléter dans Classroom).\n"
+        "Tag de remise demandé : v0.2-L2. Vérifier sa présence et son commit cible sur GitHub.\n"
+        "Cette archive accompagne la version du projet préparée pour ce tag.\n"
+        "L'équipe confirme l'autorisation de publier le corpus fourni. La revue humaine "
+        "détaillée et la provenance des prompts restent à documenter. Les services Docker "
+        "doivent être validés avant un usage autre que pédagogique.\n"
     )
 
 
 def _package() -> None:
-    zip_path = OUTPUT / f"L2_MaintiDoc_{TEAM}.zip"
+    zip_path = OUTPUT / f"L2_MaintiDoc_{TEAM_FILENAME}.zip"
     readme = ROOT / "README.md"
     with zipfile.ZipFile(zip_path, "w", compression=zipfile.ZIP_DEFLATED) as archive:
         for path in (
-            OUTPUT / f"L1_MaintiDoc_{TEAM}.pdf",
-            OUTPUT / f"L2_MaintiDoc_{TEAM}.pdf",
-            OUTPUT / f"Veille_RAG_MaintiDoc_{TEAM}.pdf",
+            OUTPUT / f"L1_MaintiDoc_{TEAM_FILENAME}.pdf",
+            OUTPUT / f"L2_MaintiDoc_{TEAM_FILENAME}.pdf",
+            OUTPUT / f"Veille_RAG_MaintiDoc_{TEAM_FILENAME}.pdf",
         ):
             archive.write(path, arcname=f"livrables/{path.name}")
         archive.write(readme, arcname="README.md")
@@ -1199,10 +1199,10 @@ def _package() -> None:
 
 def main() -> None:
     OUTPUT.mkdir(parents=True, exist_ok=True)
-    (OUTPUT / f"L1_MaintiDoc_{TEAM}.pdf").parent.mkdir(parents=True, exist_ok=True)
-    _make_pdf(OUTPUT / f"L1_MaintiDoc_{TEAM}.pdf", _l1_story())
-    _make_pdf(OUTPUT / f"L2_MaintiDoc_{TEAM}.pdf", _l2_story())
-    _make_pdf(OUTPUT / f"Veille_RAG_MaintiDoc_{TEAM}.pdf", _watch_story())
+    (OUTPUT / f"L1_MaintiDoc_{TEAM_FILENAME}.pdf").parent.mkdir(parents=True, exist_ok=True)
+    _make_pdf(OUTPUT / f"L1_MaintiDoc_{TEAM_FILENAME}.pdf", _l1_story())
+    _make_pdf(OUTPUT / f"L2_MaintiDoc_{TEAM_FILENAME}.pdf", _l2_story())
+    _make_pdf(OUTPUT / f"Veille_RAG_MaintiDoc_{TEAM_FILENAME}.pdf", _watch_story())
     (OUTPUT / "GITHUB_STATUT.txt").write_text(_github_status(), encoding="utf-8")
     _package()
     print(f"Deliverables written to {OUTPUT}")
