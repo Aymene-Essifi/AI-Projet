@@ -206,6 +206,30 @@ class ProtectedSourceTests(unittest.TestCase):
         response = TestClient(self.application).get("/documents/manuel_pompe_a")
         self.assertEqual(response.status_code, 401)
 
+    def test_ask_returns_extractive_answer_with_authorized_citation(self) -> None:
+        class SearchEngineStub:
+            @staticmethod
+            def search(
+                question: str,
+                principal: Principal,
+                **kwargs: Any,
+            ) -> list[dict[str, Any]]:
+                return [_payload()]
+
+        self.application.state.search_engine = SearchEngineStub()
+        response = TestClient(self.application).post(
+            "/ask",
+            json={"question": "Quel est le seuil du palier ?", "limit": 5},
+            headers={"Authorization": f"Bearer {self.token}"},
+        )
+
+        self.assertEqual(response.status_code, 200)
+        body = response.json()
+        self.assertEqual(body["status"], "answered")
+        self.assertEqual(body["mode"], "extractive")
+        self.assertEqual(body["citations"][0]["document_id"], "manuel_pompe_a")
+        self.assertTrue(body["results"])
+
 
 class CorpusInventoryTests(unittest.TestCase):
     def test_supplied_inventory_contains_35_existing_pdf_sources(self) -> None:

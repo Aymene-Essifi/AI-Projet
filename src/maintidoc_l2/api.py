@@ -13,6 +13,7 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import BaseModel, Field
 from starlette.responses import Response
 
+from app.answering import answer_with_evidence
 from src.maintidoc_l2.acl import Principal, TokenService, UserDirectory, is_authorized
 from src.maintidoc_l2.embeddings import BgeM3Encoder, Siglip2Encoder
 from src.maintidoc_l2.retrieval import MultimodalSearch
@@ -113,6 +114,51 @@ def create_app(
         except (ValueError, PermissionError) as exc:
             raise HTTPException(status_code=422, detail=str(exc)) from exc
         return {"results": results, "count": len(results)}
+
+    @application.post("/ask")
+    def ask(
+        body: SearchRequest,
+        request: Request,
+        principal: Principal = Depends(current_principal),
+    ) -> dict[str, Any]:
+        if body.photo_base64 and body.photo_media_type not in {
+            "image/jpeg",
+            "image/png",
+            "image/webp",
+        }:
+            raise HTTPException(status_code=415, detail="Format photo non pris en charge.")
+        photo = None
+        if body.photo_base64:
+            try:
+                photo = base64.b64decode(body.photo_base64, validate=True)
+            except (ValueError, binascii.Error) as exc:
+                raise HTTPException(status_code=400, detail="Photo base64 invalide.") from exc
+            maximum = int(os.getenv("SEARCH_MAX_IMAGE_BYTES", "5000000"))
+            if not photo or len(photo) > maximum:
+                raise HTTPException(status_code=413, detail="Taille de photo invalide.")
+        if not body.question.strip() and photo is None:
+            raise HTTPException(status_code=422, detail="Question ou photo requise.")
+        engine = request.app.state.search_engine
+        if engine is None:
+            raise HTTPException(status_code=503, detail="Index de recherche indisponible.")
+        try:
+            results = engine.search(
+                body.question,
+                principal,
+                photo=photo,
+                limit=body.limit,
+                mode=body.mode,
+            )
+        except (ValueError, PermissionError) as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+        answer = answer_with_evidence(
+            body.question,
+            results,
+            None,
+            image_bytes=photo,
+            image_media_type=body.photo_media_type,
+        )
+        return {**answer, "results": results}
 
     @application.get("/documents/{document_id}")
     def get_document(

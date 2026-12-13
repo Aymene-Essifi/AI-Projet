@@ -58,7 +58,7 @@ if st.button("Rechercher", type="primary"):
             payload["photo_media_type"] = uploaded.type
         try:
             response = requests.post(
-                f"{API_URL}/search",
+                f"{API_URL}/ask",
                 json=payload,
                 headers={"Authorization": f"Bearer {st.session_state.token}"},
                 timeout=120,
@@ -68,7 +68,30 @@ if st.button("Rechercher", type="primary"):
                 st.error("Session expirée. Veuillez vous reconnecter.")
             else:
                 response.raise_for_status()
-                for rank, item in enumerate(response.json()["results"], start=1):
+                result = response.json()
+                st.subheader("Réponse")
+                status_labels = {
+                    "answered": "Réponse fondée sur les sources",
+                    "clarification": "Clarification demandée",
+                    "insufficient_evidence": "Preuve insuffisante",
+                }
+                st.success(status_labels.get(result["status"], result["status"]))
+                if result.get("answer"):
+                    st.write(result["answer"])
+                if result.get("clarification_question"):
+                    st.info(result["clarification_question"])
+                citations = result.get("citations", [])
+                if citations:
+                    st.markdown("**Citations vérifiables**")
+                    for citation in citations:
+                        st.write(
+                            f"- `{citation['document_id']}` — "
+                            f"page {citation['page']} — "
+                            f"élément `{citation['element_id']}` "
+                            f"(version {citation['version']})"
+                        )
+                st.subheader("Preuves récupérées")
+                for rank, item in enumerate(result["results"], start=1):
                     with st.container(border=True):
                         st.subheader(
                             f"{rank}. {item['document_id']} — page {item['page']} "
