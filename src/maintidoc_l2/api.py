@@ -4,25 +4,39 @@ import base64
 import binascii
 import logging
 import os
+import uuid
 from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
 from fastapi import Depends, FastAPI, HTTPException, Request
+from fastapi import File, UploadFile
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import BaseModel, Field
 from starlette.responses import Response
 
 from app.answering import answer_with_evidence
-from src.maintidoc_l2.acl import Principal, TokenService, UserDirectory, is_authorized
-from src.maintidoc_l2.embeddings import BgeM3Encoder, Siglip2Encoder
-from src.maintidoc_l2.retrieval import MultimodalSearch
-from src.maintidoc_l2.storage import ObjectStore
+from app.settings import settings as app_settings
+from app.vlm import VLMProviderError, build_vlm_provider
+from src.maintidoc_l2.acl import (
+    Principal,
+    TokenService,
+    UserDirectory,
+    allowed_groups,
+    is_authorized,
+)
+from src.maintidoc_l2.agent import LangChainOllamaAnswerProvider
+from src.maintidoc_l2.embeddings import BgeM3Encoder, MultilingualClipEncoder
+from src.maintidoc_l2.ingestion import extract_uploaded_pdf, index_elements
+from src.maintidoc_l2.ocr import RapidOCREngine
+from src.maintidoc_l2.pgvector_search import PgVectorSearch
+from src.maintidoc_l2.storage import MetadataStore, ObjectStore
 
 
 ROOT = Path(__file__).resolve().parents[2]
 AUTH_SCHEME = HTTPBearer(auto_error=False)
 LOGGER = logging.getLogger(__name__)
+MAX_PDF_UPLOAD_BYTES = 20_000_000
 
 
 class LoginRequest(BaseModel):
@@ -50,6 +64,7 @@ def create_app(
     application.state.token_service = token_service
     application.state.search_engine = None
     application.state.object_store = None
+    application.state.metadata_store = None
 
     @application.get("/health")
     def health() -> dict[str, str]:
@@ -151,14 +166,80 @@ def create_app(
             )
         except (ValueError, PermissionError) as exc:
             raise HTTPException(status_code=422, detail=str(exc)) from exc
-        answer = answer_with_evidence(
-            body.question,
-            results,
-            None,
-            image_bytes=photo,
-            image_media_type=body.photo_media_type,
-        )
+        try:
+            answer_provider = _configured_answer_provider(engine, principal)
+            answer = answer_with_evidence(
+                body.question,
+                results,
+                answer_provider,
+                image_bytes=photo,
+                image_media_type=body.photo_media_type,
+            )
+        except VLMProviderError as exc:
+            raise HTTPException(
+                status_code=502,
+                detail="Le modèle local Ollama n'a pas pu produire une réponse valide.",
+            ) from exc
         return {**answer, "results": results}
+
+    @application.post("/documents/upload")
+    def upload_document(
+        file: UploadFile = File(...),
+        principal: Principal = Depends(current_principal),
+    ) -> dict[str, Any]:
+        if file.content_type != "application/pdf":
+            raise HTTPException(status_code=415, detail="Seuls les fichiers PDF sont acceptés.")
+        content = file.file.read(MAX_PDF_UPLOAD_BYTES + 1)
+        if not content or len(content) > MAX_PDF_UPLOAD_BYTES:
+            raise HTTPException(status_code=413, detail="Le PDF est vide ou dépasse 20 Mo.")
+        try:
+            import pymupdf
+
+            with pymupdf.open(stream=content, filetype="pdf") as pdf:
+                page_count = len(pdf)
+            if not 1 <= page_count <= 100:
+                raise ValueError("Le PDF doit contenir entre 1 et 100 pages.")
+            document_id = f"upload_{uuid.uuid4().hex}"
+            elements = extract_uploaded_pdf(
+                content,
+                document_id,
+                sorted(principal.groups),
+                RapidOCREngine(),
+            )
+        except ValueError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+        try:
+            engine, object_store = get_search_engine()
+            object_store.put(
+                f"pdf/{document_id}.pdf",
+                content,
+                "application/pdf",
+            )
+            text_encoder = engine.text_encoder
+            image_encoder = engine.image_encoder
+            indexed = index_elements(
+                elements,
+                text_encoder=text_encoder,
+                image_encoder=image_encoder,
+                qdrant_client=None,
+                metadata_store=engine.metadata_store,
+                object_store=object_store,
+                collection_name=os.getenv(
+                    "QDRANT_COLLECTION",
+                    "maintidoc_elements",
+                ),
+                replace_collection=False,
+            )
+        except (OSError, RuntimeError) as exc:
+            LOGGER.exception("PDF indexing failed for document_id=%s", document_id)
+            raise HTTPException(status_code=502, detail="L'indexation du PDF a échoué.") from exc
+        return {
+            "document_id": document_id,
+            "pages": page_count,
+            "elements_indexed": indexed,
+            "status": "indexed",
+        }
 
     @application.get("/documents/{document_id}")
     def get_document(
@@ -166,31 +247,14 @@ def create_app(
         request: Request,
         principal: Principal = Depends(current_principal),
     ) -> Response:
-        from qdrant_client import models
-
-        client = request.app.state.qdrant_client
-        if client is None:
-            raise HTTPException(status_code=503, detail="Index de recherche indisponible.")
-        allowed = MultimodalSearch.access_filter(principal)
-        query_filter = models.Filter(
-            must=[
-                *allowed.must,
-                models.FieldCondition(
-                    key="document_id",
-                    match=models.MatchValue(value=document_id),
-                ),
-            ]
+        metadata_store = request.app.state.metadata_store or MetadataStore()
+        source = metadata_store.get_authorized_source(
+            document_id,
+            allowed_groups(principal),
         )
-        points, _ = client.scroll(
-            collection_name=os.getenv("QDRANT_COLLECTION", "maintidoc_elements"),
-            scroll_filter=query_filter,
-            limit=1,
-            with_payload=True,
-            with_vectors=False,
-        )
-        if not points or not is_authorized(principal, points[0].payload or {}):
+        if source is None:
             raise HTTPException(status_code=404, detail="Document introuvable.")
-        source_file = (points[0].payload or {}).get("source_file")
+        source_file = source.get("source_file")
         if (
             not isinstance(source_file, str)
             or not source_file.startswith("pdf/")
@@ -222,28 +286,14 @@ def create_app(
         request: Request,
         principal: Principal = Depends(current_principal),
     ) -> Response:
-        from qdrant_client import models
-
-        client = request.app.state.qdrant_client
-        if client is None:
-            raise HTTPException(status_code=503, detail="Index de recherche indisponible.")
-        allowed = MultimodalSearch.access_filter(principal)
-        query_filter = models.Filter(
-            must=[
-                *allowed.must,
-                models.HasIdCondition(has_id=[point_id]),
-            ]
+        metadata_store = request.app.state.metadata_store or MetadataStore()
+        asset = metadata_store.get_authorized_asset(
+            point_id,
+            allowed_groups(principal),
         )
-        points, _ = client.scroll(
-            collection_name=os.getenv("QDRANT_COLLECTION", "maintidoc_elements"),
-            scroll_filter=query_filter,
-            limit=1,
-            with_payload=True,
-            with_vectors=False,
-        )
-        if not points or not is_authorized(principal, points[0].payload or {}):
+        if asset is None:
             raise HTTPException(status_code=404, detail="Ressource introuvable.")
-        object_key = (points[0].payload or {}).get("object_key")
+        object_key = asset.get("object_key")
         if not object_key:
             raise HTTPException(status_code=404, detail="Ressource introuvable.")
         object_store = request.app.state.object_store
@@ -263,31 +313,58 @@ app = create_app()
 
 
 @lru_cache(maxsize=1)
-def get_search_engine() -> tuple[MultimodalSearch, Any, ObjectStore]:
-    from qdrant_client import QdrantClient
-
-    url = os.getenv("QDRANT_URL", "http://localhost:6333")
-    client = QdrantClient(url=url)
-    engine = MultimodalSearch(
-        client,
-        BgeM3Encoder(),
-        Siglip2Encoder(),
-        collection_name=os.getenv("QDRANT_COLLECTION", "maintidoc_elements"),
+def get_search_engine() -> tuple[PgVectorSearch, Any, ObjectStore]:
+    text_encoder = BgeM3Encoder()
+    image_encoder = MultilingualClipEncoder()
+    engine = PgVectorSearch(
+        MetadataStore(),
+        text_encoder,
+        image_encoder,
     )
-    return engine, client, ObjectStore()
+    return engine, ObjectStore()
+
+
+@lru_cache(maxsize=1)
+def _configured_answer_provider(
+    search_engine: PgVectorSearch,
+    principal: Principal,
+) -> Any:
+    provider_values = (
+        app_settings.vlm_api_base_url,
+        app_settings.vlm_model,
+        app_settings.vlm_api_key,
+    )
+    limits = (
+        app_settings.vlm_max_image_bytes,
+        app_settings.vlm_max_context_chars,
+        app_settings.vlm_max_output_tokens,
+    )
+    if not any(value.strip() for value in provider_values) and not any(
+        value is not None for value in limits
+    ):
+        if os.getenv("OLLAMA_ENABLED", "true").lower() not in {"1", "true", "yes"}:
+            return None
+        return LangChainOllamaAnswerProvider(search_engine, principal)
+    try:
+        return build_vlm_provider(app_settings)
+    except ValueError as exc:
+        raise HTTPException(
+            status_code=503,
+            detail="La configuration Ollama/VLM est incomplète ou invalide.",
+        ) from exc
 
 
 @app.middleware("http")
 async def lazy_search_dependencies(request: Request, call_next: Any) -> Any:
-    if request.url.path.startswith(("/search", "/assets/", "/documents/")):
+    if request.url.path.startswith(
+        ("/search", "/assets/", "/documents/", "/ask")
+    ):
         try:
-            engine, client, object_store = get_search_engine()
+            engine, object_store = get_search_engine()
             request.app.state.search_engine = engine
-            request.app.state.qdrant_client = client
             request.app.state.object_store = object_store
         except (ImportError, OSError, RuntimeError):
             LOGGER.exception("MaintiDoc search dependencies are unavailable.")
             request.app.state.search_engine = None
-            request.app.state.qdrant_client = None
             request.app.state.object_store = None
     return await call_next(request)

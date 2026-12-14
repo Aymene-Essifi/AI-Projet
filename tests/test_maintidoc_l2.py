@@ -4,6 +4,7 @@ import unittest
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
+from unittest.mock import patch
 
 from fastapi.testclient import TestClient
 
@@ -177,6 +178,17 @@ class ProtectedSourceTests(unittest.TestCase):
             )
         ]
         self.object_store = FakeObjectStore()
+        class MetadataStoreStub:
+            @staticmethod
+            def get_authorized_source(
+                document_id: str,
+                groups: list[str],
+            ) -> dict[str, Any] | None:
+                if document_id == "manuel_pompe_a" and "grp_pompes" in groups:
+                    return {"source_file": "pdf/manuel_pompe_a.pdf"}
+                return None
+
+        self.application.state.metadata_store = MetadataStoreStub()
         self.application.state.qdrant_client = self.qdrant
         self.application.state.object_store = self.object_store
         self.token = self.token_service.issue("tech_pompes", "pump-password")
@@ -217,11 +229,15 @@ class ProtectedSourceTests(unittest.TestCase):
                 return [_payload()]
 
         self.application.state.search_engine = SearchEngineStub()
-        response = TestClient(self.application).post(
-            "/ask",
-            json={"question": "Quel est le seuil du palier ?", "limit": 5},
-            headers={"Authorization": f"Bearer {self.token}"},
-        )
+        with patch(
+            "src.maintidoc_l2.api._configured_answer_provider",
+            return_value=None,
+        ):
+            response = TestClient(self.application).post(
+                "/ask",
+                json={"question": "Quel est le seuil du palier ?", "limit": 5},
+                headers={"Authorization": f"Bearer {self.token}"},
+            )
 
         self.assertEqual(response.status_code, 200)
         body = response.json()
@@ -328,6 +344,77 @@ class CorpusInventoryTests(unittest.TestCase):
             all(item["document_id"] == "manuel_pompe_a" for item in results)
         )
         client.close()
+
+    def test_pgvector_only_indexing_writes_text_and_visual_embeddings(self) -> None:
+        from src.maintidoc_l2.storage import MetadataStore
+
+        class MetadataStub:
+            def __init__(self) -> None:
+                self.payloads: list[dict[str, Any]] = []
+                self.vectors: list[tuple[list[float], list[float]]] = []
+
+            def initialize(self) -> None:
+                pass
+
+            def upsert(self, payloads: list[dict[str, Any]]) -> None:
+                self.payloads.extend(payloads)
+
+            def upsert_vectors(
+                self,
+                payloads: list[dict[str, Any]],
+                text_vectors: list[list[float]],
+                visual_vectors: list[list[float]],
+            ) -> None:
+                self.vectors.extend(zip(text_vectors, visual_vectors, strict=True))
+
+        class ObjectStub:
+            def put(self, key: str, data: bytes, content_type: str) -> None:
+                raise AssertionError("This test indexes text-only data.")
+
+        metadata = MetadataStub()
+        element = Element(
+            "manuel_pompe_a",
+            "2.0",
+            1,
+            "paragraph-1",
+            "texte",
+            "pompes",
+            "NV-P200",
+            ["grp_pompes"],
+            "Le voyant orange indique une alarme.",
+            "pdf/manuel_pompe_a.pdf",
+        )
+        indexed = index_elements(
+            [element],
+            text_encoder=DeterministicTestEncoder(),
+            image_encoder=DeterministicTestEncoder(),
+            qdrant_client=None,
+            metadata_store=metadata,
+            object_store=ObjectStub(),
+            collection_name="test_pgvector",
+            replace_collection=False,
+        )
+
+        self.assertEqual(indexed, 1)
+        self.assertEqual(len(metadata.payloads), 1)
+        self.assertEqual(len(metadata.vectors), 1)
+        self.assertTrue(callable(MetadataStore.search_vectors))
+
+    def test_uploaded_pdf_extracts_citable_text_with_llamaindex(self) -> None:
+        from src.maintidoc_l2.ingestion import extract_uploaded_pdf
+
+        pdf_path = ROOT / "data" / "generated" / "alarme-pmp-a01.pdf"
+        elements = extract_uploaded_pdf(
+            pdf_path.read_bytes(),
+            "upload_test_document",
+            ["GRP-PMP"],
+            lambda _image: "",
+        )
+
+        self.assertTrue(elements)
+        self.assertEqual({element.document_id for element in elements}, {"upload_test_document"})
+        self.assertTrue(all(element.access_groups == ["GRP-PMP"] for element in elements))
+        self.assertTrue(all(element.page > 0 and element.element_id for element in elements))
 
 
 if __name__ == "__main__":
