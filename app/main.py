@@ -29,6 +29,7 @@ from app.channels import (
 from app.mcp_api import MCPBackendConfigurationError, MCPWorkflowService
 from app.mcp_workflow import MCPToolError
 from app.retrieval import RetrievalIndex
+from app.request_guard import RequestGuardMiddleware
 from app.security import AuthenticatedPrincipal, authorized_group_ids
 from app.security_headers import SecurityHeadersMiddleware
 from app.settings import Settings, settings
@@ -172,6 +173,12 @@ def create_app(
     application.add_middleware(
         SecurityHeadersMiddleware,
         production=configuration.app_env.lower() == "production",
+    )
+    application.add_middleware(
+        RequestGuardMiddleware,
+        max_request_bytes=configuration.max_request_bytes,
+        rate_limit_requests=configuration.rate_limit_requests,
+        rate_limit_window_seconds=configuration.rate_limit_window_seconds,
     )
     application.state.authenticator = authenticator or DemoAuthenticator(
         configuration.app_auth_secret,

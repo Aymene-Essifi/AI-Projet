@@ -240,6 +240,39 @@ class SearchApiTests(unittest.TestCase):
         health = client.get("/health", headers={"host": "example.com"})
         self.assertEqual(health.headers["cache-control"], "no-store")
 
+    def test_request_guard_enforces_size_and_rate_limits(self) -> None:
+        configuration = Settings(
+            app_env="test",
+            app_auth_secret="test-authentication-secret-32-bytes",
+            demo_users_json="[]",
+            vlm_api_base_url="",
+            vlm_model="",
+            vlm_api_key="",
+            vlm_max_image_bytes=None,
+            vlm_max_context_chars=None,
+            vlm_max_output_tokens=None,
+            max_request_bytes=100,
+            rate_limit_requests=2,
+            rate_limit_window_seconds=60,
+        )
+        application = create_app(self.index, configuration=configuration)
+        client = TestClient(application)
+
+        oversized = client.post(
+            "/auth/login",
+            content=b"x" * 101,
+            headers={"content-length": "101"},
+        )
+        self.assertEqual(oversized.status_code, 413)
+
+        first = client.get("/health")
+        second = client.get("/health")
+        limited = client.get("/health")
+        self.assertEqual(first.status_code, 200)
+        self.assertEqual(second.status_code, 200)
+        self.assertEqual(limited.status_code, 429)
+        self.assertEqual(limited.headers["retry-after"], "60")
+
     def test_channel_routes_delegate_to_the_configured_gateway(self) -> None:
         class FakeGateway:
             def __init__(self) -> None:

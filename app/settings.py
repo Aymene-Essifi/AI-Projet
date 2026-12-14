@@ -68,6 +68,15 @@ class Settings:
         _optional_positive_int("SEARCH_MAX_IMAGE_BYTES") or 5_000_000
     )
     search_visual_min_similarity: float = _visual_similarity_threshold()
+    max_request_bytes: int = (
+        _optional_positive_int("MAX_REQUEST_BYTES") or 8_000_000
+    )
+    rate_limit_requests: int = (
+        _optional_positive_int("RATE_LIMIT_REQUESTS") or 60
+    )
+    rate_limit_window_seconds: int = (
+        _optional_positive_int("RATE_LIMIT_WINDOW_SECONDS") or 60
+    )
     max_model_calls: int = 6
     max_runtime_seconds: int = 60
 

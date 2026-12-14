@@ -70,6 +70,11 @@ automatiquement l’URL PostgreSQL vers le service `postgres`.
 virgules. La valeur locale par défaut accepte `localhost` et `127.0.0.1`. Pour
 un reverse proxy public, remplacer cette valeur par le domaine réel.
 
+Les requêtes sont limitées à `MAX_REQUEST_BYTES` octets. Le garde de requête
+applique aussi une limite par adresse IP et chemin via `RATE_LIMIT_REQUESTS`
+pendant `RATE_LIMIT_WINDOW_SECONDS`. Les journaux contiennent uniquement la
+méthode, le chemin, le statut et la durée, jamais les secrets ou les contenus.
+
 ```powershell
 docker compose config
 docker compose up --build -d
