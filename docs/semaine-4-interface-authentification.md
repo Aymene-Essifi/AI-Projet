@@ -111,6 +111,16 @@ Les valeurs `maintidoc.example.invalid` et `admin@example.invalid` présentes
 dans `.env.example` sont uniquement des valeurs de validation. Elles ne sont
 pas routables et ne produisent pas de certificat public.
 
+## Pipeline GitLab CI
+
+Le fichier `.gitlab-ci.yml` exécute les tests Python, valide les profils Compose
+local et public, puis construit/publie l’image uniquement sur un tag Git.
+
+Les variables GitLab requises pour la publication sont `CI_REGISTRY_USER`,
+`CI_REGISTRY_PASSWORD` et `CI_REGISTRY`. Elles sont fournies automatiquement
+par GitLab pour le registre du projet. Aucun secret de production ne doit être
+placé dans le fichier YAML.
+
 ## Webhooks Telegram et Discord
 
 Les routes `/channels/telegram/webhook` et `/channels/discord/interactions`
