@@ -23,13 +23,39 @@ services:
       MAX_REQUEST_BYTES: ${MAX_REQUEST_BYTES:-8000000}
       RATE_LIMIT_REQUESTS: ${RATE_LIMIT_REQUESTS:-60}
       RATE_LIMIT_WINDOW_SECONDS: ${RATE_LIMIT_WINDOW_SECONDS:-60}
-    ports:
-      - "127.0.0.1:8000:8000"
     security_opt:
       - no-new-privileges:true
     cap_drop:
       - ALL
     pids_limit: 128
+
+  caddy:
+    image: caddy:2-alpine
+    container_name: maintidoc-caddy
+    restart: unless-stopped
+    user: "1000:1000"
+    read_only: true
+    tmpfs:
+      - /tmp
+    depends_on:
+      app:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8443:8443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    healthcheck:
+      test: ["CMD", "wget", "--no-check-certificate", "-qO-", "https://localhost:8443/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    pids_limit: 64
 
   postgres:
     image: pgvector/pgvector:pg16
@@ -108,3 +134,5 @@ volumes:
   qdrant_data:
   minio_data:
   objectstore_logs:
+  caddy_data:
+  caddy_config:

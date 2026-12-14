@@ -78,6 +78,7 @@ python -m pip install -r requirements.txt
 Copy-Item .env.example .env
 # Remplacer les valeurs CHANGE-ME par des secrets locaux distincts.
 docker compose up -d
+# Interface principale HTTPS locale : https://localhost:8443
 python -m scripts.prepare_l2_evaluation --corpus corpus
 python -m scripts.ingest --corpus corpus --exclude-photos-file corpus\evaluation\photo_holdout.txt
 uvicorn --env-file .env src.maintidoc_l2.api:app --reload

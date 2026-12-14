@@ -80,9 +80,15 @@ docker compose config
 docker compose up --build -d
 ```
 
-Cette configuration reste une démonstration locale. Un déploiement internet
-nécessite un reverse proxy HTTPS, des secrets gérés hors du fichier `.env`,
-des règles réseau dédiées et une revue des ressources.
+Cette configuration expose l’application uniquement via Caddy sur
+`https://localhost:8443`. Caddy utilise son autorité locale interne pour créer
+un certificat auto-signé. Le navigateur affiche donc un avertissement de confiance
+à la première utilisation ; il faut accepter ce certificat uniquement sur la
+machine locale. Le conteneur applicatif n’est plus publié directement.
+
+Un déploiement internet reste distinct : il nécessite un domaine réel, un
+certificat public, des secrets gérés hors du fichier `.env`, des règles réseau
+dédiées et une revue des ressources.
 
 ## Webhooks Telegram et Discord
 
