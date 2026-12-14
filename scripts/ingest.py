@@ -4,7 +4,7 @@ import argparse
 import os
 from pathlib import Path
 
-from src.maintidoc_l2.embeddings import BgeM3Encoder, Siglip2Encoder
+from src.maintidoc_l2.embeddings import BgeM3Encoder, MultilingualClipEncoder
 from src.maintidoc_l2.ingestion import extract_elements, index_elements
 from src.maintidoc_l2.ocr import RapidOCREngine
 from src.maintidoc_l2.storage import MetadataStore, ObjectStore, upload_originals
@@ -39,7 +39,7 @@ def main() -> None:
     ocr = RapidOCREngine()
     elements = extract_elements(corpus, ocr, excluded_photos=excluded_photos)
     text_encoder = BgeM3Encoder()
-    image_encoder = Siglip2Encoder()
+    image_encoder = MultilingualClipEncoder()
     object_store = ObjectStore()
     object_count = upload_originals(
         corpus,

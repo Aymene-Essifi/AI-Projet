@@ -7,6 +7,7 @@ from typing import Any
 
 import psycopg2
 from minio import Minio
+from pgvector.psycopg2 import register_vector
 
 
 class ObjectStore:
@@ -60,6 +61,11 @@ class MetadataStore:
             with connection.cursor() as cursor:
                 cursor.execute(schema_path.read_text(encoding="utf-8"))
 
+    def clear(self) -> None:
+        with psycopg2.connect(self.dsn) as connection:
+            with connection.cursor() as cursor:
+                cursor.execute("DELETE FROM maintidoc_elements")
+
     def upsert(self, payloads: Iterable[dict[str, Any]]) -> None:
         with psycopg2.connect(self.dsn) as connection:
             with connection.cursor() as cursor:
@@ -99,6 +105,109 @@ class MetadataStore:
                             payload["source_file"],
                         ),
                     )
+
+    def upsert_vectors(
+        self,
+        payloads: Iterable[dict[str, Any]],
+        text_vectors: Iterable[list[float]],
+        visual_vectors: Iterable[list[float]],
+    ) -> None:
+        rows = list(zip(payloads, text_vectors, visual_vectors, strict=True))
+        with psycopg2.connect(self.dsn) as connection:
+            register_vector(connection)
+            with connection.cursor() as cursor:
+                cursor.executemany(
+                    """
+                    INSERT INTO maintidoc_element_vectors
+                      (point_id, text_embedding, visual_embedding)
+                    VALUES (%s, %s, %s)
+                    ON CONFLICT (point_id) DO UPDATE SET
+                      text_embedding = EXCLUDED.text_embedding,
+                      visual_embedding = EXCLUDED.visual_embedding
+                    """,
+                    [
+                        (row["point_id"], text_vector, visual_vector)
+                        for row, text_vector, visual_vector in rows
+                    ],
+                )
+
+    def search_vectors(
+        self,
+        vector_name: str,
+        vector: list[float],
+        groups: list[str],
+        limit: int,
+    ) -> list[dict[str, Any]]:
+        columns = {
+            "text": "text_embedding",
+            "visual": "visual_embedding",
+        }
+        try:
+            column = columns[vector_name]
+        except KeyError as exc:
+            raise ValueError(f"Unsupported vector name: {vector_name}.") from exc
+        with psycopg2.connect(self.dsn) as connection:
+            register_vector(connection)
+            with connection.cursor() as cursor:
+                cursor.execute(
+                    f"""
+                    SELECT e.point_id, e.document_id, e.version, e.page, e.element_id,
+                           e.element_type, e.family, e.equipment_id, e.access_groups,
+                           e.text_content, e.source_file, e.object_key,
+                           v.{column} <=> %s AS distance
+                    FROM maintidoc_elements e
+                    JOIN maintidoc_element_vectors v USING (point_id)
+                    WHERE e.access_groups && %s
+                    ORDER BY v.{column} <=> %s, e.document_id, e.page
+                    LIMIT %s
+                    """,
+                    (vector, groups, vector, limit),
+                )
+                names = [item[0] for item in cursor.description]
+                return [
+                    {**dict(zip(names, row, strict=True)), "score": 1.0 - row[-1]}
+                    for row in cursor.fetchall()
+                ]
+
+    def get_authorized_source(
+        self,
+        document_id: str,
+        groups: list[str],
+    ) -> dict[str, Any] | None:
+        with psycopg2.connect(self.dsn) as connection:
+            with connection.cursor() as cursor:
+                cursor.execute(
+                    """
+                    SELECT point_id, source_file
+                    FROM maintidoc_elements
+                    WHERE document_id = %s AND access_groups && %s
+                    ORDER BY page, element_id
+                    LIMIT 1
+                    """,
+                    (document_id, groups),
+                )
+                row = cursor.fetchone()
+        if row is None:
+            return None
+        return {"point_id": str(row[0]), "source_file": row[1]}
+
+    def get_authorized_asset(
+        self,
+        point_id: str,
+        groups: list[str],
+    ) -> dict[str, Any] | None:
+        with psycopg2.connect(self.dsn) as connection:
+            with connection.cursor() as cursor:
+                cursor.execute(
+                    """
+                    SELECT object_key
+                    FROM maintidoc_elements
+                    WHERE point_id = %s AND access_groups && %s
+                    """,
+                    (point_id, groups),
+                )
+                row = cursor.fetchone()
+        return {"object_key": row[0]} if row and row[0] else None
 
 
 def upload_originals(

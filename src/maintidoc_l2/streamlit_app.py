@@ -40,6 +40,7 @@ if st.button("Se déconnecter"):
     st.rerun()
 
 question = st.text_area("Question de maintenance")
+uploaded_pdf = st.file_uploader("Ajouter un PDF technique facultatif", type=["pdf"])
 uploaded = st.file_uploader("Photo facultative", type=["jpg", "jpeg", "png", "webp"])
 mode = st.radio(
     "Configuration de recherche",
@@ -49,19 +50,48 @@ mode = st.radio(
 )
 
 if st.button("Rechercher", type="primary"):
-    if not question.strip() and uploaded is None:
-        st.warning("Saisissez une question ou joignez une photo.")
+    if not question.strip() and uploaded is None and uploaded_pdf is None:
+        st.warning("Saisissez une question ou joignez une photo ou un PDF.")
     else:
-        payload = {"question": question, "mode": mode, "limit": 5}
-        if uploaded is not None:
-            payload["photo_base64"] = base64.b64encode(uploaded.getvalue()).decode("ascii")
-            payload["photo_media_type"] = uploaded.type
         try:
+            headers = {"Authorization": f"Bearer {st.session_state.token}"}
+            if uploaded_pdf is not None:
+                upload_response = requests.post(
+                    f"{API_URL}/documents/upload",
+                    files={
+                        "file": (
+                            uploaded_pdf.name,
+                            uploaded_pdf.getvalue(),
+                            "application/pdf",
+                        )
+                    },
+                    headers=headers,
+                    timeout=180,
+                )
+                if upload_response.status_code == 401:
+                    st.session_state.token = ""
+                    st.error("Session expirée. Veuillez vous reconnecter.")
+                    st.stop()
+                upload_response.raise_for_status()
+                uploaded_document = upload_response.json()
+                st.success(
+                    f"PDF indexé : {uploaded_document['document_id']} "
+                    f"({uploaded_document['pages']} pages, "
+                    f"{uploaded_document['elements_indexed']} éléments)."
+                )
+                if not question.strip() and uploaded is None:
+                    st.info("Le PDF est indexé. Saisissez une question pour continuer.")
+                    st.stop()
+
+            payload = {"question": question, "mode": mode, "limit": 5}
+            if uploaded is not None:
+                payload["photo_base64"] = base64.b64encode(uploaded.getvalue()).decode("ascii")
+                payload["photo_media_type"] = uploaded.type
             response = requests.post(
                 f"{API_URL}/ask",
                 json=payload,
-                headers={"Authorization": f"Bearer {st.session_state.token}"},
-                timeout=120,
+                headers=headers,
+                timeout=180,
             )
             if response.status_code == 401:
                 st.session_state.token = ""
@@ -110,7 +140,7 @@ if st.button("Rechercher", type="primary"):
                             )
                             asset.raise_for_status()
                             st.image(asset.content, caption="Figure du document source")
-                if response.json()["count"] == 0:
+                if not result["results"]:
                     st.info("Aucun résultat autorisé trouvé.")
         except requests.RequestException:
             st.error("La recherche a échoué. Vérifiez l’API et les services de données.")

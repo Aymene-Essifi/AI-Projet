@@ -2,9 +2,11 @@ from __future__ import annotations
 
 import csv
 import hashlib
+import io
 import json
 import mimetypes
 import re
+import tempfile
 import uuid
 from dataclasses import dataclass
 from pathlib import Path
@@ -130,12 +132,17 @@ def extract_elements(
         family = row["famille_equipement"]
         equipment_id = row["equipement_id"] or None
         groups = [part.strip() for part in row["groupe_acces"].split(";") if part.strip()]
+        from llama_index.readers.file import PyMuPDFReader
+
+        llama_documents = PyMuPDFReader().load_data(file_path=pdf_path)
+        if len(llama_documents) != int(row["nb_pages"]):
+            raise ValueError(f"LlamaIndex page count mismatch for {document_id}.")
         with pymupdf.open(pdf_path) as document:
             if len(document) != int(row["nb_pages"]):
                 raise ValueError(f"Page count mismatch for {document_id}.")
             for page_index, page in enumerate(document):
                 page_number = page_index + 1
-                text = page.get_text("text", sort=True).strip()
+                text = llama_documents[page_index].text.strip()
                 element_type = "texte"
                 if not text:
                     pixmap = page.get_pixmap(matrix=pymupdf.Matrix(2, 2), alpha=False)
@@ -280,6 +287,113 @@ def extract_elements(
     return elements
 
 
+def extract_uploaded_pdf(
+    content: bytes,
+    document_id: str,
+    access_groups: list[str],
+    ocr: OCR,
+) -> list[Element]:
+    from llama_index.readers.file import PyMuPDFReader
+
+    with tempfile.TemporaryDirectory() as temporary_directory:
+        temporary_pdf = Path(temporary_directory) / "upload.pdf"
+        temporary_pdf.write_bytes(content)
+        pages = PyMuPDFReader().load_data(file_path=temporary_pdf)
+
+    elements: list[Element] = []
+    with pymupdf.open(stream=content, filetype="pdf") as document:
+        if not document or len(document) != len(pages):
+            raise ValueError("The uploaded PDF could not be parsed page by page.")
+        for page_index, page in enumerate(document):
+            page_number = page_index + 1
+            text = pages[page_index].text.strip()
+            element_type = "texte"
+            if not text:
+                pixmap = page.get_pixmap(matrix=pymupdf.Matrix(2, 2), alpha=False)
+                text = ocr(pixmap.tobytes("png")).strip()
+                element_type = "ocr"
+            for index, chunk in enumerate(_chunks(text), start=1):
+                elements.append(
+                    Element(
+                        document_id,
+                        "1.0",
+                        page_number,
+                        f"p{page_number}-chunk{index}",
+                        element_type,
+                        "non_classee",
+                        None,
+                        access_groups,
+                        chunk,
+                        f"pdf/{document_id}.pdf",
+                    )
+                )
+
+            try:
+                tables = page.find_tables()
+            except (AttributeError, RuntimeError):
+                tables = None
+            if tables:
+                for index, table in enumerate(tables.tables, start=1):
+                    table_text = "\n".join(
+                        " | ".join(str(cell or "") for cell in line)
+                        for line in table.extract()
+                    ).strip()
+                    if table_text:
+                        elements.append(
+                            Element(
+                                document_id,
+                                "1.0",
+                                page_number,
+                                f"p{page_number}-table{index}",
+                                "tableau",
+                                "non_classee",
+                                None,
+                                access_groups,
+                                table_text,
+                                f"pdf/{document_id}.pdf",
+                            )
+                        )
+
+            seen_xrefs: set[int] = set()
+            for image_index, image_info in enumerate(page.get_images(full=True), start=1):
+                xref = int(image_info[0])
+                if xref in seen_xrefs:
+                    continue
+                seen_xrefs.add(xref)
+                raw_image = document.extract_image(xref)["image"]
+                with Image.open(io.BytesIO(raw_image)) as source_image:
+                    normalized = io.BytesIO()
+                    source_image.convert("RGB").save(normalized, format="PNG")
+                image_bytes = normalized.getvalue()
+                visible_text = ocr(image_bytes).strip()
+                description = (
+                    f"Illustration de la page {page_number} du document importé."
+                )
+                if visible_text:
+                    description += f" Texte détecté dans l'image : {visible_text}"
+                element_id = f"p{page_number}-figure{image_index}"
+                elements.append(
+                    Element(
+                        document_id,
+                        "1.0",
+                        page_number,
+                        element_id,
+                        "figure",
+                        "non_classee",
+                        None,
+                        access_groups,
+                        description,
+                        f"pdf/{document_id}.pdf",
+                        f"uploads/{document_id}/{element_id}.png",
+                        image_bytes,
+                    )
+                )
+
+    if not elements:
+        raise ValueError("The uploaded PDF contains no extractable text or images.")
+    return elements
+
+
 def index_elements(
     elements: list[Element],
     *,
@@ -290,28 +404,37 @@ def index_elements(
     object_store: ObjectStore,
     collection_name: str,
     batch_size: int = 32,
+    replace_collection: bool = True,
 ) -> int:
-    from qdrant_client import models
+    models = None
+    if qdrant_client is not None:
+        from qdrant_client import models
 
     if not elements:
         raise ValueError("No searchable elements were extracted.")
-    if qdrant_client.collection_exists(collection_name):
-        qdrant_client.delete_collection(collection_name)
-    qdrant_client.create_collection(
-        collection_name=collection_name,
-        vectors_config={
-            "text": models.VectorParams(
-                size=text_encoder.dimension,
-                distance=models.Distance.COSINE,
-            ),
-            "visual": models.VectorParams(
-                size=image_encoder.dimension,
-                distance=models.Distance.COSINE,
-            ),
-        },
-        on_disk_payload=True,
-    )
+    if qdrant_client is not None:
+        collection_exists = qdrant_client.collection_exists(collection_name)
+        if collection_exists and replace_collection:
+            qdrant_client.delete_collection(collection_name)
+            collection_exists = False
+        if not collection_exists:
+            qdrant_client.create_collection(
+                collection_name=collection_name,
+                vectors_config={
+                    "text": models.VectorParams(
+                        size=text_encoder.dimension,
+                        distance=models.Distance.COSINE,
+                    ),
+                    "visual": models.VectorParams(
+                        size=image_encoder.dimension,
+                        distance=models.Distance.COSINE,
+                    ),
+                },
+                on_disk_payload=True,
+            )
     payload_rows: list[dict[str, Any]] = []
+    all_text_vectors: list[list[float]] = []
+    all_visual_vectors: list[list[float]] = []
     for offset in range(0, len(elements), batch_size):
         batch = elements[offset : offset + batch_size]
         text_vectors = text_encoder.encode([item.text or item.element_id for item in batch])
@@ -328,6 +451,8 @@ def index_elements(
             )
             for position, vector in zip(image_positions, encoded_images, strict=True):
                 visual_vectors[position] = vector
+        all_text_vectors.extend(text_vectors)
+        all_visual_vectors.extend(visual_vectors)
         points = []
         for item, text_vector, visual_vector in zip(
             batch, text_vectors, visual_vectors, strict=True
@@ -350,15 +475,46 @@ def index_elements(
                 "object_key": item.object_key,
                 "content_sha256": hashlib.sha256(item.text.encode("utf-8")).hexdigest(),
             }
-            points.append(
-                models.PointStruct(
-                    id=item.point_id,
-                    vector={"text": text_vector, "visual": visual_vector},
-                    payload=payload,
+            if qdrant_client is not None:
+                points.append(
+                    models.PointStruct(
+                        id=item.point_id,
+                        vector={"text": text_vector, "visual": visual_vector},
+                        payload=payload,
+                    )
                 )
-            )
             payload_rows.append(payload)
-        qdrant_client.upsert(collection_name=collection_name, points=points, wait=True)
     metadata_store.initialize()
+    clear = getattr(metadata_store, "clear", None)
+    if replace_collection and callable(clear):
+        clear()
     metadata_store.upsert(payload_rows)
+    upsert_vectors = getattr(metadata_store, "upsert_vectors", None)
+    if callable(upsert_vectors):
+        upsert_vectors(
+            payload_rows,
+            all_text_vectors,
+            all_visual_vectors,
+        )
+    if qdrant_client is not None:
+        for offset in range(0, len(elements), batch_size):
+            batch = elements[offset : offset + batch_size]
+            points = []
+            for index, item in enumerate(batch):
+                position = offset + index
+                points.append(
+                    models.PointStruct(
+                        id=item.point_id,
+                        vector={
+                            "text": all_text_vectors[position],
+                            "visual": all_visual_vectors[position],
+                        },
+                        payload=payload_rows[position],
+                    )
+                )
+            qdrant_client.upsert(
+                collection_name=collection_name,
+                points=points,
+                wait=True,
+            )
     return len(payload_rows)

@@ -126,11 +126,11 @@ def answer_with_evidence(
             "mode": "abstention",
         }
 
-    citations_by_id = {
-        _citation_id(index): _citation_from_evidence(item)
-        for index, item in enumerate(evidence)
-    }
     if provider is None:
+        citations_by_id = {
+            _citation_id(index): _citation_from_evidence(item)
+            for index, item in enumerate(evidence)
+        }
         text_evidence = next(
             (item for item in evidence if isinstance(item.get("text"), str) and item["text"].strip()),
             None,
@@ -163,6 +163,7 @@ def answer_with_evidence(
             "citation_id": _citation_id(index),
             **_citation_from_evidence(item),
             "text": str(item.get("text", ""))[:5_000],
+            "point_id": item.get("point_id"),
         }
         for index, item in enumerate(evidence)
     ]
@@ -186,6 +187,13 @@ def answer_with_evidence(
         content = provider.complete(request)
     except VLMProviderError:
         raise
+    additional_evidence = getattr(provider, "additional_evidence", [])
+    if isinstance(additional_evidence, list):
+        evidence = [*evidence, *additional_evidence]
+    citations_by_id = {
+        _citation_id(index): _citation_from_evidence(item)
+        for index, item in enumerate(evidence)
+    }
     try:
         return _parse_answer(content, citations_by_id)
     except ValueError as exc:
