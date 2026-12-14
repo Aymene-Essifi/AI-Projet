@@ -192,6 +192,31 @@
         border-radius: 12px;
         background: #f8fbfa;
       }
+      .conversation-list {
+        display: grid;
+        gap: .75rem;
+        margin: 1rem 0 0;
+        padding: 0;
+        list-style: none;
+      }
+      .conversation-entry {
+        padding: .85rem 1rem;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: #f8fbfa;
+      }
+      .conversation-entry.user {
+        border-color: #9bc9bd;
+        background: #eff8f5;
+      }
+      .conversation-entry.assistant {
+        border-color: #cad8d2;
+      }
+      .conversation-entry strong {
+        display: block;
+        margin-bottom: .35rem;
+        color: var(--brand-dark);
+      }
       details {
         margin-top: 1rem;
         padding: .85rem 1rem;
@@ -369,6 +394,19 @@
           <ul id="evidence-list" class="evidence-list"></ul>
         </details>
       </section>
+      <section id="conversation-panel" class="card" aria-labelledby="conversation-title" hidden>
+        <div class="actions">
+          <h2 id="conversation-title">Historique local</h2>
+          <button id="clear-conversation-button" class="secondary" type="button">
+            Effacer l’historique
+          </button>
+        </div>
+        <p class="hint">
+          Les échanges restent dans cet onglet du navigateur. Ils ne sont pas
+          envoyés au serveur ni conservés après fermeture de la session.
+        </p>
+        <ol id="conversation-list" class="conversation-list"></ol>
+      </section>
       </div>
     </main>
 
@@ -378,10 +416,43 @@
       const mcpPanel = document.querySelector("#mcp-panel");
       const ticketPanel = document.querySelector("#ticket-panel");
       const answerPanel = document.querySelector("#answer-panel");
+      const conversationPanel = document.querySelector("#conversation-panel");
       const workspaceGrid = document.querySelector("#workspace-grid");
       const logoutButton = document.querySelector("#logout-button");
       const globalMessage = document.querySelector("#global-message");
       let currentUser = null;
+      const conversationHistory = [];
+
+      function renderConversation() {
+        const list = document.querySelector("#conversation-list");
+        list.replaceChildren();
+        if (!conversationHistory.length) {
+          const empty = document.createElement("li");
+          empty.className = "conversation-entry";
+          empty.textContent = "Aucun échange dans cette session.";
+          list.append(empty);
+          return;
+        }
+        for (const entry of conversationHistory) {
+          const item = document.createElement("li");
+          item.className = `conversation-entry ${entry.role}`;
+          const role = document.createElement("strong");
+          role.textContent = entry.role === "user" ? "Vous" : "MaintiDoc";
+          const text = document.createElement("p");
+          text.textContent = entry.text;
+          item.append(role, text);
+          list.append(item);
+        }
+      }
+
+      function addConversationEntry(role, text) {
+        conversationHistory.push({
+          role,
+          text,
+          created_at: new Date().toISOString(),
+        });
+        renderConversation();
+      }
 
       function showMessage(message, isError = false) {
         globalMessage.textContent = message;
@@ -407,6 +478,7 @@
         currentUser = user;
         loginPanel.hidden = Boolean(user);
         workspaceGrid.hidden = !user;
+        conversationPanel.hidden = !user;
         assistantPanel.hidden = !user;
         mcpPanel.hidden = !user;
         ticketPanel.hidden = !user;
@@ -519,6 +591,12 @@
         }
       }
 
+      document.querySelector("#clear-conversation-button").addEventListener("click", () => {
+        conversationHistory.splice(0);
+        renderConversation();
+        showMessage("Historique local effacé.");
+      });
+
       document.querySelector("#login-form").addEventListener("submit", async (event) => {
         event.preventDefault();
         const formElement = event.currentTarget;
@@ -545,19 +623,26 @@
         button.disabled = true;
         showMessage("Recherche des preuves autorisées…");
         const image = document.querySelector("#image").files[0];
+        const question = document.querySelector("#question").value;
         try {
           const payload = {
-            question: document.querySelector("#question").value,
+            question,
             limit: 5,
           };
           if (image) {
             payload.image_base64 = await loadImageAsBase64(image);
             payload.image_media_type = image.type;
           }
-          renderAnswer(await requestJson("/ask", {
+          const result = await requestJson("/ask", {
             method: "POST",
             body: JSON.stringify(payload),
-          }));
+          });
+          renderAnswer(result);
+          addConversationEntry("user", question);
+          addConversationEntry(
+            "assistant",
+            result.answer || result.clarification_question || "Preuve insuffisante.",
+          );
           showMessage("Recherche terminée. Vérifiez les citations avant toute décision.");
         } catch (error) {
           if (error.status === 401) {
@@ -683,6 +768,8 @@
         try {
           await requestJson("/auth/logout", { method: "POST", body: "{}" });
           answerPanel.hidden = true;
+          conversationHistory.splice(0);
+          renderConversation();
           setAuthenticated(null);
           showMessage("Vous êtes déconnecté.");
         } catch (error) {

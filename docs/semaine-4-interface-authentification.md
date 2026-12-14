@@ -12,6 +12,10 @@ les panneaux d’historique et de ticket se placent côte à côte sur écran la
 puis passent en une seule colonne sur mobile. Les cartes, champs et boutons
 conservent des états visibles au clavier et une hiérarchie lisible.
 
+La zone « Historique local » conserve les questions et réponses en mémoire dans
+l’onglet courant. Elle n’utilise ni cookie, ni localStorage, ni stockage serveur.
+La déconnexion ou le bouton « Effacer l’historique » supprime ces entrées.
+
 L’interface est un fichier HTML autonome, sans dépendance de compilation. Elle
 appelle les routes `/auth/login`, `/auth/me`, `/auth/logout` et `/ask`. Les textes
 issus des réponses sont insérés comme texte, pas interprétés comme HTML.

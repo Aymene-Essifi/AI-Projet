@@ -212,6 +212,9 @@ class SearchApiTests(unittest.TestCase):
         self.assertIn('class="brand-mark"', response.text)
         self.assertIn("@media (max-width: 780px)", response.text)
         self.assertIn('href="/auth/entra/login"', response.text)
+        self.assertIn('id="conversation-panel"', response.text)
+        self.assertIn("conversationHistory", response.text)
+        self.assertIn("clear-conversation-button", response.text)
 
     def test_production_applies_security_headers_and_allowed_hosts(self) -> None:
         configuration = Settings(
