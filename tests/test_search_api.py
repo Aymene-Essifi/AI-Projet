@@ -212,6 +212,8 @@ class SearchApiTests(unittest.TestCase):
         self.assertIn('class="brand-mark"', response.text)
         self.assertIn("@media (max-width: 780px)", response.text)
         self.assertIn('href="/auth/entra/login"', response.text)
+        self.assertIn('id="entra-login-button"', response.text)
+        self.assertIn('/auth/entra/status', response.text)
         self.assertIn('id="conversation-panel"', response.text)
         self.assertIn("conversationHistory", response.text)
         self.assertIn("clear-conversation-button", response.text)
@@ -411,6 +413,12 @@ class SearchApiTests(unittest.TestCase):
         )
         self.assertEqual(login.status_code, 302)
         self.assertIn("login.microsoftonline.com", login.headers["location"])
+
+    def test_entra_status_reports_configuration_without_exposing_secrets(self) -> None:
+        response = TestClient(self.application).get("/auth/entra/status")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json(), {"configured": False})
 
     def test_ask_returns_an_extractive_answer_and_verified_citation_offline(self) -> None:
         principal = AuthenticatedPrincipal(

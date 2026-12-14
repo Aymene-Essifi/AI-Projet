@@ -290,7 +290,7 @@
             <button type="submit">Se connecter</button>
           </div>
         </form>
-        <a class="entra-button" href="/auth/entra/login">
+        <a id="entra-login-button" class="entra-button" href="/auth/entra/login" hidden>
           Se connecter avec Microsoft Entra ID
         </a>
       </section>
@@ -419,6 +419,7 @@
       const conversationPanel = document.querySelector("#conversation-panel");
       const workspaceGrid = document.querySelector("#workspace-grid");
       const logoutButton = document.querySelector("#logout-button");
+      const entraLoginButton = document.querySelector("#entra-login-button");
       const globalMessage = document.querySelector("#global-message");
       let currentUser = null;
       const conversationHistory = [];
@@ -784,6 +785,14 @@
           if (error.message !== "An authenticated principal is required.") {
             showMessage("Connexion indisponible : configurez les comptes de démonstration côté serveur.", true);
           }
+        });
+
+      requestJson("/auth/entra/status")
+        .then((status) => {
+          entraLoginButton.hidden = !status.configured;
+        })
+        .catch(() => {
+          entraLoginButton.hidden = true;
         });
     </script>
   </body>

@@ -394,6 +394,12 @@ def create_app(
                 detail="Microsoft Entra authorization failed.",
             ) from exc
 
+    @application.get("/auth/entra/status", include_in_schema=False)
+    def entra_status(request: Request) -> dict[str, bool]:
+        return {
+            "configured": request.app.state.entra_authenticator is not None
+        }
+
     @application.get("/auth/entra/callback", include_in_schema=False)
     async def entra_callback(request: Request) -> RedirectResponse:
         entra = request.app.state.entra_authenticator
