@@ -54,6 +54,27 @@ pour cette démonstration. En environnement `production`, l’application doit �
 derrière HTTPS ; la configuration de déploiement et la gestion de secrets de
 production ne sont pas livrées dans cette étape.
 
+## Déploiement Docker de démonstration
+
+Le fichier `Dockerfile` construit l’application FastAPI avec un utilisateur
+non-root et un healthcheck. `docker-compose.yml` lance l’application sur
+`127.0.0.1:8000` et expose PostgreSQL, Qdrant et le stockage uniquement sur la
+boucle locale. Le conteneur applicatif supprime les capacités Linux inutiles et
+interdit l’ajout de privilèges.
+
+Avant le démarrage, renseigner les secrets dans `.env`, notamment
+`APP_AUTH_SECRET`, `DEMO_USERS_JSON` et `POSTGRES_PASSWORD`. Le compose construit
+automatiquement l’URL PostgreSQL vers le service `postgres`.
+
+```powershell
+docker compose config
+docker compose up --build -d
+```
+
+Cette configuration reste une démonstration locale. Un déploiement internet
+nécessite un reverse proxy HTTPS, des secrets gérés hors du fichier `.env`,
+des règles réseau dédiées et une revue des ressources.
+
 ## Webhooks Telegram et Discord
 
 Les routes `/channels/telegram/webhook` et `/channels/discord/interactions`
