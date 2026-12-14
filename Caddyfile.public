@@ -1,0 +1,8 @@
+{
+    admin off
+    email {$ACME_EMAIL}
+}
+
+{$PUBLIC_DOMAIN} {
+    reverse_proxy app:8000
+}

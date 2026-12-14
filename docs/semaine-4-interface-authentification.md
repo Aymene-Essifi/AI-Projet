@@ -95,6 +95,22 @@ Un déploiement internet reste distinct : il nécessite un domaine réel, un
 certificat public, des secrets gérés hors du fichier `.env`, des règles réseau
 dédiées et une revue des ressources.
 
+### Profil public de démonstration
+
+Le profil `public` prépare une entrée Caddy sur les ports 80 et 443 avec
+certificat ACME. Il ne doit pas être démarré avec un domaine fictif :
+
+```powershell
+docker compose --profile public config
+docker compose --profile public up --build -d caddy-public
+```
+
+Dans `.env`, `PUBLIC_DOMAIN` doit être le domaine réellement contrôlé,
+`ACME_EMAIL` l’adresse ACME et `APP_ALLOWED_HOSTS` doit inclure ce domaine.
+Les valeurs `maintidoc.example.invalid` et `admin@example.invalid` présentes
+dans `.env.example` sont uniquement des valeurs de validation. Elles ne sont
+pas routables et ne produisent pas de certificat public.
+
 ## Webhooks Telegram et Discord
 
 Les routes `/channels/telegram/webhook` et `/channels/discord/interactions`
