@@ -10,6 +10,7 @@ import time
 from dataclasses import dataclass
 from typing import Any
 
+from app.external_identity import ExternalUserDirectory
 from app.security import AuthenticatedPrincipal, authorized_group_ids
 
 
@@ -148,26 +149,39 @@ def _load_demo_users(serialized_users: str) -> dict[str, DemoUser]:
 class DemoAuthenticator:
     """Local demo login with server-owned groups and signed session cookies."""
 
-    def __init__(self, secret: str, serialized_users: str) -> None:
+    def __init__(
+        self,
+        secret: str,
+        serialized_users: str,
+        *,
+        external_user_directory: ExternalUserDirectory | None = None,
+    ) -> None:
         self._secret = secret.encode("utf-8")
         self._users: dict[str, DemoUser] = {}
-        self._configuration_error: AuthenticationConfigurationError | None = None
+        self._external_user_directory = external_user_directory
+        self._secret_error: AuthenticationConfigurationError | None = None
+        self._demo_configuration_error: AuthenticationConfigurationError | None = None
         if not secret.strip():
-            self._configuration_error = AuthenticationConfigurationError(
+            self._secret_error = AuthenticationConfigurationError(
                 "APP_AUTH_SECRET is required."
             )
         elif len(self._secret) < 32:
-            self._configuration_error = AuthenticationConfigurationError(
+            self._secret_error = AuthenticationConfigurationError(
                 "APP_AUTH_SECRET must contain at least 32 bytes."
             )
         try:
             self._users = _load_demo_users(serialized_users)
         except AuthenticationConfigurationError as exc:
-            self._configuration_error = exc
+            self._demo_configuration_error = exc
+
+    def _ensure_secret(self) -> None:
+        if self._secret_error is not None:
+            raise self._secret_error
 
     def _ensure_configured(self) -> None:
-        if self._configuration_error is not None:
-            raise self._configuration_error
+        self._ensure_secret()
+        if self._demo_configuration_error is not None:
+            raise self._demo_configuration_error
         if not self._users:
             raise AuthenticationConfigurationError(
                 "At least one demo user must be configured."
@@ -227,23 +241,58 @@ class DemoAuthenticator:
         ).digest()
         return f"{encoded_payload}.{_encode_base64(signature)}"
 
+    def issue_external_token(self, principal: AuthenticatedPrincipal) -> str:
+        self._ensure_secret()
+        groups = authorized_group_ids(principal)
+        external_groups = (
+            self._external_user_directory.groups_for_user_id(principal.user_id)
+            if self._external_user_directory is not None
+            else None
+        )
+        if external_groups is None or not groups.issubset(external_groups):
+            raise PermissionError(
+                "An external session can only use configured user groups."
+            )
+        return self._issue_signed_token(principal)
+
+    def _issue_signed_token(self, principal: AuthenticatedPrincipal) -> str:
+        payload = {
+            "user_id": principal.user_id,
+            "groups": sorted(principal.groups),
+            "exp": int(time.time()) + SESSION_TTL_SECONDS,
+        }
+        encoded_payload = _encode_base64(
+            json.dumps(payload, separators=(",", ":"), sort_keys=True).encode("utf-8")
+        )
+        signature = hmac.new(
+            self._secret,
+            encoded_payload.encode("ascii"),
+            hashlib.sha256,
+        ).digest()
+        return f"{encoded_payload}.{_encode_base64(signature)}"
+
     def principal_for_user_id(
         self,
         user_id: str,
     ) -> AuthenticatedPrincipal:
-        self._ensure_configured()
+        self._ensure_secret()
         user = self._users.get(user_id)
-        if user is None:
+        external_groups = (
+            self._external_user_directory.groups_for_user_id(user_id)
+            if self._external_user_directory is not None
+            else None
+        )
+        if user is None and external_groups is None:
             raise LookupError("The channel user is not configured.")
         principal = AuthenticatedPrincipal(
-            user_id=user.user_id,
-            groups=user.groups,
+            user_id=user_id,
+            groups=user.groups if user is not None else external_groups,
         )
         authorized_group_ids(principal)
         return principal
 
     def verify_token(self, token: str) -> AuthenticatedPrincipal | None:
-        self._ensure_configured()
+        self._ensure_secret()
         try:
             encoded_payload, encoded_signature = token.split(".")
             supplied_signature = _decode_base64(encoded_signature)
@@ -273,7 +322,12 @@ class DemoAuthenticator:
             or expires_at <= int(time.time())
         ):
             return None
-        if user_id not in self._users:
+        external_groups = (
+            self._external_user_directory.groups_for_user_id(user_id)
+            if self._external_user_directory is not None
+            else None
+        )
+        if user_id not in self._users and external_groups is None:
             return None
         principal = AuthenticatedPrincipal(
             user_id=user_id,
@@ -283,6 +337,11 @@ class DemoAuthenticator:
             authorized_group_ids(principal)
         except PermissionError:
             return None
-        if not principal.groups.issubset(self._users[user_id].groups):
+        configured_groups = (
+            self._users[user_id].groups
+            if user_id in self._users
+            else external_groups
+        )
+        if configured_groups is None or not principal.groups.issubset(configured_groups):
             return None
         return principal

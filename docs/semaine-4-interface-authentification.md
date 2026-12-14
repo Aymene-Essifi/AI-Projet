@@ -117,6 +117,33 @@ citations. Les canaux ne peuvent pas choisir leurs groupes : le serveur charge l
 groupes du compte MaintiDoc correspondant. Une identité externe inconnue est
 refusée.
 
+## Connexion Microsoft Entra ID
+
+La route `/auth/entra/login` démarre un flux OIDC Authorization Code avec
+Microsoft Entra ID. `/auth/entra/callback` vérifie l’ID token via Authlib,
+associe l’identité Entra à un compte MaintiDoc côté serveur, puis crée le cookie
+de session signé existant.
+
+Configurer dans `.env` :
+
+- `ENTRA_TENANT_ID` : identifiant du tenant ;
+- `ENTRA_CLIENT_ID` : identifiant de l’application ;
+- `ENTRA_CLIENT_SECRET` : secret du client ;
+- `ENTRA_REDIRECT_URI` : URI de redirection enregistrée dans Entra ;
+- `ENTRA_SCOPE` : scopes OIDC, par défaut `openid profile email` ;
+- `ENTRA_USER_GROUPS_JSON` : mapping serveur de l’identifiant Entra vers un
+  utilisateur MaintiDoc et ses groupes.
+
+Exemple de mapping :
+
+```json
+{"<entra-object-id>":{"user_id":"USR-PMP","groups":["GRP-PMP"]}}
+```
+
+La route de redirection Entra ne doit jamais accepter des groupes depuis le
+navigateur. Une identité absente du mapping est refusée. Le secret du client
+reste dans `.env`, ignoré par Git.
+
 ## Limites de sécurité
 
 - Cette authentification locale sert à la démonstration, pas à une mise en

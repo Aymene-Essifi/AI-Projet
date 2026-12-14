@@ -211,6 +211,7 @@ class SearchApiTests(unittest.TestCase):
         self.assertIn('id="workspace-grid"', response.text)
         self.assertIn('class="brand-mark"', response.text)
         self.assertIn("@media (max-width: 780px)", response.text)
+        self.assertIn('href="/auth/entra/login"', response.text)
 
     def test_production_applies_security_headers_and_allowed_hosts(self) -> None:
         configuration = Settings(
@@ -322,6 +323,91 @@ class SearchApiTests(unittest.TestCase):
         self.assertEqual(discord.status_code, 200)
         self.assertEqual(discord.json(), {"type": 1})
         self.assertEqual(gateway.discord[1:], ("signature", "timestamp"))
+
+    def test_entra_callback_issues_a_server_signed_session(self) -> None:
+        from app.entra import EntraOIDCAuthenticator
+        from app.external_identity import ExternalUserDirectory
+        from app.security import AuthenticatedPrincipal
+
+        class FakeEntra:
+            async def authorize_redirect(
+                self,
+                _request: object,
+            ) -> object:
+                from fastapi.responses import RedirectResponse
+
+                return RedirectResponse(
+                    "https://login.microsoftonline.com/tenant/oauth2/v2.0/authorize",
+                    status_code=302,
+                )
+
+            async def authorize_callback(
+                self,
+                _request: object,
+            ) -> AuthenticatedPrincipal:
+                return AuthenticatedPrincipal(
+                    user_id="USR-ENTRA",
+                    groups=frozenset({"GRP-PMP"}),
+                )
+
+        directory = ExternalUserDirectory(
+            json.dumps(
+                {
+                    "entra-object-id": {
+                        "user_id": "USR-ENTRA",
+                        "groups": ["GRP-PMP"],
+                    }
+                }
+            )
+        )
+        authenticator = __import__(
+            "app.auth",
+            fromlist=["DemoAuthenticator"],
+        ).DemoAuthenticator(
+            "test-authentication-secret-32-bytes",
+            "[]",
+            external_user_directory=directory,
+        )
+        application = create_app(
+            self.index,
+            configuration=Settings(
+                app_env="test",
+                app_auth_secret="test-authentication-secret-32-bytes",
+                demo_users_json="[]",
+                entra_user_groups_json=json.dumps(
+                    {
+                        "entra-object-id": {
+                            "user_id": "USR-ENTRA",
+                            "groups": ["GRP-PMP"],
+                        }
+                    }
+                ),
+                vlm_api_base_url="",
+                vlm_model="",
+                vlm_api_key="",
+                vlm_max_image_bytes=None,
+                vlm_max_context_chars=None,
+                vlm_max_output_tokens=None,
+            ),
+            authenticator=authenticator,
+            entra_authenticator=FakeEntra(),
+        )
+
+        response = TestClient(application).get(
+            "/auth/entra/callback",
+            follow_redirects=False,
+        )
+
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response.headers["location"], "/")
+        self.assertIn("maintidoc_session", response.headers["set-cookie"])
+
+        login = TestClient(application).get(
+            "/auth/entra/login",
+            follow_redirects=False,
+        )
+        self.assertEqual(login.status_code, 302)
+        self.assertIn("login.microsoftonline.com", login.headers["location"])
 
     def test_ask_returns_an_extractive_answer_and_verified_citation_offline(self) -> None:
         principal = AuthenticatedPrincipal(

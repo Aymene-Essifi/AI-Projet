@@ -60,6 +60,12 @@ class Settings:
     telegram_bot_token: str = os.getenv("TELEGRAM_BOT_TOKEN", "")
     telegram_webhook_secret: str = os.getenv("TELEGRAM_WEBHOOK_SECRET", "")
     discord_public_key: str = os.getenv("DISCORD_PUBLIC_KEY", "")
+    entra_tenant_id: str = os.getenv("ENTRA_TENANT_ID", "")
+    entra_client_id: str = os.getenv("ENTRA_CLIENT_ID", "")
+    entra_client_secret: str = os.getenv("ENTRA_CLIENT_SECRET", "")
+    entra_redirect_uri: str = os.getenv("ENTRA_REDIRECT_URI", "")
+    entra_scope: str = os.getenv("ENTRA_SCOPE", "openid profile email")
+    entra_user_groups_json: str = os.getenv("ENTRA_USER_GROUPS_JSON", "")
     retrieval_index_path: str = os.getenv(
         "RETRIEVAL_INDEX_PATH",
         "data/retrieval.sqlite3",

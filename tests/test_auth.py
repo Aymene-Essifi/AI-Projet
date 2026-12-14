@@ -9,6 +9,7 @@ from app.auth import (
     DemoAuthenticator,
     hash_password,
 )
+from app.external_identity import ExternalUserDirectory
 from app.security import AuthenticatedPrincipal
 
 
@@ -92,6 +93,32 @@ class DemoAuthenticatorTests(unittest.TestCase):
         self.assertEqual(principal.groups, frozenset({"GRP-PMP"}))
         with self.assertRaises(LookupError):
             authenticator.principal_for_user_id("USR-UNKNOWN")
+
+    def test_issues_and_verifies_an_external_oidc_session(self) -> None:
+        directory = ExternalUserDirectory(
+            json.dumps(
+                {
+                    "entra-object-id": {
+                        "user_id": "USR-ENTRA",
+                        "groups": ["GRP-PMP"],
+                    }
+                }
+            )
+        )
+        authenticator = DemoAuthenticator(
+            _SECRET,
+            "[]",
+            external_user_directory=directory,
+        )
+        principal = directory.principal_for_external_id("entra-object-id")
+
+        token = authenticator.issue_external_token(principal)
+
+        self.assertEqual(authenticator.verify_token(token), principal)
+        self.assertEqual(
+            authenticator.principal_for_user_id("USR-ENTRA"),
+            principal,
+        )
 
     def test_requires_a_strong_secret_and_valid_user_configuration(self) -> None:
         with self.assertRaises(AuthenticationConfigurationError):

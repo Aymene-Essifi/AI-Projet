@@ -162,6 +162,24 @@
       button:disabled { cursor: wait; opacity: .65; transform: none; }
 
       button.secondary { color: #174239; background: var(--brand-soft); }
+      .entra-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 42px;
+        margin-top: 1rem;
+        padding: .65rem 1rem;
+        border: 1px solid #9ab4aa;
+        border-radius: 10px;
+        color: var(--brand-dark);
+        background: #fff;
+        font-weight: 700;
+        text-decoration: none;
+      }
+      .entra-button:hover {
+        border-color: var(--brand);
+        background: var(--brand-soft);
+      }
       .actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1rem; }
       .hint { color: var(--muted); font-size: .92rem; line-height: 1.55; }
       .error { color: var(--danger); }
@@ -247,6 +265,9 @@
             <button type="submit">Se connecter</button>
           </div>
         </form>
+        <a class="entra-button" href="/auth/entra/login">
+          Se connecter avec Microsoft Entra ID
+        </a>
       </section>
 
       <div id="workspace-grid" class="workspace-grid" hidden>

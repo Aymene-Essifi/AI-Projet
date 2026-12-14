@@ -7,11 +7,13 @@ from pathlib import Path
 from typing import Any
 
 import requests
+from authlib.integrations.base_client.errors import OAuthError
 from fastapi import Depends, FastAPI, HTTPException, Request, Response
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
 from PIL import Image, UnidentifiedImageError
 from pydantic import BaseModel, ConfigDict, Field
 from starlette.middleware.trustedhost import TrustedHostMiddleware
+from starlette.middleware.sessions import SessionMiddleware
 
 from app.answering import AnswerProvider, answer_with_evidence
 from app.auth import (
@@ -25,6 +27,11 @@ from app.channels import (
     ChannelConfigurationError,
     ChannelGateway,
     TelegramApiSender,
+)
+from app.entra import EntraConfigurationError, EntraOIDCAuthenticator
+from app.external_identity import (
+    ExternalIdentityConfigurationError,
+    ExternalUserDirectory,
 )
 from app.mcp_api import MCPBackendConfigurationError, MCPWorkflowService
 from app.mcp_workflow import MCPToolError
@@ -155,6 +162,7 @@ def create_app(
     configuration: Settings = settings,
     authenticator: DemoAuthenticator | None = None,
     mcp_workflow: MCPWorkflowService | None = None,
+    entra_authenticator: EntraOIDCAuthenticator | None = None,
 ) -> FastAPI:
     index = retrieval_index or RetrievalIndex(
         configuration.retrieval_index_path,
@@ -180,10 +188,42 @@ def create_app(
         rate_limit_requests=configuration.rate_limit_requests,
         rate_limit_window_seconds=configuration.rate_limit_window_seconds,
     )
+    if len(configuration.app_auth_secret.encode("utf-8")) >= 32:
+        application.add_middleware(
+            SessionMiddleware,
+            secret_key=configuration.app_auth_secret,
+            same_site="lax",
+            https_only=configuration.app_env.lower() == "production",
+        )
+
+    try:
+        external_user_directory = ExternalUserDirectory(
+            configuration.entra_user_groups_json
+        )
+    except ExternalIdentityConfigurationError as exc:
+        external_user_directory = None
+        external_identity_error: ExternalIdentityConfigurationError | None = exc
+    else:
+        external_identity_error = None
     application.state.authenticator = authenticator or DemoAuthenticator(
         configuration.app_auth_secret,
         configuration.demo_users_json,
+        external_user_directory=external_user_directory,
     )
+    application.state.entra_authenticator = entra_authenticator
+    application.state.entra_configuration_error = external_identity_error
+    if entra_authenticator is None and external_identity_error is None:
+        try:
+            application.state.entra_authenticator = EntraOIDCAuthenticator(
+                tenant_id=configuration.entra_tenant_id,
+                client_id=configuration.entra_client_id,
+                client_secret=configuration.entra_client_secret,
+                redirect_uri=configuration.entra_redirect_uri,
+                scope=configuration.entra_scope,
+                user_directory=external_user_directory,
+            )
+        except EntraConfigurationError as exc:
+            application.state.entra_configuration_error = exc
     application.state.mcp_workflow = mcp_workflow or MCPWorkflowService(
         configuration.postgres_url
     )
@@ -333,6 +373,55 @@ def create_app(
             key=SESSION_COOKIE_NAME,
             secure=configuration.app_env.lower() == "production",
             httponly=True,
+            samesite="strict",
+            path="/",
+        )
+        return response
+
+    @application.get("/auth/entra/login", include_in_schema=False)
+    async def entra_login(request: Request) -> RedirectResponse:
+        entra = request.app.state.entra_authenticator
+        if entra is None:
+            raise HTTPException(
+                status_code=503,
+                detail="Microsoft Entra authentication is not configured.",
+            )
+        try:
+            return await entra.authorize_redirect(request)
+        except OAuthError as exc:
+            raise HTTPException(
+                status_code=502,
+                detail="Microsoft Entra authorization failed.",
+            ) from exc
+
+    @application.get("/auth/entra/callback", include_in_schema=False)
+    async def entra_callback(request: Request) -> RedirectResponse:
+        entra = request.app.state.entra_authenticator
+        if entra is None:
+            raise HTTPException(
+                status_code=503,
+                detail="Microsoft Entra authentication is not configured.",
+            )
+        try:
+            principal = await entra.authorize_callback(request)
+            token = request.app.state.authenticator.issue_external_token(principal)
+        except (OAuthError, EntraConfigurationError) as exc:
+            raise HTTPException(
+                status_code=502,
+                detail="Microsoft Entra callback validation failed.",
+            ) from exc
+        except (LookupError, PermissionError) as exc:
+            raise HTTPException(
+                status_code=403,
+                detail="The Entra identity is not authorized.",
+            ) from exc
+        response = RedirectResponse("/", status_code=302)
+        response.set_cookie(
+            key=SESSION_COOKIE_NAME,
+            value=token,
+            max_age=SESSION_TTL_SECONDS,
+            httponly=True,
+            secure=configuration.app_env.lower() == "production",
             samesite="strict",
             path="/",
         )
