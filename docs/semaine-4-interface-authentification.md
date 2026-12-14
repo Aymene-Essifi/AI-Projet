@@ -54,6 +54,28 @@ pour cette démonstration. En environnement `production`, l’application doit �
 derrière HTTPS ; la configuration de déploiement et la gestion de secrets de
 production ne sont pas livrées dans cette étape.
 
+## Webhooks Telegram et Discord
+
+Les routes `/channels/telegram/webhook` et `/channels/discord/interactions`
+acceptent uniquement des messages associés à un compte MaintiDoc configuré côté
+serveur. Le mapping ne doit jamais être fourni par le navigateur ou le canal :
+
+```json
+{"telegram":{"123456789":"USR-PMP"},"discord":{"987654321":"USR-PMP"}}
+```
+
+Stocker ce JSON dans `CHANNEL_USERS_JSON`, puis renseigner dans `.env` :
+
+- `TELEGRAM_BOT_TOKEN` pour envoyer la réponse Telegram ;
+- `TELEGRAM_WEBHOOK_SECRET` pour vérifier l’en-tête
+  `X-Telegram-Bot-Api-Secret-Token` ;
+- `DISCORD_PUBLIC_KEY` pour vérifier la signature Ed25519 de chaque interaction.
+
+La réponse Discord est éphémère. Telegram envoie une réponse texte avec les
+citations. Les canaux ne peuvent pas choisir leurs groupes : le serveur charge les
+groupes du compte MaintiDoc correspondant. Une identité externe inconnue est
+refusée.
+
 ## Limites de sécurité
 
 - Cette authentification locale sert à la démonstration, pas à une mise en

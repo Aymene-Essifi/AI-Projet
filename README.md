@@ -22,8 +22,9 @@ Le dépôt contient aussi les générateurs, les jeux de données d’évaluatio
 serveur MCP. Le prototype web permet une connexion de démonstration et la route
 `/ask` produit une réponse extractive hors ligne ou peut appeler un VLM configuré,
 puis vérifie que les citations renvoient à des preuves récupérées. Le branchement à
-un fournisseur d’identité externe et l’intégration de l’historique MCP au parcours
-restent à réaliser.
+un fournisseur d’identité externe reste à réaliser. Les webhooks Telegram et
+Discord utilisent un mapping serveur des identités externes vers les comptes
+MaintiDoc, sans laisser le canal choisir les groupes d’accès.
 
 ## Données de référence
 

@@ -83,6 +83,16 @@ class DemoAuthenticatorTests(unittest.TestCase):
                 )
             )
 
+    def test_resolves_a_server_side_principal_for_channel_mapping(self) -> None:
+        authenticator = DemoAuthenticator(_SECRET, _users())
+
+        principal = authenticator.principal_for_user_id("USR-PMP")
+
+        self.assertEqual(principal.user_id, "USR-PMP")
+        self.assertEqual(principal.groups, frozenset({"GRP-PMP"}))
+        with self.assertRaises(LookupError):
+            authenticator.principal_for_user_id("USR-UNKNOWN")
+
     def test_requires_a_strong_secret_and_valid_user_configuration(self) -> None:
         with self.assertRaises(AuthenticationConfigurationError):
             DemoAuthenticator("short", _users()).authenticate(

@@ -209,6 +209,53 @@ class SearchApiTests(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertIn("MaintiDoc", response.text)
 
+    def test_channel_routes_delegate_to_the_configured_gateway(self) -> None:
+        class FakeGateway:
+            def __init__(self) -> None:
+                self.telegram: tuple[object, str | None] | None = None
+                self.discord: tuple[bytes, str | None, str | None] | None = None
+
+            def handle_telegram_update(
+                self,
+                payload: object,
+                secret: str | None,
+            ) -> None:
+                self.telegram = (payload, secret)
+
+            def handle_discord_interaction(
+                self,
+                body: bytes,
+                signature: str | None,
+                timestamp: str | None,
+            ) -> dict[str, int]:
+                self.discord = (body, signature, timestamp)
+                return {"type": 1}
+
+        gateway = FakeGateway()
+        self.application.state.channel_gateway = gateway
+        client = TestClient(self.application)
+
+        telegram = client.post(
+            "/channels/telegram/webhook",
+            json={"message": {"text": "question"}},
+            headers={"X-Telegram-Bot-Api-Secret-Token": "secret"},
+        )
+        discord = client.post(
+            "/channels/discord/interactions",
+            content=b'{"type":1}',
+            headers={
+                "X-Signature-Ed25519": "signature",
+                "X-Signature-Timestamp": "timestamp",
+            },
+        )
+
+        self.assertEqual(telegram.status_code, 200)
+        self.assertEqual(telegram.json(), {"ok": True})
+        self.assertEqual(gateway.telegram[1], "secret")
+        self.assertEqual(discord.status_code, 200)
+        self.assertEqual(discord.json(), {"type": 1})
+        self.assertEqual(gateway.discord[1:], ("signature", "timestamp"))
+
     def test_ask_returns_an_extractive_answer_and_verified_citation_offline(self) -> None:
         principal = AuthenticatedPrincipal(
             user_id="USR-PMP",

@@ -227,6 +227,21 @@ class DemoAuthenticator:
         ).digest()
         return f"{encoded_payload}.{_encode_base64(signature)}"
 
+    def principal_for_user_id(
+        self,
+        user_id: str,
+    ) -> AuthenticatedPrincipal:
+        self._ensure_configured()
+        user = self._users.get(user_id)
+        if user is None:
+            raise LookupError("The channel user is not configured.")
+        principal = AuthenticatedPrincipal(
+            user_id=user.user_id,
+            groups=user.groups,
+        )
+        authorized_group_ids(principal)
+        return principal
+
     def verify_token(self, token: str) -> AuthenticatedPrincipal | None:
         self._ensure_configured()
         try:

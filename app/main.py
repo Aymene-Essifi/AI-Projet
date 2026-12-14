@@ -6,6 +6,7 @@ import io
 from pathlib import Path
 from typing import Any
 
+import requests
 from fastapi import Depends, FastAPI, HTTPException, Request, Response
 from fastapi.responses import FileResponse, JSONResponse
 from PIL import Image, UnidentifiedImageError
@@ -17,6 +18,12 @@ from app.auth import (
     SESSION_TTL_SECONDS,
     AuthenticationConfigurationError,
     DemoAuthenticator,
+)
+from app.channels import (
+    ChannelAuthorizationError,
+    ChannelConfigurationError,
+    ChannelGateway,
+    TelegramApiSender,
 )
 from app.mcp_api import MCPBackendConfigurationError, MCPWorkflowService
 from app.mcp_workflow import MCPToolError
@@ -197,6 +204,47 @@ def create_app(
             ) from exc
         provider_resolution_attempted = True
         return resolved_answer_provider
+
+    def answer_for_principal(
+        question: str,
+        principal: AuthenticatedPrincipal,
+        *,
+        image_bytes: bytes | None = None,
+        image_media_type: str | None = None,
+        limit: int = 5,
+    ) -> dict[str, Any]:
+        results = index.search(
+            question,
+            principal,
+            image_bytes=image_bytes,
+            limit=limit,
+        )
+        try:
+            provider = get_answer_provider() if results else None
+            answer = answer_with_evidence(
+                question,
+                results,
+                provider,
+                image_bytes=image_bytes,
+                image_media_type=image_media_type,
+            )
+        except VLMProviderError as exc:
+            raise HTTPException(
+                status_code=502,
+                detail="The configured answer provider failed validation or request.",
+            ) from exc
+        return {**answer, "results": results}
+
+    application.state.channel_gateway = ChannelGateway(
+        channel_users_json=configuration.channel_users_json,
+        telegram_webhook_secret=configuration.telegram_webhook_secret,
+        discord_public_key=configuration.discord_public_key,
+        principal_resolver=(
+            application.state.authenticator.principal_for_user_id
+        ),
+        answer_callback=answer_for_principal,
+        telegram_sender=TelegramApiSender(configuration.telegram_bot_token),
+    )
 
     @application.get("/health")
     def health() -> dict[str, str]:
@@ -415,27 +463,62 @@ def create_app(
                 status_code=422,
                 detail="Provide a text question, an image, or both.",
             )
-        results = index.search(
+        return answer_for_principal(
             payload.question,
             principal,
             image_bytes=image_bytes,
+            image_media_type=payload.image_media_type,
             limit=payload.limit,
         )
+
+    @application.post("/channels/telegram/webhook", include_in_schema=False)
+    async def telegram_webhook(request: Request) -> dict[str, bool]:
         try:
-            provider = get_answer_provider() if results else None
-            answer = answer_with_evidence(
-                payload.question,
-                results,
-                provider,
-                image_bytes=image_bytes,
-                image_media_type=payload.image_media_type,
+            payload = await request.json()
+            application.state.channel_gateway.handle_telegram_update(
+                payload,
+                request.headers.get("X-Telegram-Bot-Api-Secret-Token"),
             )
-        except VLMProviderError as exc:
+        except ChannelConfigurationError as exc:
+            raise HTTPException(status_code=503, detail=str(exc)) from exc
+        except ChannelAuthorizationError as exc:
+            raise HTTPException(status_code=401, detail=str(exc)) from exc
+        except LookupError as exc:
+            raise HTTPException(status_code=403, detail=str(exc)) from exc
+        except PermissionError as exc:
+            raise HTTPException(status_code=403, detail=str(exc)) from exc
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+        except HTTPException:
+            raise
+        except (requests.RequestException, OSError) as exc:
             raise HTTPException(
                 status_code=502,
-                detail="The configured answer provider failed validation or request.",
+                detail="The Telegram reply service failed.",
             ) from exc
-        return {**answer, "results": results}
+        return {"ok": True}
+
+    @application.post("/channels/discord/interactions", include_in_schema=False)
+    async def discord_interactions(request: Request) -> dict[str, Any]:
+        try:
+            response = application.state.channel_gateway.handle_discord_interaction(
+                await request.body(),
+                request.headers.get("X-Signature-Ed25519"),
+                request.headers.get("X-Signature-Timestamp"),
+            )
+        except ChannelConfigurationError as exc:
+            raise HTTPException(status_code=503, detail=str(exc)) from exc
+        except ChannelAuthorizationError as exc:
+            raise HTTPException(status_code=401, detail=str(exc)) from exc
+        except LookupError as exc:
+            raise HTTPException(status_code=403, detail=str(exc)) from exc
+        except PermissionError as exc:
+            raise HTTPException(status_code=403, detail=str(exc)) from exc
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+        except HTTPException:
+            raise
+        return response
 
     return application
 

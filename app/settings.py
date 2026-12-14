@@ -55,6 +55,10 @@ class Settings:
     vlm_max_output_tokens: int | None = _optional_positive_int("VLM_MAX_OUTPUT_TOKENS")
     app_auth_secret: str = os.getenv("APP_AUTH_SECRET", "")
     demo_users_json: str = os.getenv("DEMO_USERS_JSON", "")
+    channel_users_json: str = os.getenv("CHANNEL_USERS_JSON", "")
+    telegram_bot_token: str = os.getenv("TELEGRAM_BOT_TOKEN", "")
+    telegram_webhook_secret: str = os.getenv("TELEGRAM_WEBHOOK_SECRET", "")
+    discord_public_key: str = os.getenv("DISCORD_PUBLIC_KEY", "")
     retrieval_index_path: str = os.getenv(
         "RETRIEVAL_INDEX_PATH",
         "data/retrieval.sqlite3",
