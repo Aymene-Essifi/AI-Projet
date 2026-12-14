@@ -11,6 +11,7 @@ services:
         condition: service_healthy
     environment:
       APP_ENV: production
+      APP_ALLOWED_HOSTS: ${APP_ALLOWED_HOSTS:-localhost,127.0.0.1}
       APP_AUTH_SECRET: ${APP_AUTH_SECRET:?Set APP_AUTH_SECRET in .env}
       DEMO_USERS_JSON: ${DEMO_USERS_JSON:?Set DEMO_USERS_JSON in .env}
       CHANNEL_USERS_JSON: ${CHANNEL_USERS_JSON:-}

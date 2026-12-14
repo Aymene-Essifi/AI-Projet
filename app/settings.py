@@ -38,6 +38,7 @@ def _visual_similarity_threshold() -> float:
 class Settings:
     app_name: str = "MaintiDoc"
     app_env: str = os.getenv("APP_ENV", "development")
+    app_allowed_hosts: str = os.getenv("APP_ALLOWED_HOSTS", "*")
     postgres_url: str = os.getenv(
         "POSTGRES_URL",
         "postgresql://maintidoc:maintidoc@localhost:5432/maintidoc",

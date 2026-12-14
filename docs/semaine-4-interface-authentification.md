@@ -66,6 +66,10 @@ Avant le démarrage, renseigner les secrets dans `.env`, notamment
 `APP_AUTH_SECRET`, `DEMO_USERS_JSON` et `POSTGRES_PASSWORD`. Le compose construit
 automatiquement l’URL PostgreSQL vers le service `postgres`.
 
+`APP_ALLOWED_HOSTS` doit contenir les noms d’hôte acceptés, séparés par des
+virgules. La valeur locale par défaut accepte `localhost` et `127.0.0.1`. Pour
+un reverse proxy public, remplacer cette valeur par le domaine réel.
+
 ```powershell
 docker compose config
 docker compose up --build -d

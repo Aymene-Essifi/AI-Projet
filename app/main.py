@@ -11,6 +11,7 @@ from fastapi import Depends, FastAPI, HTTPException, Request, Response
 from fastapi.responses import FileResponse, JSONResponse
 from PIL import Image, UnidentifiedImageError
 from pydantic import BaseModel, ConfigDict, Field
+from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from app.answering import AnswerProvider, answer_with_evidence
 from app.auth import (
@@ -29,6 +30,7 @@ from app.mcp_api import MCPBackendConfigurationError, MCPWorkflowService
 from app.mcp_workflow import MCPToolError
 from app.retrieval import RetrievalIndex
 from app.security import AuthenticatedPrincipal, authorized_group_ids
+from app.security_headers import SecurityHeadersMiddleware
 from app.settings import Settings, settings
 from app.vlm import VLMProviderError, build_vlm_provider
 
@@ -158,6 +160,19 @@ def create_app(
         visual_min_similarity=configuration.search_visual_min_similarity,
     )
     application = FastAPI(title=configuration.app_name)
+    allowed_hosts = [
+        host.strip()
+        for host in configuration.app_allowed_hosts.split(",")
+        if host.strip()
+    ]
+    application.add_middleware(
+        TrustedHostMiddleware,
+        allowed_hosts=allowed_hosts or ["*"],
+    )
+    application.add_middleware(
+        SecurityHeadersMiddleware,
+        production=configuration.app_env.lower() == "production",
+    )
     application.state.authenticator = authenticator or DemoAuthenticator(
         configuration.app_auth_secret,
         configuration.demo_users_json,

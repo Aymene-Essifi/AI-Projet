@@ -209,6 +209,37 @@ class SearchApiTests(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertIn("MaintiDoc", response.text)
 
+    def test_production_applies_security_headers_and_allowed_hosts(self) -> None:
+        configuration = Settings(
+            app_env="production",
+            app_allowed_hosts="example.com",
+            app_auth_secret="test-authentication-secret-32-bytes",
+            demo_users_json="[]",
+            vlm_api_base_url="",
+            vlm_model="",
+            vlm_api_key="",
+            vlm_max_image_bytes=None,
+            vlm_max_context_chars=None,
+            vlm_max_output_tokens=None,
+        )
+        application = create_app(self.index, configuration=configuration)
+        client = TestClient(application)
+
+        denied = client.get("/", headers={"host": "testserver"})
+        self.assertEqual(denied.status_code, 400)
+
+        response = client.get("/", headers={"host": "example.com"})
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(
+            response.headers["strict-transport-security"],
+            "max-age=31536000; includeSubDomains",
+        )
+        self.assertEqual(response.headers["x-content-type-options"], "nosniff")
+        self.assertIn("frame-ancestors 'none'", response.headers["content-security-policy"])
+
+        health = client.get("/health", headers={"host": "example.com"})
+        self.assertEqual(health.headers["cache-control"], "no-store")
+
     def test_channel_routes_delegate_to_the_configured_gateway(self) -> None:
         class FakeGateway:
             def __init__(self) -> None:
