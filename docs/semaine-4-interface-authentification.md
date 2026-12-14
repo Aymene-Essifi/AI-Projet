@@ -7,6 +7,11 @@ permet de se connecter, poser une question, joindre une image, consulter la rép
 et ses citations, puis fermer la session. Le navigateur n’envoie ni groupes d’accès
 ni identité à la recherche : les groupes sont associés au compte côté serveur.
 
+L’interface utilise une grille responsive : la recherche occupe toute la largeur,
+les panneaux d’historique et de ticket se placent côte à côte sur écran large,
+puis passent en une seule colonne sur mobile. Les cartes, champs et boutons
+conservent des états visibles au clavier et une hiérarchie lisible.
+
 L’interface est un fichier HTML autonome, sans dépendance de compilation. Elle
 appelle les routes `/auth/login`, `/auth/me`, `/auth/logout` et `/ask`. Les textes
 issus des réponses sont insérés comme texte, pas interprétés comme HTML.

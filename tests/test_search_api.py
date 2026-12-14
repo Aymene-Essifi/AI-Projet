@@ -208,6 +208,9 @@ class SearchApiTests(unittest.TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertIn("MaintiDoc", response.text)
+        self.assertIn('id="workspace-grid"', response.text)
+        self.assertIn('class="brand-mark"', response.text)
+        self.assertIn("@media (max-width: 780px)", response.text)
 
     def test_production_applies_security_headers_and_allowed_hosts(self) -> None:
         configuration = Settings(
