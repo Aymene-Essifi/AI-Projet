@@ -7,6 +7,11 @@ permet de se connecter, poser une question, joindre une image, consulter la rép
 et ses citations, puis fermer la session. Le navigateur n’envoie ni groupes d’accès
 ni identité à la recherche : les groupes sont associés au compte côté serveur.
 
+La page propose des formulations de départ pour les alarmes, l’identification
+d’équipement et les consignes de sécurité. Elles remplissent le champ de question
+sans lancer de recherche ; l’état de chargement est visible pendant une recherche,
+la préparation d’une photo ou le chargement de l’historique.
+
 L’interface utilise une grille responsive : la recherche occupe toute la largeur,
 les panneaux d’historique et de ticket se placent côte à côte sur écran large,
 puis passent en une seule colonne sur mobile. Les cartes, champs et boutons

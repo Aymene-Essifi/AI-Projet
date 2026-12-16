@@ -30,7 +30,8 @@
         margin: 0;
         min-width: 320px;
         background:
-          radial-gradient(circle at 10% 0%, #d8ebe5 0, transparent 30rem),
+          radial-gradient(circle at 8% 0%, #d8ebe5 0, transparent 34rem),
+          radial-gradient(circle at 100% 35%, #e1eee9 0, transparent 30rem),
           var(--canvas);
       }
 
@@ -41,8 +42,10 @@
         gap: 1rem;
         padding: 1rem max(1.25rem, calc((100% - 1120px) / 2));
         color: #fff;
-        background: linear-gradient(115deg, #092e27, #0d6654);
-        box-shadow: 0 8px 24px #092e2728;
+        background:
+          radial-gradient(circle at 85% 0%, #ffffff16, transparent 20rem),
+          linear-gradient(115deg, #092e27, #0d6654);
+        box-shadow: 0 12px 32px #092e2728;
       }
 
       .brand { display: flex; align-items: center; gap: .85rem; }
@@ -73,7 +76,52 @@
         font-size: .86rem;
       }
 
-      main { width: min(100% - 2rem, 1120px); margin: 2rem auto 3rem; }
+      main { width: min(100% - 2rem, 1120px); margin: 2rem auto 4rem; }
+
+      .hero {
+        position: relative;
+        overflow: hidden;
+        margin-bottom: 1.25rem;
+        padding: clamp(1.4rem, 4vw, 2.4rem);
+        border: 1px solid #d0e1da;
+        border-radius: 22px;
+        background: linear-gradient(115deg, #fff, #f1f8f5);
+        box-shadow: 0 16px 42px #17382d0d;
+      }
+      .hero::after {
+        position: absolute;
+        top: -4rem;
+        right: -2rem;
+        width: 15rem;
+        height: 15rem;
+        border: 1px solid #0d665414;
+        border-radius: 50%;
+        box-shadow: 0 0 0 2rem #0d665408, 0 0 0 4rem #0d665405;
+        content: "";
+        pointer-events: none;
+      }
+      .hero-kicker {
+        margin: 0 0 .55rem;
+        color: var(--brand);
+        font-size: .75rem;
+        font-weight: 800;
+        letter-spacing: .12em;
+        text-transform: uppercase;
+      }
+      .hero h2 {
+        max-width: 38rem;
+        margin: 0;
+        font-size: clamp(1.65rem, 4vw, 2.5rem);
+        letter-spacing: -.035em;
+        line-height: 1.12;
+      }
+      .hero p:last-child {
+        max-width: 42rem;
+        margin: .75rem 0 0;
+        color: var(--muted);
+        font-size: 1rem;
+        line-height: 1.6;
+      }
 
       .intro {
         display: flex;
@@ -183,6 +231,37 @@
       .actions { display: flex; flex-wrap: wrap; gap: .75rem; margin-top: 1rem; }
       .hint { color: var(--muted); font-size: .92rem; line-height: 1.55; }
       .error { color: var(--danger); }
+      .status-message:empty { display: none; }
+      .status-message.is-loading {
+        display: flex;
+        align-items: center;
+        gap: .6rem;
+      }
+      .status-message.is-loading::before {
+        width: .85rem;
+        height: .85rem;
+        flex: 0 0 auto;
+        border: 2px solid #0d66543b;
+        border-top-color: var(--brand);
+        border-radius: 50%;
+        animation: status-spin .8s linear infinite;
+        content: "";
+      }
+      @keyframes status-spin { to { transform: rotate(360deg); } }
+      .suggestion-group { margin-top: .9rem; }
+      .suggestion-label { margin: 0 0 .5rem; font-size: .82rem; font-weight: 700; }
+      .prompt-suggestions { display: flex; flex-wrap: wrap; gap: .5rem; }
+      button.prompt-chip {
+        min-height: 36px;
+        padding: .45rem .7rem;
+        border: 1px solid #c8dcd4;
+        border-radius: 999px;
+        color: #174239;
+        background: #f3f8f6;
+        font-size: .84rem;
+        font-weight: 600;
+      }
+      button.prompt-chip:hover { border-color: var(--brand); background: var(--brand-soft); }
       .result-answer { white-space: pre-wrap; line-height: 1.65; }
       .citation-list, .evidence-list { padding-left: 1.25rem; }
       .citation-list li, .evidence-list li { margin: .5rem 0; overflow-wrap: anywhere; }
@@ -249,6 +328,18 @@
         main { margin-top: 1rem; }
         .intro { align-items: flex-start; flex-direction: column; }
         .actions button { width: 100%; }
+        .hero::after { right: -8rem; }
+        .prompt-suggestions { align-items: stretch; flex-direction: column; }
+        button.prompt-chip { width: 100%; border-radius: 10px; text-align: left; }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after {
+          scroll-behavior: auto !important;
+          animation-duration: .01ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: .01ms !important;
+        }
       }
     </style>
   </head>
@@ -266,6 +357,11 @@
     </header>
 
     <main>
+      <section class="hero" aria-labelledby="hero-title">
+        <p class="hero-kicker">Assistant de maintenance</p>
+        <h2 id="hero-title">Retrouvez les preuves utiles à chaque intervention.</h2>
+        <p>Posez une question, ajoutez une photo et consultez les sources avant toute décision.</p>
+      </section>
       <section class="intro" aria-label="Avertissement d'utilisation">
         <p class="notice">
           Prototype pédagogique : il ne diagnostique pas une panne et ne remplace pas
@@ -273,7 +369,7 @@
         </p>
         <span class="notice-badge">Mode démonstration</span>
       </section>
-      <p id="global-message" class="hint" role="status" aria-live="polite"></p>
+      <p id="global-message" class="hint status-message" role="status" aria-live="polite"></p>
 
       <section id="login-panel" class="card" aria-labelledby="login-title">
         <h2 id="login-title">Connexion de démonstration</h2>
@@ -302,6 +398,14 @@
         <form id="question-form">
           <label for="question">Question</label>
           <textarea id="question" name="question" maxlength="4000" placeholder="Décrivez le symptôme ou posez une question documentaire."></textarea>
+          <div class="suggestion-group" aria-label="Questions suggérées">
+            <p class="hint suggestion-label">Pour démarrer rapidement</p>
+            <div class="prompt-suggestions">
+              <button class="prompt-chip" type="button" data-prompt="Comment interpréter cette alarme et quelle procédure vérifier ?">Interpréter une alarme</button>
+              <button class="prompt-chip" type="button" data-prompt="Comment identifier cet équipement à partir de sa plaque signalétique ?">Identifier un équipement</button>
+              <button class="prompt-chip" type="button" data-prompt="Quelles consignes de sécurité consulter avant une intervention ?">Consulter les consignes de sécurité</button>
+            </div>
+          </div>
           <label for="image">Photo (facultative)</label>
           <input id="image" name="image" type="file" accept="image/png,image/jpeg,image/webp">
           <div class="actions">
@@ -455,9 +559,10 @@
         renderConversation();
       }
 
-      function showMessage(message, isError = false) {
+      function showMessage(message, isError = false, isLoading = false) {
         globalMessage.textContent = message;
         globalMessage.classList.toggle("error", isError);
+        globalMessage.classList.toggle("is-loading", isLoading);
       }
 
       async function requestJson(path, options = {}) {
@@ -598,10 +703,18 @@
         showMessage("Historique local effacé.");
       });
 
+      document.querySelectorAll("[data-prompt]").forEach((button) => {
+        button.addEventListener("click", () => {
+          const question = document.querySelector("#question");
+          question.value = button.dataset.prompt;
+          question.focus();
+        });
+      });
+
       document.querySelector("#login-form").addEventListener("submit", async (event) => {
         event.preventDefault();
         const formElement = event.currentTarget;
-        showMessage("Connexion…");
+        showMessage("Connexion…", false, true);
         const form = new FormData(formElement);
         try {
           await requestJson("/auth/login", {
@@ -621,8 +734,11 @@
       document.querySelector("#question-form").addEventListener("submit", async (event) => {
         event.preventDefault();
         const button = document.querySelector("#ask-button");
+        const buttonLabel = button.textContent;
         button.disabled = true;
-        showMessage("Recherche des preuves autorisées…");
+        button.textContent = "Recherche en cours…";
+        assistantPanel.setAttribute("aria-busy", "true");
+        showMessage("Recherche des preuves autorisées…", false, true);
         const image = document.querySelector("#image").files[0];
         const question = document.querySelector("#question").value;
         try {
@@ -631,9 +747,11 @@
             limit: 5,
           };
           if (image) {
+            showMessage("Préparation de la photo…", false, true);
             payload.image_base64 = await loadImageAsBase64(image);
             payload.image_media_type = image.type;
           }
+          showMessage("Recherche des preuves autorisées…", false, true);
           const result = await requestJson("/ask", {
             method: "POST",
             body: JSON.stringify(payload),
@@ -655,13 +773,15 @@
           }
         } finally {
           button.disabled = false;
+          button.textContent = buttonLabel;
+          assistantPanel.removeAttribute("aria-busy");
         }
       });
 
       document.querySelector("#history-form").addEventListener("submit", async (event) => {
         event.preventDefault();
         const equipmentId = document.querySelector("#history-equipment").value.trim();
-        showMessage("Chargement de l’historique autorisé…");
+        showMessage("Chargement de l’historique autorisé…", false, true);
         try {
           const data = await requestJson(`/mcp/equipment/${encodeURIComponent(equipmentId)}`);
           renderRecords(
