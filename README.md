@@ -26,6 +26,10 @@ un fournisseur d’identité externe reste à réaliser. Les webhooks Telegram e
 Discord utilisent un mapping serveur des identités externes vers les comptes
 MaintiDoc, sans laisser le canal choisir les groupes d’accès.
 
+Dans l’index SQLite local, les descripteurs d’image sont préparés à l’indexation ;
+la recherche visuelle lit les descripteurs et métadonnées sans recharger les images
+sources stockées.
+
 ## Données de référence
 
 `data/universe.json` est la source de vérité du corpus du dépôt. Les PDF et données

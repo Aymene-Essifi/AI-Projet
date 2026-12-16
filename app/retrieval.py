@@ -336,7 +336,7 @@ class RetrievalIndex:
             self._initialize(connection)
             rows = connection.execute(
                 f"""
-                SELECT i.*,
+                SELECT i.document_id, i.version, i.page, i.descriptor_json,
                        (SELECT group_concat(a.group_id, char(31))
                         FROM image_access a WHERE a.image_id = i.id) AS access_groups,
                        (SELECT group_concat(b.text, ' ')
