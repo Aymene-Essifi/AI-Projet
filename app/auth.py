@@ -95,6 +95,17 @@ def _parse_password_hash(value: str) -> tuple[int, bytes, bytes]:
     return iterations, salt, digest
 
 
+def verify_password_hash(password_hash: str, password: str) -> bool:
+    iterations, salt, expected_digest = _parse_password_hash(password_hash)
+    actual_digest = hashlib.pbkdf2_hmac(
+        "sha256",
+        password.encode("utf-8"),
+        salt,
+        iterations,
+    )
+    return hmac.compare_digest(actual_digest, expected_digest)
+
+
 def _load_demo_users(serialized_users: str) -> dict[str, DemoUser]:
     try:
         values = json.loads(serialized_users)

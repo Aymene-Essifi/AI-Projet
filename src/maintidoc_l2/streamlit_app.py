@@ -15,28 +15,95 @@ st.caption("Recherche documentaire multimodale — corpus synthétique pédagogi
 
 if "token" not in st.session_state:
     st.session_state.token = ""
+if "user_id" not in st.session_state:
+    st.session_state.user_id = ""
 
 if not st.session_state.token:
-    with st.form("login"):
-        user = st.text_input("Identifiant")
-        password = st.text_input("Mot de passe", type="password")
-        submitted = st.form_submit_button("Se connecter")
-    if submitted:
-        try:
-            response = requests.post(
-                f"{API_URL}/auth/token",
-                json={"utilisateur": user, "mot_de_passe": password},
-                timeout=15,
+    login_tab, registration_tab = st.tabs(["Se connecter", "Créer un compte"])
+    with login_tab:
+        with st.form("login"):
+            user = st.text_input("Identifiant")
+            password = st.text_input("Mot de passe", type="password")
+            submitted = st.form_submit_button("Se connecter")
+        if submitted:
+            try:
+                response = requests.post(
+                    f"{API_URL}/auth/token",
+                    json={"utilisateur": user, "mot_de_passe": password},
+                    timeout=15,
+                )
+                response.raise_for_status()
+                st.session_state.token = response.json()["access_token"]
+                st.session_state.user_id = user
+                st.rerun()
+            except requests.RequestException:
+                st.error("Connexion impossible : vérifiez l’API et vos identifiants.")
+    with registration_tab:
+        st.info(
+            "Un nouveau compte reçoit un accès limité aux documents du groupe "
+            "sous-traitants."
+        )
+        with st.form("registration"):
+            new_user = st.text_input("Nouvel identifiant")
+            new_password = st.text_input(
+                "Mot de passe (12 caractères minimum)",
+                type="password",
             )
-            response.raise_for_status()
-            st.session_state.token = response.json()["access_token"]
-            st.rerun()
-        except requests.RequestException:
-            st.error("Connexion impossible : vérifiez l’API et vos identifiants.")
+            confirmation = st.text_input(
+                "Confirmer le mot de passe",
+                type="password",
+            )
+            create_account = st.form_submit_button("Créer mon compte")
+        if create_account:
+            if new_password != confirmation:
+                st.error("Les mots de passe ne correspondent pas.")
+            else:
+                try:
+                    response = requests.post(
+                        f"{API_URL}/auth/register",
+                        json={
+                            "utilisateur": new_user,
+                            "mot_de_passe": new_password,
+                        },
+                        timeout=15,
+                    )
+                    response.raise_for_status()
+                    registration = response.json()
+                    st.session_state.token = registration["access_token"]
+                    st.session_state.user_id = registration["user_id"]
+                    st.rerun()
+                except requests.HTTPError as exc:
+                    detail = exc.response.json().get(
+                        "detail",
+                        "Vérifiez les informations saisies.",
+                    )
+                    st.error(f"Création du compte impossible : {detail}")
+                except requests.RequestException:
+                    st.error("Création impossible : vérifiez la disponibilité de l’API.")
     st.stop()
+
+if not st.session_state.user_id:
+    try:
+        profile_response = requests.get(
+            f"{API_URL}/auth/me",
+            headers={"Authorization": f"Bearer {st.session_state.token}"},
+            timeout=15,
+        )
+        if profile_response.status_code == 401:
+            st.session_state.token = ""
+            st.error("Session expirée. Veuillez vous reconnecter.")
+            st.rerun()
+        profile_response.raise_for_status()
+        st.session_state.user_id = profile_response.json()["user_id"]
+    except requests.RequestException:
+        st.error("Impossible de charger votre profil. Vérifiez que l’API est disponible.")
+        st.stop()
+
+st.subheader(f"Bonjour, {st.session_state.user_id}")
 
 if st.button("Se déconnecter"):
     st.session_state.token = ""
+    st.session_state.user_id = ""
     st.rerun()
 
 question = st.text_area("Question de maintenance")

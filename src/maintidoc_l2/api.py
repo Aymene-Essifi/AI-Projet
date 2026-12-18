@@ -12,12 +12,15 @@ from typing import Any
 from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi import File, UploadFile
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 from starlette.responses import Response
 
+from app.auth import hash_password
 from app.answering import answer_with_evidence
+from app.request_guard import RequestGuardMiddleware
 from app.settings import settings as app_settings
 from app.vlm import VLMProviderError, build_vlm_provider
+from src.maintidoc_l2.auth_store import L2AccountStore
 from src.maintidoc_l2.acl import (
     Principal,
     TokenService,
@@ -40,8 +43,19 @@ MAX_PDF_UPLOAD_BYTES = 20_000_000
 
 
 class LoginRequest(BaseModel):
-    utilisateur: str = Field(min_length=1, max_length=80)
+    utilisateur: str = Field(min_length=1, max_length=128)
     mot_de_passe: str = Field(min_length=1, max_length=512)
+
+
+class RegistrationRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    utilisateur: str = Field(
+        min_length=3,
+        max_length=128,
+        pattern=r"^[A-Za-z0-9][A-Za-z0-9._@+-]{2,127}$",
+    )
+    mot_de_passe: str = Field(min_length=12, max_length=256)
 
 
 class SearchRequest(BaseModel):
@@ -56,12 +70,27 @@ def create_app(
     *,
     directory: UserDirectory | None = None,
     token_service: TokenService | None = None,
+    account_store: L2AccountStore | None = None,
 ) -> FastAPI:
     directory = directory or UserDirectory(ROOT / "config" / "utilisateurs.yaml")
-    token_service = token_service or TokenService(directory)
+    if account_store is None and token_service is not None:
+        account_store = token_service.account_store
+    account_store = account_store or L2AccountStore(ROOT / app_settings.auth_database_path)
+    token_service = token_service or TokenService(
+        directory,
+        account_store=account_store,
+    )
+    token_service.set_account_store(account_store)
     application = FastAPI(title="MaintiDoc Search API", version="0.2.0")
+    application.add_middleware(
+        RequestGuardMiddleware,
+        max_request_bytes=app_settings.max_request_bytes,
+        rate_limit_requests=app_settings.rate_limit_requests,
+        rate_limit_window_seconds=app_settings.rate_limit_window_seconds,
+    )
     application.state.directory = directory
     application.state.token_service = token_service
+    application.state.account_store = account_store
     application.state.search_engine = None
     application.state.object_store = None
     application.state.metadata_store = None
@@ -81,6 +110,29 @@ def create_app(
             raise HTTPException(status_code=401, detail="Identifiants invalides.") from exc
         return {"access_token": token, "token_type": "bearer"}
 
+    @application.post("/auth/register", status_code=201)
+    def register(body: RegistrationRequest, request: Request) -> dict[str, str]:
+        service: TokenService = request.app.state.token_service
+        if len(service.secret) < 32:
+            raise HTTPException(
+                status_code=503,
+                detail="L'authentification n'est pas configurée.",
+            )
+        if service.has_user(body.utilisateur):
+            raise HTTPException(status_code=409, detail="Cet identifiant existe déjà.")
+        account = service.create_account(
+            body.utilisateur,
+            hash_password(body.mot_de_passe),
+        )
+        if account is None:
+            raise HTTPException(status_code=409, detail="Cet identifiant existe déjà.")
+        token = service.issue(account.user_id, body.mot_de_passe)
+        return {
+            "access_token": token,
+            "token_type": "bearer",
+            "user_id": account.user_id,
+        }
+
     def current_principal(
         request: Request,
         credentials: HTTPAuthorizationCredentials | None = Depends(AUTH_SCHEME),
@@ -91,6 +143,15 @@ def create_app(
         if principal is None:
             raise HTTPException(status_code=401, detail="Jeton invalide ou expiré.")
         return principal
+
+    @application.get("/auth/me")
+    def current_user(
+        principal: Principal = Depends(current_principal),
+    ) -> dict[str, Any]:
+        return {
+            "user_id": principal.user_id,
+            "groups": sorted(principal.groups),
+        }
 
     @application.post("/search")
     def search(

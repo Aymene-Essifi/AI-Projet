@@ -94,6 +94,11 @@ Dans un autre terminal, lancer l'interface avec
 `MINIO_SECRET_KEY` doivent être configurés avant l'usage. Les photos de
 `photo_holdout.txt` ne sont pas indexées pendant l'évaluation, afin d'éviter de
 retrouver une image de test exacte dans l'index.
+L'interface Streamlit permet aussi de créer un compte; les nouveaux comptes
+reçoivent automatiquement le groupe `grp_soustraitants`, sans pouvoir choisir
+leurs droits. Les mots de passe sont stockés sous forme de hash dans
+`AUTH_DATABASE_PATH` (par défaut `data/auth.sqlite3`). Ce parcours L2 est
+distinct du parcours de demande avec validation de l'interface web principale.
 
 Après ingestion, `python -m scripts.evaluate_l2 --corpus corpus` calcule
 Recall@5 et MRR@10 sur les questions avec des références document/page. Les

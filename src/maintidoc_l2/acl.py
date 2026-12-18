@@ -12,6 +12,9 @@ from typing import Any
 
 import yaml
 
+from app.auth import verify_password_hash
+from src.maintidoc_l2.auth_store import L2AccountStore, StoredUser
+
 
 @dataclass(frozen=True)
 class Principal:
@@ -72,29 +75,77 @@ class TokenService:
         *,
         secret: str | None = None,
         passwords: dict[str, str] | None = None,
+        account_store: L2AccountStore | None = None,
         ttl_seconds: int = 8 * 60 * 60,
     ) -> None:
         self.directory = directory
+        self.account_store = account_store
         self.secret = (secret if secret is not None else os.getenv("APP_AUTH_SECRET", "")).encode()
         self.passwords = passwords if passwords is not None else json.loads(
             os.getenv("MAINTIDOC_PASSWORDS_JSON", "{}")
         )
         self.ttl_seconds = ttl_seconds
 
+    def set_account_store(self, account_store: L2AccountStore) -> None:
+        if self.account_store is not None and self.account_store is not account_store:
+            raise ValueError("An L2 account store is already configured.")
+        self.account_store = account_store
+
+    def has_user(self, user_id: str) -> bool:
+        if any(
+            configured_id.casefold() == user_id.casefold()
+            for configured_id in self.directory.users()
+        ):
+            return True
+        return (
+            self.account_store is not None
+            and self.account_store.get_account(user_id) is not None
+        )
+
+    def create_account(self, user_id: str, password_hash: str) -> StoredUser | None:
+        if self.account_store is None:
+            raise RuntimeError("An L2 account store is not configured.")
+        if self.has_user(user_id):
+            return None
+        return self.account_store.create_account(user_id, password_hash)
+
+    def groups_for(self, user_id: str) -> frozenset[str] | None:
+        configured_groups = self.directory.groups_for(user_id)
+        if configured_groups is not None:
+            return configured_groups
+        if self.account_store is None:
+            return None
+        account = self.account_store.get_account(user_id)
+        return account.groups if account is not None else None
+
     def issue(self, user_id: str, password: str) -> str:
         groups = self.directory.groups_for(user_id)
         expected = self.passwords.get(user_id)
-        if (
-            len(self.secret) < 32
-            or not isinstance(expected, str)
-            or not groups
-            or not hmac.compare_digest(password.encode(), expected.encode())
-        ):
+        effective_user_id = user_id
+        if groups:
+            valid_password = (
+                isinstance(expected, str)
+                and hmac.compare_digest(password.encode(), expected.encode())
+            )
+        else:
+            account = (
+                self.account_store.get_account(user_id)
+                if self.account_store is not None
+                else None
+            )
+            valid_password = (
+                account is not None
+                and verify_password_hash(account.password_hash, password)
+            )
+            if account is not None:
+                groups = account.groups
+                effective_user_id = account.user_id
+        if len(self.secret) < 32 or not valid_password or not groups:
             raise PermissionError("Identifiants invalides.")
         payload = _b64(
             json.dumps(
                 {
-                    "user_id": user_id,
+                    "user_id": effective_user_id,
                     "groups": sorted(groups),
                     "exp": int(time.time()) + self.ttl_seconds,
                 },
@@ -125,7 +176,7 @@ class TokenService:
         ):
             return None
         user_id = payload["user_id"]
-        configured_groups = self.directory.groups_for(user_id)
+        configured_groups = self.groups_for(user_id)
         groups = frozenset(payload["groups"])
         if not configured_groups or not groups or not groups.issubset(configured_groups):
             return None
