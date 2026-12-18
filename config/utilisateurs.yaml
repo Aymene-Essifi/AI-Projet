@@ -10,6 +10,11 @@ utilisateurs:
       - grp_pompes
       - grp_compresseurs
       - grp_responsables
+  - utilisateur: AYMENE-OUSSAMA
+    groupes:
+      - grp_pompes
+      - grp_compresseurs
+      - grp_responsables
   - utilisateur: sous_traitant
     groupes:
       - grp_soustraitants
