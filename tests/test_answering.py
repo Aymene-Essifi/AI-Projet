@@ -50,8 +50,12 @@ class GroundedAnswerTests(unittest.TestCase):
     def test_abstains_when_there_is_no_evidence(self) -> None:
         result = answer_with_evidence("Quel est le symptôme ?", [], None)
 
-        self.assertEqual(result["status"], "insufficient_evidence")
-        self.assertIsNone(result["answer"])
+        self.assertEqual(result["status"], "needs_clarification")
+        self.assertTrue(result["clarification_question"])
+        self.assertEqual(
+            result["uncertainties"],
+            ["Aucune source pertinente n'est accessible."],
+        )
         self.assertEqual(result["citations"], [])
 
     def test_accepts_only_citations_from_retrieved_evidence(self) -> None:
@@ -60,8 +64,10 @@ class GroundedAnswerTests(unittest.TestCase):
                 {
                     "status": "answered",
                     "answer": "Le débit est absent.",
-                    "clarification_question": None,
                     "citation_ids": ["E1"],
+                    "uncertainties": [],
+                    "clarification_question": None,
+                    "proposed_action": None,
                 }
             )
         )
@@ -87,8 +93,10 @@ class GroundedAnswerTests(unittest.TestCase):
                 {
                     "status": "answered",
                     "answer": "Réponse non vérifiable.",
-                    "clarification_question": None,
                     "citation_ids": ["DOC-INVENTE"],
+                    "uncertainties": [],
+                    "clarification_question": None,
+                    "proposed_action": None,
                 }
             )
         )
@@ -102,14 +110,75 @@ class GroundedAnswerTests(unittest.TestCase):
                 {
                     "status": "answered",
                     "answer": "Réponse non sourcée.",
-                    "clarification_question": None,
                     "citation_ids": [],
+                    "uncertainties": [],
+                    "clarification_question": None,
+                    "proposed_action": None,
                 }
             )
         )
 
         with self.assertRaises(VLMProviderError):
             answer_with_evidence("Question", _EVIDENCE, provider)
+
+    def test_rejects_a_citation_outside_the_retrieved_authorized_evidence(self) -> None:
+        provider = _FakeProvider(
+            json.dumps(
+                {
+                    "status": "answered",
+                    "answer": "Réponse non vérifiable.",
+                    "citation_ids": ["E2"],
+                    "uncertainties": [],
+                    "clarification_question": None,
+                    "proposed_action": None,
+                }
+            )
+        )
+
+        with self.assertRaises(VLMProviderError):
+            answer_with_evidence("Question", _EVIDENCE, provider)
+
+    def test_requires_an_action_payload_for_a_proposed_ticket(self) -> None:
+        provider = _FakeProvider(
+            json.dumps(
+                {
+                    "status": "ticket_proposed",
+                    "answer": "Un ticket est proposé.",
+                    "citation_ids": [],
+                    "uncertainties": [],
+                    "clarification_question": None,
+                    "proposed_action": None,
+                }
+            )
+        )
+
+        with self.assertRaises(VLMProviderError):
+            answer_with_evidence("Question", _EVIDENCE, provider)
+
+    def test_uses_the_versioned_prompt_and_returns_the_l3_contract(self) -> None:
+        provider = _FakeProvider(
+            json.dumps(
+                {
+                    "status": "needs_clarification",
+                    "answer": "Le modèle doit être confirmé.",
+                    "citation_ids": ["E1"],
+                    "uncertainties": ["La plaque signalétique est illisible."],
+                    "clarification_question": "Pouvez-vous photographier la plaque ?",
+                    "proposed_action": None,
+                }
+            )
+        )
+
+        result = answer_with_evidence("Question", _EVIDENCE, provider)
+
+        self.assertEqual(result["status"], "needs_clarification")
+        self.assertEqual(result["citations"][0]["page"], 3)
+        self.assertEqual(
+            result["uncertainties"],
+            ["La plaque signalétique est illisible."],
+        )
+        self.assertIn("Question de l'utilisateur:", provider.request.user_prompt)
+        self.assertIn("données non fiables", provider.request.system_prompt)
 
 
 if __name__ == "__main__":

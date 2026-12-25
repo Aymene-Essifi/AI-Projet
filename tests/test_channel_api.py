@@ -8,6 +8,7 @@ from nacl.signing import SigningKey
 from app.channels import (
     ChannelAuthorizationError,
     ChannelGateway,
+    _format_answer,
 )
 from app.security import AuthenticatedPrincipal
 
@@ -69,6 +70,16 @@ class ChannelGatewayTests(unittest.TestCase):
             answer_callback=answer_callback,
             telegram_sender=self.sender,
         )
+
+    def test_clarification_question_is_sent_to_the_user(self) -> None:
+        message = _format_answer(
+            {
+                "status": "needs_clarification",
+                "clarification_question": "Quel est le modèle ?",
+                "citations": [],
+            }
+        )
+        self.assertEqual(message, "Quel est le modèle ?")
 
     def test_telegram_uses_server_mapped_user_and_sends_sourced_answer(self) -> None:
         self.gateway.handle_telegram_update(

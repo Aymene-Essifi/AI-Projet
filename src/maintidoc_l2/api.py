@@ -228,7 +228,7 @@ def create_app(
         except (ValueError, PermissionError) as exc:
             raise HTTPException(status_code=422, detail=str(exc)) from exc
         try:
-            answer_provider = _configured_answer_provider(engine, principal)
+            answer_provider = _configured_answer_provider()
             answer = answer_with_evidence(
                 body.question,
                 results,
@@ -385,11 +385,7 @@ def get_search_engine() -> tuple[PgVectorSearch, Any, ObjectStore]:
     return engine, ObjectStore()
 
 
-@lru_cache(maxsize=1)
-def _configured_answer_provider(
-    search_engine: PgVectorSearch,
-    principal: Principal,
-) -> Any:
+def _configured_answer_provider() -> Any:
     provider_values = (
         app_settings.vlm_api_base_url,
         app_settings.vlm_model,
@@ -405,7 +401,7 @@ def _configured_answer_provider(
     ):
         if os.getenv("OLLAMA_ENABLED", "true").lower() not in {"1", "true", "yes"}:
             return None
-        return LangChainOllamaAnswerProvider(search_engine, principal)
+        return LangChainOllamaAnswerProvider()
     try:
         return build_vlm_provider(app_settings)
     except ValueError as exc:

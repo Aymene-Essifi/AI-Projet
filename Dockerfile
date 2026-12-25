@@ -14,6 +14,7 @@ RUN python -m pip install --no-cache-dir -r requirements.txt
 
 COPY app ./app
 COPY mcp_server ./mcp_server
+COPY prompts ./prompts
 COPY web ./web
 COPY data/retrieval.sqlite3 ./data/retrieval.sqlite3
 

@@ -84,7 +84,7 @@ def _format_answer(answer: Mapping[str, Any]) -> str:
         text = answer.get("answer")
         if not isinstance(text, str) or not text.strip():
             raise ValueError("The answer provider returned no answer.")
-    elif status == "clarification":
+    elif status == "needs_clarification":
         text = answer.get("clarification_question")
         if not isinstance(text, str) or not text.strip():
             raise ValueError("The answer provider returned no clarification.")

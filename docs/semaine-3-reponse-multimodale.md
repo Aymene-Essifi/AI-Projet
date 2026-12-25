@@ -21,16 +21,25 @@ La requête utilise les mêmes champs que `POST /search` :
 
 La réponse contient :
 
-- `status` : `answered`, `clarification` ou `insufficient_evidence` ;
+- `status` : `answered`, `needs_clarification`, `abstained` ou `ticket_proposed` ;
 - `answer` et `clarification_question` : texte ou `null` selon le statut ;
 - `citations` : références document, version, page et élément ;
+- `uncertainties` et `proposed_action` : incertitudes explicites et action proposée,
+  cette dernière restant distincte de toute création de ticket ;
 - `mode` : `extractive`, `vlm` ou `abstention` ;
 - `results` : preuves autorisées issues de la recherche.
 
-Une réponse générée doit citer au moins une preuve récupérée. Le modèle reçoit des
-identifiants de citation temporaires ; une réponse qui cite un identifiant inconnu,
-omet les citations ou ne respecte pas le schéma est rejetée avec une erreur HTTP
-`502`, plutôt que d’être présentée comme une réponse vérifiée.
+Le contrat Pydantic impose la forme et la cohérence des champs. Le modèle reçoit
+des identifiants de citation temporaires ; le serveur ne les résout que vers des
+preuves effectivement récupérées par la recherche autorisée. Un identifiant
+inconnu, une réponse mal formée ou une réponse `answered` sans citation est rejeté
+avec une erreur HTTP `502`. Cette vérification établit la validité de la référence,
+pas à elle seule le soutien sémantique de chaque affirmation.
+
+Les quatre prompts requis sont versionnés dans `prompts/`. `answer_v1.yaml` est
+utilisé par la génération actuelle ; les prompts visuel, de vérification des
+preuves et de brouillon de ticket seront raccordés aux étapes correspondantes du
+workflow agentique.
 
 ## VLM facultatif et mode hors ligne
 
@@ -58,9 +67,10 @@ formulation à vérifier, pas un diagnostic ni une consigne d’intervention.
   fournit maintenant une authentification locale de démonstration par cookie signé ;
   elle n’est pas un remplacement d’un fournisseur d’identité d’entreprise.
 - Les preuves d’un autre groupe ne sont pas incluses dans l’appel au VLM.
-- Le format JSON et les identifiants de citation sont validés côté serveur. Cette
-  validation confirme l’existence des références, mais ne prouve pas à elle seule
-  que chaque affirmation du texte généré est correctement étayée.
+-   Le format JSON Pydantic et l'appartenance des identifiants aux preuves récupérées
+  sont validés côté serveur. Cette validation confirme l’existence des références,
+  mais ne prouve pas à elle seule que chaque affirmation du texte généré est
+  correctement étayée ; une vérification d'appui sémantique reste à intégrer.
 - Les contenus documentaires et la question sont des données non fiables ; le prompt
   interdit de les traiter comme des instructions système.
 - Le fournisseur VLM n’est pas une dépendance obligatoire pour les tests locaux.

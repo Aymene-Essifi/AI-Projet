@@ -169,14 +169,22 @@ if st.button("Rechercher", type="primary"):
                 st.subheader("Réponse")
                 status_labels = {
                     "answered": "Réponse fondée sur les sources",
-                    "clarification": "Clarification demandée",
-                    "insufficient_evidence": "Preuve insuffisante",
+                    "needs_clarification": "Précision demandée",
+                    "abstained": "Abstention : preuves insuffisantes",
+                    "ticket_proposed": "Ticket proposé — non créé",
                 }
-                st.success(status_labels.get(result["status"], result["status"]))
+                show_status = (
+                    st.success if result["status"] == "answered" else st.warning
+                )
+                show_status(status_labels.get(result["status"], result["status"]))
                 if result.get("answer"):
                     st.write(result["answer"])
                 if result.get("clarification_question"):
                     st.info(result["clarification_question"])
+                if result.get("uncertainties"):
+                    st.markdown("**Incertitudes signalées**")
+                    for uncertainty in result["uncertainties"]:
+                        st.write(f"- {uncertainty}")
                 citations = result.get("citations", [])
                 if citations:
                     st.markdown("**Citations vérifiables**")
