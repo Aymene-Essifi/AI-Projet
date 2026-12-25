@@ -78,16 +78,21 @@ class OllamaTextEncoder:
             timeout=120,
         )
 
-    def encode(self, texts: Sequence[str]) -> list[list[float]]:
+    def encode(
+        self, texts: Sequence[str], options: dict[str, int] | None = None
+    ) -> list[list[float]]:
         return [
             list(vector)
             for vector in self.client.embed(
-                model=self.name, input=list(texts), keep_alive="30m"
+                model=self.name, input=list(texts), keep_alive="30m", options=options
             ).embeddings
         ]
 
     def encode_query(self, texts: Sequence[str]) -> list[list[float]]:
-        return self.encode([self.instruction + text for text in texts])
+        # Une question est courte : un petit contexte libère environ 0,4 Go.
+        return self.encode(
+            [self.instruction + text[:2000] for text in texts], {"num_ctx": 1024}
+        )
 
 
 class MultilingualClipEncoder:
@@ -102,6 +107,8 @@ class MultilingualClipEncoder:
             revision=CLIP_IMAGE_REVISION,
             device=device,
         )
+        # Le texte passe par le modèle multilingue : la partie texte de CLIP est inutile.
+        self.image_model[0].model.text_model = None
         self.dimension = 512
 
     def encode_text(self, texts: Sequence[str]) -> list[list[float]]:

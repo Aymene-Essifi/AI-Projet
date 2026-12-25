@@ -190,15 +190,19 @@ def contradictions(
                 groupes: dict[str, list[dict[str, Any]]] = {
                     f"{valeur_a} {unite_a}": [source_a], f"{valeur_b} {unite_b}": [source_b]
                 }
+                # Un document n'appuie jamais les deux valeurs à la fois.
+                places = {source_a["document_id"]: valeur_a, source_b["document_id"]: valeur_b}
                 for source, phrase, (valeur, unite) in candidats:
                     appuis = groupes.get(f"{valeur} {unite}")
                     if (
                         appuis is not None
                         and source not in appuis
+                        and places.get(source["document_id"], valeur) == valeur
                         and len(sujet & termes(phrase)) >= min(2, len(sujet))
                         and _seuil_d_arret(phrase) == _seuil_d_arret(phrase_a)
                     ):
                         appuis.append(source)
+                        places[source["document_id"]] = valeur
                 return groupes
     return {}
 
