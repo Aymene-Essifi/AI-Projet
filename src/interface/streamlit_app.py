@@ -4,10 +4,19 @@ from __future__ import annotations
 
 import base64
 import os
+import sys
+from pathlib import Path
 from typing import Any
 
 import requests
 import streamlit as st
+
+# Streamlit ajoute le dossier du script au chemin, pas la racine du projet.
+RACINE = str(Path(__file__).resolve().parents[2])
+if RACINE not in sys.path:
+    sys.path.insert(0, RACINE)
+
+from src.interface.connexion import GROUPE_NOUVEAU_COMPTE, page_connexion  # noqa: E402
 
 API_URL = os.getenv("MAINTIDOC_API_URL", "http://localhost:8000").rstrip("/")
 STATUTS = {
@@ -42,12 +51,19 @@ EXEMPLES = [
     "Quel est l'historique récent de PMP-101 ?",
     "Crée un ticket pour contrôler les vibrations de PMP-103.",
 ]
+EXEMPLES_NOUVEAU_COMPTE = [
+    "Comment consigner un équipement avant une intervention ?",
+    "Quels équipements de protection sont obligatoires ?",
+    "Que dit la note de service NS-2025-11 sur les cadenas ?",
+]
 
 st.set_page_config(
     page_title="MaintiDoc", page_icon=":material/build:", layout="centered"
 )
 etat = st.session_state
-for cle, valeur in {"token": "", "user_id": "", "echanges": []}.items():
+for cle, valeur in {
+    "token": "", "user_id": "", "groupes": [], "echanges": [], "premiere_visite": False
+}.items():
     etat.setdefault(cle, valeur)
 
 
@@ -56,7 +72,9 @@ class SessionExpiree(Exception):
 
 
 def appeler(methode: str, chemin: str, **options: Any) -> requests.Response:
-    entetes = {"Authorization": f"Bearer {etat.token}"} if etat.token else {}
+    entetes = options.pop("headers", {})
+    if etat.token:
+        entetes = {"Authorization": f"Bearer {etat.token}"}
     options.setdefault("timeout", 180)
     reponse = requests.request(methode, f"{API_URL}{chemin}", headers=entetes, **options)
     if reponse.status_code == 401 and etat.token:
@@ -73,49 +91,8 @@ def detail(reponse: requests.Response) -> str:
 
 
 def deconnecter() -> None:
-    etat.token, etat.user_id, etat.echanges = "", "", []
-
-
-def page_connexion() -> None:
-    st.title("MaintiDoc")
-    st.write("Assistant documentaire pour la maintenance des pompes et des compresseurs.")
-    connexion, inscription = st.tabs(["Se connecter", "Créer un compte"])
-    with connexion, st.form("connexion"):
-        utilisateur = st.text_input("Identifiant")
-        mot_de_passe = st.text_input("Mot de passe", type="password")
-        if st.form_submit_button("Se connecter", type="primary"):
-            ouvrir_session(
-                "/auth/token", {"utilisateur": utilisateur, "mot_de_passe": mot_de_passe}
-            )
-    with inscription, st.form("inscription"):
-        st.caption("Un nouveau compte accède aux documents du groupe sous-traitants.")
-        utilisateur = st.text_input("Nouvel identifiant")
-        mot_de_passe = st.text_input(
-            "Mot de passe (12 caractères minimum)", type="password"
-        )
-        confirmation = st.text_input("Confirmer le mot de passe", type="password")
-        if st.form_submit_button("Créer mon compte"):
-            if mot_de_passe != confirmation:
-                st.error("Les mots de passe ne correspondent pas.")
-            else:
-                ouvrir_session(
-                    "/auth/register",
-                    {"utilisateur": utilisateur, "mot_de_passe": mot_de_passe},
-                )
-
-
-def ouvrir_session(chemin: str, corps: dict[str, str]) -> None:
-    try:
-        reponse = appeler("POST", chemin, json=corps, timeout=20)
-    except requests.RequestException:
-        st.error("Le service ne répond pas. Vérifiez que l'API est lancée.")
-        return
-    if not reponse.ok:
-        st.error(detail(reponse))
-        return
-    etat.token = reponse.json()["access_token"]
-    etat.user_id = reponse.json().get("user_id", corps["utilisateur"])
-    st.rerun()
+    etat.token, etat.user_id = "", ""
+    etat.groupes, etat.echanges, etat.premiere_visite = [], [], False
 
 
 @st.cache_data(ttl=600, show_spinner=False, max_entries=50)
@@ -316,9 +293,15 @@ def page_principale() -> None:
     mode = barre_laterale()
     question, photo = None, None
     if not etat.echanges:
+        nouveau = etat.groupes == [GROUPE_NOUVEAU_COMPTE]
+        if etat.premiere_visite:
+            st.success(f"Bienvenue {etat.user_id}, votre compte est créé.")
         st.title("Que voulez-vous vérifier ?")
-        st.write("Posez une question ou joignez la photo d'un panneau de commande.")
-        for exemple in EXEMPLES:
+        if nouveau:
+            st.write("Posez une question sur la sécurité ou la consignation.")
+        else:
+            st.write("Posez une question ou joignez la photo d'un panneau de commande.")
+        for exemple in EXEMPLES_NOUVEAU_COMPTE if nouveau else EXEMPLES:
             if st.button(exemple, width="stretch"):
                 question = exemple
     for numero, echange in enumerate(etat.echanges):
@@ -364,9 +347,10 @@ try:
     if etat.token:
         page_principale()
     else:
-        page_connexion()
+        page_connexion(appeler)
 except SessionExpiree:
     deconnecter()
-    st.warning("Votre session a expiré. Reconnectez-vous.")
+    etat.session_expiree = True
+    st.rerun()
 except requests.RequestException:
     st.error("Le service ne répond pas. Vérifiez que l'API est lancée, puis réessayez.")

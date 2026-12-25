@@ -73,7 +73,7 @@ Ce mode utilise le même code. Seul le stockage change : Qdrant embarqué, SQLit
 | `responsable` | Tous les équipements |
 | `sous_traitant` | Documents ouverts aux sous-traitants |
 
-Un compte créé depuis l'interface rejoint le groupe des sous-traitants. L'utilisateur ne choisit jamais ses droits.
+À la première visite, « Créer un compte » ouvre l'inscription. Le compte rejoint le groupe des sous-traitants : il consulte les consignes de sécurité et de consignation. L'utilisateur ne choisit jamais ses droits.
 
 ## Tests
 
