@@ -20,20 +20,20 @@ from app.answering import answer_with_evidence
 from app.request_guard import RequestGuardMiddleware
 from app.settings import settings as app_settings
 from app.vlm import VLMProviderError, build_vlm_provider
-from src.maintidoc_l2.auth_store import L2AccountStore
-from src.maintidoc_l2.acl import (
+from src.acces.auth_store import L2AccountStore
+from src.acces.acl import (
     Principal,
     TokenService,
     UserDirectory,
     allowed_groups,
     is_authorized,
 )
-from src.maintidoc_l2.agent import LangChainOllamaAnswerProvider
-from src.maintidoc_l2.embeddings import BgeM3Encoder, MultilingualClipEncoder
-from src.maintidoc_l2.ingestion import extract_uploaded_pdf, index_elements
-from src.maintidoc_l2.ocr import RapidOCREngine
-from src.maintidoc_l2.pgvector_search import PgVectorSearch
-from src.maintidoc_l2.storage import MetadataStore, ObjectStore
+from src.generation.modele import LangChainOllamaAnswerProvider
+from src.indexation.embeddings import BgeM3Encoder, MultilingualClipEncoder
+from src.ingestion.extraction import extract_uploaded_pdf, index_elements
+from src.ingestion.ocr import RapidOCREngine
+from src.recherche.pgvector_search import PgVectorSearch
+from src.indexation.storage import MetadataStore, ObjectStore
 
 
 ROOT = Path(__file__).resolve().parents[2]

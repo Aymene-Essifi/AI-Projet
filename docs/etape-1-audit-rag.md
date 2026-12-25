@@ -23,13 +23,13 @@ du modele ou des resultats de production.
 | Exigence | Etat observe | Preuve ou limite |
 |---|---|---|
 | PDF et corpus | Presente | 35 PDF sont inventories sous `corpus/`, distincts de `data/universe.json`. |
-| Extraction texte et images | Partiellement implementee | PyMuPDF, OCR, tableaux et photos sont geres dans `src/maintidoc_l2/ingestion.py`. |
-| Embeddings textuels | Implementee avec encodeur modele | BGE-M3 est configure dans `src/maintidoc_l2/embeddings.py`. |
+| Extraction texte et images | Partiellement implementee | PyMuPDF, OCR, tableaux et photos sont geres dans `src/ingestion/extraction.py`. |
+| Embeddings textuels | Implementee avec encodeur modele | BGE-M3 est configure dans `src/indexation/embeddings.py`. |
 | Recherche visuelle | Implementee avec encodeur modele | Encodeur SigLIP configure dans le module d'embeddings. |
 | Index vectoriel | Implementee avec Qdrant | Qdrant est choisi dans le cahier des charges et teste en mode embedded. |
-| Recherche textuelle/visuelle | Implementee | Fusion RRF et filtres d'acces groupes dans `src/maintidoc_l2/retrieval.py`. |
-| Interface Streamlit | Presente | Login Bearer, question, photo et affichage des resultats dans `src/maintidoc_l2/streamlit_app.py`. |
-| API FastAPI | Presente | Routes d'authentification, recherche, PDF et assets dans `src/maintidoc_l2/api.py`. |
+| Recherche textuelle/visuelle | Implementee | Fusion RRF et filtres d'acces groupes dans `src/recherche/multimodale.py`. |
+| Interface Streamlit | Presente | Login Bearer, question, photo et affichage des resultats dans `src/interface/streamlit_app.py`. |
+| API FastAPI | Presente | Routes d'authentification, recherche, PDF et assets dans `src/interface/api.py`. |
 | Contrôle d'acces | Implementee au niveau du depot | ACL serveur, filtre Qdrant et verification des resultats; a reprendre bout en bout avec les services reels. |
 | Reponse VLM | Hors socle operationnel confirme | Adaptateur present dans `app/vlm.py`, sans validation d'appel fournisseur reelle. |
 | Workflow agentique | Partiel | LangGraph/MCP existent dans le depot historique, sans parcours Streamlit-MCP complet confirme. |

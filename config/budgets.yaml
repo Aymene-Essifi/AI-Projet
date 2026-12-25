@@ -1,0 +1,16 @@
+# Limites appliquées par le code (src/agent/budgets.py), par demande.
+version: 1
+appels_mcp_max: 3
+appels_modele_max: 6
+duree_max_s: 60            # hors attente humaine
+validations_max: 3         # nouvelles validations après modification d'un ticket
+# Réserve minimale de temps pour lancer un appel facultatif au modèle.
+reserve_brouillon_s: 25
+reserve_verification_s: 30
+# Limites de contexte et de génération.
+sources_max: 5             # sources affichées
+sources_modele_max: 3      # sources transmises au modèle
+caracteres_source_max: 900
+image_cote_max: 448        # pixels, photo envoyée au modèle
+tokens_generes_max: 230
+contexte_tokens: 4096

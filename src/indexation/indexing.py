@@ -2,9 +2,9 @@ from __future__ import annotations
 
 from typing import Any
 
-from src.maintidoc_l2.acl import Principal
-from src.maintidoc_l2.embeddings import ImageTextEncoder, TextEncoder
-from src.maintidoc_l2.retrieval import MultimodalSearch
+from src.acces.acl import Principal
+from src.indexation.embeddings import ImageTextEncoder, TextEncoder
+from src.recherche.multimodale import MultimodalSearch
 
 
 def create_qdrant_client(url: str | None = None, path: str | None = None) -> Any:

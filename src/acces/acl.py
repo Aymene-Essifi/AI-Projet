@@ -13,7 +13,7 @@ from typing import Any
 import yaml
 
 from app.auth import verify_password_hash
-from src.maintidoc_l2.auth_store import L2AccountStore, StoredUser
+from src.acces.auth_store import L2AccountStore, StoredUser
 
 
 @dataclass(frozen=True)

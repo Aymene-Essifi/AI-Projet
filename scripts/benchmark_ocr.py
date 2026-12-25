@@ -11,7 +11,7 @@ from typing import Callable
 
 import pymupdf
 
-from src.maintidoc_l2.ocr import EasyOCREngine, RapidOCREngine
+from src.ingestion.ocr import EasyOCREngine, RapidOCREngine
 
 
 ROOT = Path(__file__).resolve().parents[1]

@@ -1,0 +1,28 @@
+# Référentiel fictif partagé par l'agent et le serveur MCP.
+# Les identifiants sont ceux de la colonne equipement_id de corpus/inventaire.csv.
+version: 1
+equipements:
+  - equipement_id: NV-P200
+    designation: Pompe centrifuge A
+    famille: pompes
+    groupes: [grp_pompes, grp_responsables]
+    alias: [pompe a]
+    reperes: [PMP-101, PMP-102]
+  - equipement_id: NV-P300
+    designation: Pompe centrifuge B
+    famille: pompes
+    groupes: [grp_pompes, grp_responsables]
+    alias: [pompe b]
+    reperes: [PMP-103, PMP-104]
+  - equipement_id: NV-C150
+    designation: Compresseur à vis C
+    famille: compresseurs
+    groupes: [grp_compresseurs, grp_responsables]
+    alias: [compresseur c]
+    reperes: [CMP-201, CMP-202, CMP-205]
+  - equipement_id: NV-C250
+    designation: Compresseur à vis D
+    famille: compresseurs
+    groupes: [grp_compresseurs, grp_responsables]
+    alias: [compresseur d]
+    reperes: [CMP-203, CMP-206]

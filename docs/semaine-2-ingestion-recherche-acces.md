@@ -8,7 +8,7 @@ les documents, images et photos, offre une recherche texte/photo, filtre les
 résultats par groupes d'accès côté serveur et expose des sources protégées. La
 génération d'une réponse par VLM n'est pas incluse dans cette étape.
 
-Le code est dans `src/maintidoc_l2/`; les points d'entrée et scripts de mesure sont
+Le code est dans `src/`; les points d'entrée et scripts de mesure sont
 dans `scripts/`. Les tests automatiques vérifient notamment le filtre Qdrant,
 l'exclusion de photos de test et l'accès PDF. La version d'équipe doit toutefois
 encore être exécutée sur les services imposés en Docker Compose.

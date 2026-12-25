@@ -4,10 +4,10 @@ import argparse
 import os
 from pathlib import Path
 
-from src.maintidoc_l2.embeddings import BgeM3Encoder, MultilingualClipEncoder
-from src.maintidoc_l2.ingestion import extract_elements, index_elements
-from src.maintidoc_l2.ocr import RapidOCREngine
-from src.maintidoc_l2.storage import MetadataStore, ObjectStore, upload_originals
+from src.indexation.embeddings import BgeM3Encoder, MultilingualClipEncoder
+from src.ingestion.extraction import extract_elements, index_elements
+from src.ingestion.ocr import RapidOCREngine
+from src.indexation.storage import MetadataStore, ObjectStore, upload_originals
 
 
 ROOT = Path(__file__).resolve().parents[1]

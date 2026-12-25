@@ -8,10 +8,10 @@ from unittest.mock import patch
 
 from fastapi.testclient import TestClient
 
-from src.maintidoc_l2.acl import Principal, TokenService, UserDirectory
-from src.maintidoc_l2.embeddings import DeterministicTestEncoder
-from src.maintidoc_l2.ingestion import Element, index_elements
-from src.maintidoc_l2.retrieval import MultimodalSearch
+from src.acces.acl import Principal, TokenService, UserDirectory
+from src.indexation.embeddings import DeterministicTestEncoder
+from src.ingestion.extraction import Element, index_elements
+from src.recherche.multimodale import MultimodalSearch
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -164,7 +164,7 @@ class ProtectedSourceTests(unittest.TestCase):
             },
         )
         self.application = __import__(
-            "src.maintidoc_l2.api",
+            "src.interface.api",
             fromlist=["create_app"],
         ).create_app(
             directory=self.directory,
@@ -230,7 +230,7 @@ class ProtectedSourceTests(unittest.TestCase):
 
         self.application.state.search_engine = SearchEngineStub()
         with patch(
-            "src.maintidoc_l2.api._configured_answer_provider",
+            "src.interface.api._configured_answer_provider",
             return_value=None,
         ):
             response = TestClient(self.application).post(
@@ -249,7 +249,7 @@ class ProtectedSourceTests(unittest.TestCase):
 
 class CorpusInventoryTests(unittest.TestCase):
     def test_supplied_inventory_contains_35_existing_pdf_sources(self) -> None:
-        from src.maintidoc_l2.ingestion import load_inventory
+        from src.ingestion.extraction import load_inventory
 
         corpus = ROOT / "corpus"
         inventory = load_inventory(corpus)
@@ -257,7 +257,7 @@ class CorpusInventoryTests(unittest.TestCase):
         self.assertTrue(all((corpus / row["fichier"]).is_file() for row in inventory.values()))
 
     def test_extracts_reference_photos_and_excludes_evaluation_holdouts(self) -> None:
-        from src.maintidoc_l2.ingestion import extract_elements
+        from src.ingestion.extraction import extract_elements
 
         corpus = ROOT / "corpus"
         elements = extract_elements(
@@ -346,7 +346,7 @@ class CorpusInventoryTests(unittest.TestCase):
         client.close()
 
     def test_pgvector_only_indexing_writes_text_and_visual_embeddings(self) -> None:
-        from src.maintidoc_l2.storage import MetadataStore
+        from src.indexation.storage import MetadataStore
 
         class MetadataStub:
             def __init__(self) -> None:
@@ -401,7 +401,7 @@ class CorpusInventoryTests(unittest.TestCase):
         self.assertTrue(callable(MetadataStore.search_vectors))
 
     def test_uploaded_pdf_extracts_citable_text_with_llamaindex(self) -> None:
-        from src.maintidoc_l2.ingestion import extract_uploaded_pdf
+        from src.ingestion.extraction import extract_uploaded_pdf
 
         pdf_path = ROOT / "data" / "generated" / "alarme-pmp-a01.pdf"
         elements = extract_uploaded_pdf(

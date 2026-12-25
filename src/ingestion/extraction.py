@@ -15,8 +15,8 @@ from typing import Any, Protocol
 import pymupdf
 from PIL import Image
 
-from src.maintidoc_l2.embeddings import ImageTextEncoder, TextEncoder
-from src.maintidoc_l2.storage import MetadataStore, ObjectStore
+from src.indexation.embeddings import ImageTextEncoder, TextEncoder
+from src.indexation.storage import MetadataStore, ObjectStore
 
 
 POINT_NAMESPACE = uuid.UUID("f316a0bf-68e9-4c0a-a3a6-42c6f631d8b8")

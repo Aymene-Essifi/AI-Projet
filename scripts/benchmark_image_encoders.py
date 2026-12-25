@@ -9,7 +9,7 @@ from typing import Any
 
 import numpy as np
 
-from src.maintidoc_l2.embeddings import MultilingualClipEncoder, Siglip2Encoder
+from src.indexation.embeddings import MultilingualClipEncoder, Siglip2Encoder
 
 
 ROOT = Path(__file__).resolve().parents[1]

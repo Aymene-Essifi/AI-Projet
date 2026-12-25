@@ -1187,7 +1187,7 @@ def _package() -> None:
             archive.write(path, arcname=f"livrables/{path.name}")
         archive.write(readme, arcname="README.md")
         archive.writestr("GITHUB_STATUT.txt", _github_status())
-        for folder in ("results/l2", "corpus", "src/maintidoc_l2", "scripts"):
+        for folder in ("results/l2", "corpus", "src", "scripts"):
             base = ROOT / folder
             for path in base.rglob("*"):
                 if not path.is_file() or "__pycache__" in path.parts:

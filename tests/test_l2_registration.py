@@ -6,9 +6,9 @@ from pathlib import Path
 
 from fastapi.testclient import TestClient
 
-from src.maintidoc_l2.acl import TokenService, UserDirectory
-from src.maintidoc_l2.api import ROOT, create_app
-from src.maintidoc_l2.auth_store import DEFAULT_REGISTRATION_GROUP, L2AccountStore
+from src.acces.acl import TokenService, UserDirectory
+from src.interface.api import ROOT, create_app
+from src.acces.auth_store import DEFAULT_REGISTRATION_GROUP, L2AccountStore
 
 
 class RegistrationApiTests(unittest.TestCase):

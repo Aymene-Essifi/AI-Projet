@@ -140,7 +140,7 @@ des données non fictives.
 |---|---|---|
 | Génération et audit du jeu synthétique | Présents ; validateur exécuté avec succès | Base de test disponible |
 | API historique | FastAPI avec `/ask`, interface web et flux MCP de démonstration | Parcours historique séparé du corpus reçu |
-| Extension L2 | Modules dans `src/maintidoc_l2`, recherche, ACL, ingestion et UI Streamlit | Tests unitaires et Qdrant embedded; Docker/serveurs non vérifiés |
+| Extension L2 | Modules dans `src`, recherche, ACL, ingestion et UI Streamlit | Tests unitaires et Qdrant embedded; Docker/serveurs non vérifiés |
 | Services de stockage | PostgreSQL, Qdrant et MinIO déclarés dans Docker Compose | Le daemon Docker n'était pas disponible pendant la validation |
 | MCP | Serveur et workflow documentés dans le code | Rester sur le seed fictif ; valider le parcours de bout en bout |
 | Interface technicien L2 | Streamlit, login de démonstration et recherche par texte/photo | Parcours à valider avec les services Compose démarrés |

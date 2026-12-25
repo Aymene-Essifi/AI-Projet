@@ -9,7 +9,7 @@ from langchain_core.messages import AIMessage
 
 from app.answering import answer_with_evidence
 from app.vlm import VLMProviderError
-from src.maintidoc_l2.agent import LangChainOllamaAnswerProvider
+from src.generation.modele import LangChainOllamaAnswerProvider
 
 
 EVIDENCE = [

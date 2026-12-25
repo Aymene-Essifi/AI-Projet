@@ -7,12 +7,12 @@ import statistics
 from pathlib import Path
 from typing import Any
 
-from src.maintidoc_l2.acl import Principal, UserDirectory
-from src.maintidoc_l2.embeddings import BgeM3Encoder, Siglip2Encoder
-from src.maintidoc_l2.indexing import create_qdrant_client
-from src.maintidoc_l2.ingestion import extract_elements, index_elements
-from src.maintidoc_l2.ocr import RapidOCREngine
-from src.maintidoc_l2.retrieval import MultimodalSearch
+from src.acces.acl import Principal, UserDirectory
+from src.indexation.embeddings import BgeM3Encoder, Siglip2Encoder
+from src.indexation.indexing import create_qdrant_client
+from src.ingestion.extraction import extract_elements, index_elements
+from src.ingestion.ocr import RapidOCREngine
+from src.recherche.multimodale import MultimodalSearch
 
 
 ROOT = Path(__file__).resolve().parents[1]
