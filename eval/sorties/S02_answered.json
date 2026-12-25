@@ -1,26 +1,38 @@
 {
   "status": "answered",
-  "answer": "Extrait du document : « A-201 - Température palier élevée. Voyant TEMP orange fixe. Déclenchement : Température palier supérieure à 80 °C pendant 30 s (arrêt automatique à 90 °C). Gravité : Avertissement. Causes possibles : Quantité de graisse insuffisante ou excessive ; Roulement usé ou endommagé ; Désalignement de l'accouplement ; Ventilation du moteur obstruée. Actions recommandées : 1) Mesurer la température réelle au thermomètre infrarouge. »",
+  "answer": "Le voyant orange indique une température palier élevée, qui est un signal d'avertissement. Selon le manuel et le guide d'alarmes, ce voyant est associé à l'alarme A-201, qui correspond à une température supérieure à 80 °C pendant 30 secondes. Il s'agit d'un signal d'avertissement, et la gravité est classée comme telle.",
   "citations": [
     {
       "document_id": "manuel_pompe_a",
       "page": 12,
       "element_id": "p12-chunk2",
       "version": "2.0"
+    },
+    {
+      "document_id": "guide_alarmes_pompe_a",
+      "page": 1,
+      "element_id": "p1-chunk1",
+      "version": "1.2"
+    },
+    {
+      "document_id": "guide_alarmes_pompe_a",
+      "page": 2,
+      "element_id": "p2-chunk1",
+      "version": "1.2"
     }
   ],
   "observations": [
     "Texte lu sur la photo : NORVANE NV-P200 / ALARME A-201 / RESET / TEMPERATURE PALIER ELEVEE / ALIM / MARCHE / TEMP / PRESS / DEFAUT"
   ],
   "uncertainties": [
-    "Réponse non reformulée par le modèle. Le modèle a dépassé le temps imparti."
+    "Contradiction entre documents : 80 °C selon manuel_pompe_a (p. 12), manuel_pompe_a (p. 6), fiche_tech_pompe_a (p. 1) ; 85 °C selon guide_alarmes_pompe_a (p. 2)."
   ],
   "clarification_question": null,
   "proposed_action": null,
   "historique": [],
   "tickets_ouverts": [],
-  "mode": "extrait",
-  "demande_id": "9d99d61e966b410aa7a0f20618b978e5",
+  "mode": "modele",
+  "demande_id": "4862ff1cc2374d158e6f2046e148b150",
   "results": [
     {
       "point_id": "1568fd54-7d49-5f81-a212-cc2db7495124",
@@ -120,6 +132,24 @@
       ],
       "document_url": "/documents/guide_alarmes_pompe_a#page=1",
       "asset_url": "/assets/5b4c30f8-bcf3-5cfd-8d8f-5ead39060b98"
+    },
+    {
+      "point_id": "ebf61a98-7ede-5a80-aa81-8df0dfd4826a",
+      "document_id": "guide_alarmes_pompe_a",
+      "version": "1.2",
+      "page": 2,
+      "element_id": "p2-chunk1",
+      "element_type": "texte",
+      "family": "pompes",
+      "equipment_id": "NV-P200",
+      "text": "• Voyant : TEMP - orange fixe\n• Déclenchement : Température palier supérieure à 85 °C pendant 30 s (arrêt automatique à 90 °C)\n• Gravité : Avertissement\n• Causes : Quantité de graisse insuffisante ou excessive ; Roulement usé ou endommagé ;\nDésalignement de l'accouplement ; Ventilation du moteur obstruée\n• Conduite à tenir : Mesurer la température réelle au thermomètre infrarouge ; Contrôler la quantité de\ngraisse selon la procédure de graissage ; Inspecter la ventilation du moteur et nettoyer la grille ; Si la\ntempérature reste supérieure à 80 °C après 30 minutes, arrêter la pompe et ouvrir un ticket\nFiche A-202 - Pression de refoulement basse\n• Voyant : PRESS - orange fixe\n• Déclenchement : Pression de refoulement inférieure à 3,5 bar pendant plus de 10 s\n• Gravité : Avertissement",
+      "text_similarity": 0.7844726867809919,
+      "score": 0.01639344262295082,
+      "modalities": [
+        "text"
+      ],
+      "document_url": "/documents/guide_alarmes_pompe_a#page=2",
+      "asset_url": null
     }
   ],
   "execution": {
@@ -135,10 +165,10 @@
     "appels_modele": [
       {
         "prompt": "answer_v1",
-        "ok": false,
-        "duree_s": 50.36
+        "ok": true,
+        "duree_s": 38.13
       }
     ],
-    "duree_s": 60.29
+    "duree_s": 51.31
   }
 }

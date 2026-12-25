@@ -12,6 +12,19 @@ if TYPE_CHECKING:  # évite de charger PyTorch pour de simples annotations
 RRF_K = 60
 
 
+def assembler(morceaux: list[str]) -> str:
+    """Recolle des morceaux qui se chevauchent, sans répéter le passage commun."""
+    texte = ""
+    for morceau in morceaux:
+        commun = next(
+            (n for n in range(min(len(texte), len(morceau)), 9, -1)
+             if texte.endswith(morceau[:n])),
+            0,
+        )
+        texte += morceau[commun:] if commun or not texte else f"\n{morceau}"
+    return texte
+
+
 class MultimodalSearch:
     def __init__(
         self,
@@ -155,6 +168,24 @@ class MultimodalSearch:
         return self._resultat(
             {"payload": points[0].payload, "score": 0.0, "modalities": ["page"]}
         )
+
+    def texte_de_la_page(self, principal: Principal, document_id: str, page: int) -> str:
+        """Page entière, dans l'ordre : une procédure ne se lit pas par morceaux."""
+        from qdrant_client import models
+
+        filtre = self.access_filter(principal)
+        filtre.must += [
+            models.FieldCondition(key=cle, match=models.MatchValue(value=valeur))
+            for cle, valeur in (
+                ("document_id", document_id), ("page", page), ("element_type", "texte")
+            )
+        ]
+        points, _ = self.client.scroll(self.collection_name, scroll_filter=filtre, limit=50)
+        morceaux = sorted(
+            (p.payload for p in points if is_authorized(principal, p.payload)),
+            key=lambda m: int(m["element_id"].rsplit("chunk", 1)[-1]),
+        )
+        return assembler([m["text"] for m in morceaux])
 
     def _resultat(self, item: dict[str, Any]) -> dict[str, Any]:
         payload = item["payload"]

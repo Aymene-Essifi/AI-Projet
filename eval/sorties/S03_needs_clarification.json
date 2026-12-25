@@ -13,7 +13,7 @@
   "historique": [],
   "tickets_ouverts": [],
   "mode": "regles",
-  "demande_id": "31b1d8ef9cb7464c8226a5bd39b4e471",
+  "demande_id": "b199bb034c1c49d7b899b8aabd1e98c6",
   "results": [],
   "execution": {
     "etapes": [
@@ -23,6 +23,6 @@
     ],
     "appels_mcp": [],
     "appels_modele": [],
-    "duree_s": 3.93
+    "duree_s": 4.31
   }
 }

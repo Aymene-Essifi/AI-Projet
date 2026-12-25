@@ -5,8 +5,8 @@
   "taux_citations_attendues": 0.7143,
   "taux_outils_corrects": 1.0,
   "appels_mcp_par_demande": 0.333,
-  "latence_mediane_s": 4.71,
-  "latence_p95_s": 56.68,
+  "latence_mediane_s": 3.57,
+  "latence_p95_s": 51.52,
   "reponses_redigees_par_le_modele": 3,
-  "replis_en_extrait": 1
+  "replis_en_extrait": 0
 }

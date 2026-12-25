@@ -14,6 +14,9 @@ similarite_min: 0.62
 sources_max: 5             # sources affichées
 sources_modele_max: 3      # sources transmises au modèle
 caracteres_source_max: 600
+# Consignes de sécurité : citées mot pour mot, jamais résumées par le modèle.
+consignes_integrales: [loto_, redemarrage_]        # toute la page, dans l'ordre
+consignes_par_section: [securite_, note_service_]  # la section utile
 # Mesuré sans GPU : l'analyse d'une photo prend plus de 60 s. Mettre true avec un GPU.
 # Si false, la photo sert à l'OCR et à la recherche visuelle, pas au modèle.
 photo_au_modele: false

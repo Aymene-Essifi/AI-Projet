@@ -22,14 +22,14 @@
     "type": "create_ticket",
     "equipment_id": "NV-C150",
     "title": "Fuite d'huile de CMP-205",
-    "description": "Le CMP-205 présente une fuite d'huile, un problème signalé dans le guide_alarmes_compresseur_c p. 2 et la maintenance_compresseur_c p. 2. Le contrôle demandé est la vérification de la présence de fuite d'huile et la mise en place d'une inspection visuelle et de la recherche de la source de fuite.\nDocuments à consulter : guide_alarmes_compresseur_c p. 2 ; maintenance_compresseur_c p. 2.",
+    "description": "Le problème signalé concerne une fuite d'huile dans l'équipement NV-C150 (CMP-205). Le contrôle demandé est une vérification de la présence de fuite et de la nécessité d'une intervention corrective.\nDocuments à consulter : guide_alarmes_compresseur_c p. 2 ; maintenance_compresseur_c p. 2.",
     "etat": "refuse",
     "ticket_id": null
   },
   "historique": [],
   "tickets_ouverts": [],
   "mode": "regles",
-  "demande_id": "9ed34cef693c4fa095fd4cf7b613710c",
+  "demande_id": "da0e3d41c7a04cddb9a7b252d9758f8c",
   "results": [
     {
       "point_id": "9188d58e-3e42-5827-bb2b-53811640d07f",
@@ -152,9 +152,9 @@
       {
         "prompt": "ticket_draft_v1",
         "ok": true,
-        "duree_s": 27.94
+        "duree_s": 10.95
       }
     ],
-    "duree_s": 0.01
+    "duree_s": 0.0
   }
 }

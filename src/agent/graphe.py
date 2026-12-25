@@ -38,15 +38,19 @@ from src.generation.modele import ErreurModele
 from src.generation.verification import (
     affirmations_non_soutenues,
     avoue_une_absence,
+    consigne,
     contradictions,
     decrit_une_alarme,
     demande_une_valeur,
     extrait,
     finir_phrase,
+    mesures,
+    propositions,
     retirer_consignes,
     sans_entete,
     soutient,
     termes,
+    valeurs_contestees,
 )
 from src.schemas.reponse import (
     AnalyseVisuelle,
@@ -69,6 +73,14 @@ def _citation(source: dict[str, Any]) -> dict[str, Any]:
         element_id=source["element_id"],
         version=str(source.get("version", "")),
     ).model_dump()
+
+
+def _constat(conflits: dict[str, list[dict[str, Any]]]) -> str:
+    return " ; ".join(
+        f"{valeur} selon "
+        + ", ".join(f"{s['document_id']} (p. {s['page']})" for s in appuis)
+        for valeur, appuis in conflits.items()
+    ) + "."
 
 
 def _abstention(message: str, **champs: Any) -> dict[str, Any]:
@@ -245,6 +257,7 @@ class AgentMaintiDoc:
                     principal, sources[0]["document_id"], sources[0]["page"]
                 )
                 sources += [figure] if figure else []
+            controle = self._chercher_valeurs(etat, principal, sources)
         except Exception as exc:  # index ou encodeur indisponible
             return self._suivi(
                 etat,
@@ -262,8 +275,36 @@ class AgentMaintiDoc:
                     "l'assistant."
                 )
         return self._suivi(
-            etat, "rechercher_sources", sources=sources, incertitudes=incertitudes
+            etat, "rechercher_sources",
+            sources=sources, controle=controle, incertitudes=incertitudes,
         )
+
+    def _chercher_valeurs(
+        self, etat: EtatAgent, principal: Principal, sources: list[dict]
+    ) -> list[dict[str, Any]]:
+        """Passages d'autres documents sur la valeur que la réponse va afficher."""
+        equipement = etat["analyse"]["equipement"]
+        textes = [s for s in sources if s["element_type"] != "figure"]
+        if not equipement or not textes or etat["analyse"]["veut_creation"]:
+            return []
+        cible = " ".join([etat["question"], *etat["analyse"]["codes"]])
+        passage = extrait(sans_entete(textes[0]["text"]), cible)
+        phrase = next((p for p in propositions(passage) if mesures(p)), None)
+        if phrase is None:
+            return []
+        trouves = self.recherche.search(
+            f"{phrase} {equipement}", principal,
+            limit=8, mode="text_only", equipement=equipement,
+        )
+        connus = {(s["document_id"], s["page"], s["element_id"]) for s in sources}
+        return [
+            {**item, "text": retirer_consignes(sans_entete(item["text"]))[0]}
+            for item in trouves
+            if is_authorized(principal, item)
+            and equipement in (item.get("equipment_id") or equipement).split(";")
+            and (item["document_id"], item["page"], item["element_id"]) not in connus
+            and item["element_type"] not in {"figure", "photo_reference"}
+        ]
 
     def _reclasser(
         self, question: str, analyse: dict, trouves: list[dict]
@@ -357,11 +398,7 @@ class AgentMaintiDoc:
         conflits = contradictions(etat["question"], textes, analyse["equipement"])
         incertitudes = list(etat["incertitudes"])
         if conflits:
-            constat = " ; ".join(
-                f"{valeur} selon "
-                + ", ".join(f"{s['document_id']} (p. {s['page']})" for s in appuis)
-                for valeur, appuis in conflits.items()
-            ) + "."
+            constat = _constat(conflits)
             if demande_une_valeur(etat["question"]):
                 return self._suivi(
                     etat,
@@ -375,7 +412,9 @@ class AgentMaintiDoc:
                     ),
                 )
             incertitudes.append(f"Contradiction entre documents : {constat}")
-        reponse, erreurs = self._rediger(etat, textes)
+        reponse, erreurs = self._citer_consigne(etat, textes[0]), []
+        if reponse is None:
+            reponse, erreurs = self._rediger(etat, textes)
         if consultation:
             reponse["answer"] += f"\n\n{consultation}"
         return self._suivi(
@@ -385,6 +424,27 @@ class AgentMaintiDoc:
             incertitudes=incertitudes,
             erreurs=[*etat["erreurs"], *erreurs],
         )
+
+    def _citer_consigne(self, etat: EtatAgent, source: dict) -> dict[str, Any] | None:
+        """Une étape oubliée peut blesser : le modèle ne résume pas ces documents."""
+        document = source["document_id"]
+        integrale = document.startswith(tuple(self.budgets["consignes_integrales"]))
+        if not integrale and not document.startswith(
+            tuple(self.budgets["consignes_par_section"])
+        ):
+            return None
+        principal = Principal(etat["utilisateur"], frozenset(etat["groupes"]))
+        page = self.recherche.texte_de_la_page(principal, document, source["page"])
+        texte, _ = retirer_consignes(sans_entete(page))
+        passage = consigne(texte, etat["question"], integrale=integrale)
+        if not passage:
+            return None
+        return {
+            "status": "answered",
+            "answer": f"Texte du document, cité mot pour mot.\n\n{passage}",
+            "citations": [_citation(source)],
+            "mode": "regles",
+        }
 
     def _rediger(self, etat: EtatAgent, textes: list[dict]) -> tuple[dict, list[str]]:
         limite = self.budgets["caracteres_source_max"]
@@ -519,11 +579,31 @@ class AgentMaintiDoc:
                 citees = textes[:1]
             else:
                 citees = self._controle_du_modele(etat, texte, citees)
+        incertitudes, retrouvees = list(etat["incertitudes"]), list(etat["sources"])
+        if reponse["status"] == "answered" and reponse.get("mode") in {"modele", "extrait"}:
+            conflits = valeurs_contestees(
+                reponse["answer"],
+                [s for s in etat["sources"] if s["element_type"] != "figure"]
+                + etat.get("controle", []),
+                etat["analyse"]["equipement"],
+            )
+            if conflits and not any(i.startswith("Contradiction") for i in incertitudes):
+                incertitudes.append(f"Contradiction entre documents : {_constat(conflits)}")
+            # Chaque valeur en désaccord reste vérifiable par l'utilisateur.
+            for appuis in conflits.values():
+                if not any(s in citees for s in appuis):
+                    citees.append(appuis[0])
+                    if appuis[0] not in retrouvees:
+                        retrouvees.append(appuis[0])
         if reponse["status"] in {"answered", "needs_clarification"}:
             # Deux passages d'une même page donnent une seule citation.
             pages = {(s["document_id"], s["page"]): s for s in reversed(citees)}
             reponse["citations"] = [_citation(s) for s in citees if s in pages.values()]
-        return self._suivi(etat, "verifier_reponse", reponse=reponse, erreurs=erreurs)
+        return self._suivi(
+            etat, "verifier_reponse",
+            reponse=reponse, erreurs=erreurs,
+            incertitudes=incertitudes, sources=retrouvees,
+        )
 
     def _controle_du_modele(
         self, etat: EtatAgent, texte: str, citees: list[dict]
@@ -564,15 +644,15 @@ class AgentMaintiDoc:
         erreurs = list(etat["erreurs"])
         if temps_restant(etat, self.budgets) >= self.budgets["reserve_brouillon_s"]:
             try:
-                # Le modèle reçoit la demande et les références, pas le texte des
-                # documents : il transformait des consignes générales en constats.
+                # Le modèle reçoit seulement la demande : il présentait les documents
+                # comme des constats. Le code ajoute lui-même les références.
                 propose = self._appeler_modele(
                     etat,
                     "ticket_draft_v1",
                     {
                         "equipment_id": f"{analyse['equipement']} ({cible})",
                         "question": etat["question"],
-                        "evidence": references or "aucun",
+                        "evidence": "aucun",
                     },
                     BrouillonTicket,
                 ).model_dump()

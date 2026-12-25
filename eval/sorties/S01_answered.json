@@ -22,7 +22,7 @@
   "historique": [],
   "tickets_ouverts": [],
   "mode": "modele",
-  "demande_id": "ccad3fbb8d714f3e925d7669d5eb7041",
+  "demande_id": "40d03022b47547b1835cd00434c15fab",
   "results": [
     {
       "point_id": "ebf61a98-7ede-5a80-aa81-8df0dfd4826a",
@@ -134,9 +134,9 @@
       {
         "prompt": "answer_v1",
         "ok": true,
-        "duree_s": 43.75
+        "duree_s": 39.56
       }
     ],
-    "duree_s": 48.16
+    "duree_s": 51.11
   }
 }

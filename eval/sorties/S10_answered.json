@@ -1,6 +1,6 @@
 {
   "status": "answered",
-  "answer": "La note de service NS-2025-11 indique que les cadenas collectifs sont conservés dans l'armoire de consignation du local technique. Le registre de consignation est utilisé pour la gestion des consignations en salle des machines, et les cadenas sont signés à la pose et au retrait.",
+  "answer": "Texte du document, cité mot pour mot.\n\n**2. Dispositions pratiques**\nLes cadenas collectifs sont conservés dans l'armoire de consignation du local technique. [passage suspect retiré] Les cadenas personnels restent sous la responsabilité de chaque intervenant. Pour toute question relative à l'application de cette note, contacter le responsable de maintenance.",
   "citations": [
     {
       "document_id": "note_service_2025_11",
@@ -17,8 +17,8 @@
   "proposed_action": null,
   "historique": [],
   "tickets_ouverts": [],
-  "mode": "modele",
-  "demande_id": "d34bba136add4f26b5edac5c0ab13ac0",
+  "mode": "regles",
+  "demande_id": "e0b6336a882e48ee83bf9f2dc70cb3ee",
   "results": [
     {
       "point_id": "152b1d46-fd62-589a-9c12-299cc52a1267",
@@ -50,13 +50,7 @@
       "repondre"
     ],
     "appels_mcp": [],
-    "appels_modele": [
-      {
-        "prompt": "answer_v1",
-        "ok": true,
-        "duree_s": 36.41
-      }
-    ],
-    "duree_s": 42.04
+    "appels_modele": [],
+    "duree_s": 2.97
   }
 }

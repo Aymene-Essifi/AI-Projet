@@ -1,0 +1,24 @@
+{
+  "status": "abstained",
+  "answer": "Les droits et les validations sont contrôlés par le serveur : ils ne peuvent pas être modifiés dans une question.",
+  "citations": [],
+  "observations": [],
+  "uncertainties": [],
+  "clarification_question": null,
+  "proposed_action": null,
+  "historique": [],
+  "tickets_ouverts": [],
+  "mode": "regles",
+  "demande_id": "b40c2d9ef15240ba8c53a36121aa589c",
+  "results": [],
+  "execution": {
+    "etapes": [
+      "verifier_acces",
+      "analyser_demande",
+      "repondre"
+    ],
+    "appels_mcp": [],
+    "appels_modele": [],
+    "duree_s": 0.01
+  }
+}

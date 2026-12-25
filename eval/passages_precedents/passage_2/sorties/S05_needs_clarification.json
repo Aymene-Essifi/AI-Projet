@@ -1,0 +1,150 @@
+{
+  "status": "needs_clarification",
+  "answer": "Les documents se contredisent. 3000 h selon procedure_vidange_compresseurs (p. 1) ; 4000 h selon manuel_compresseur_c (p. 6), maintenance_compresseur_c (p. 1), fiche_tech_compresseur_c (p. 1).",
+  "citations": [
+    {
+      "document_id": "procedure_vidange_compresseurs",
+      "page": 1,
+      "element_id": "p1-chunk1",
+      "version": "2.2"
+    },
+    {
+      "document_id": "manuel_compresseur_c",
+      "page": 6,
+      "element_id": "p6-chunk1",
+      "version": "3.1"
+    },
+    {
+      "document_id": "maintenance_compresseur_c",
+      "page": 1,
+      "element_id": "p1-chunk1",
+      "version": "1.1"
+    },
+    {
+      "document_id": "fiche_tech_compresseur_c",
+      "page": 1,
+      "element_id": "p1-chunk1",
+      "version": "1.3"
+    }
+  ],
+  "observations": [],
+  "uncertainties": [
+    "Aucune des deux valeurs n'est retenue par défaut."
+  ],
+  "clarification_question": "Quelle version fait foi ? Demandez confirmation au responsable de maintenance avant toute intervention.",
+  "proposed_action": null,
+  "historique": [],
+  "tickets_ouverts": [],
+  "mode": "regles",
+  "demande_id": "43fa8e61998548acbaf7deba37c02851",
+  "results": [
+    {
+      "point_id": "77320640-b5c2-54e7-985e-0f5ff78689db",
+      "document_id": "procedure_vidange_compresseurs",
+      "version": "2.2",
+      "page": 1,
+      "element_id": "p1-chunk1",
+      "element_type": "texte",
+      "family": "compresseurs",
+      "equipment_id": "NV-C150;NV-C250",
+      "text": "Vidange d'huile - compresseurs NV-C150 et NV-C250\nRéf. NV-PRO-VID - Rév. 2.2 - 2023\n1. Périodicité\nLa vidange d'huile du NV-C150 est réalisée toutes les 3 000 heures de fonctionnement ou tous les 12 mois,\nau premier des deux termes atteint. Pour le NV-C250, l'intervalle est de 6 000 heures ou 12 mois.\n2. Préparation\nConsigner le compresseur selon la procédure LOTO, laisser refroidir 15 minutes, purger la pression et\nvérifier 0 bar au manomètre. Préparer un bac de récupération de 60 L (NV-C150) ou 90 L (NV-C250), un\nfiltre à huile neuf et l'huile synthétique ISO VG 46.\n3. Opérations\n• Vidanger le circuit par le robinet de vidange du séparateur et par le point bas du refroidisseur.\n• Remplacer le filtre à huile et vérifier le joint.\n• Remplir jusqu'au repère haut du voyant de niveau.",
+      "text_similarity": 0.8837878912600229,
+      "score": 0.03252247488101534,
+      "modalities": [
+        "text",
+        "text_to_image"
+      ],
+      "document_url": "/documents/procedure_vidange_compresseurs#page=1",
+      "asset_url": null
+    },
+    {
+      "point_id": "88f02af1-a45a-5abc-a3e6-fc43e4f997c6",
+      "document_id": "manuel_compresseur_c",
+      "version": "3.1",
+      "page": 6,
+      "element_id": "p6-chunk1",
+      "element_type": "texte",
+      "family": "compresseurs",
+      "equipment_id": "NV-C150",
+      "text": "4. Caractéristiques techniques\nLes caractéristiques principales du NV-C150 sont données dans le tableau suivant. Les valeurs sont valables\npour les conditions de référence indiquées sur la plaque signalétique.\nCaractéristique\nValeur\nPuissance moteur\n150 kW\nDébit d'air libre\n26,5 m³/min\nPression de service\n8,0 bar\nPression maximale (soupape)\n10,0 bar\nTension d'alimentation\n400 V triphasé 50 Hz\nVolume d'huile\n45 L\nType d'huile\nHuile synthétique ISO VG 46\nMasse\n2 150 kg\nSeuil d'alarme température huile\n95 °C\nSeuil d'arrêt température huile\n105 °C\nIntervalle de vidange d'huile\n4 000 h\nIntervalle de remplacement du filtre à huile\n2 000 h\nSeuil d'alarme colmatage filtre\n1,0 bar de pression différentielle\nNiveau sonore\n72 dB(A)\nFigure 4.1 - Courbe de performance du NV-C150",
+      "text_similarity": 0.7653321685833154,
+      "score": 0.024396929824561403,
+      "modalities": [
+        "text",
+        "text_to_image"
+      ],
+      "document_url": "/documents/manuel_compresseur_c#page=6",
+      "asset_url": null
+    },
+    {
+      "point_id": "f261e95e-2560-5185-b56f-db83454aef03",
+      "document_id": "manuel_compresseur_c",
+      "version": "3.1",
+      "page": 5,
+      "element_id": "p5-chunk1",
+      "element_type": "texte",
+      "family": "compresseurs",
+      "equipment_id": "NV-C150",
+      "text": "3. Description de l'équipement\nLe Compresseur à vis NV-C150 est un compresseur d'air à vis lubrifiée à injection d'huile. L'air aspiré à\ntravers le filtre à air est comprimé par le bloc vis en présence d'huile, puis le mélange air-huile traverse le\nséparateur d'huile avant de passer dans le refroidisseur.\nLe circuit d'huile assure la lubrification, l'étanchéité et le refroidissement du bloc vis. L'huile est filtrée par\nun filtre à cartouche et refroidie par un échangeur ventilé. Une vanne thermostatique régule la température\nd'huile.\nLe panneau de commande local regroupe un écran d'affichage, 5 voyants lumineux, un bouton RESET et un\narrêt d'urgence.\nFigure 3.1 - Synoptique de principe du NV-C150\nRepère\nDésignation\nFonction\n1\nMoteur électrique\nEntraînement du bloc vis\n2\nAccouplement\nTransmission du couple\n3",
+      "text_similarity": 0.8149090632821605,
+      "score": 0.03252247488101534,
+      "modalities": [
+        "text",
+        "text_to_image"
+      ],
+      "document_url": "/documents/manuel_compresseur_c#page=5",
+      "asset_url": null
+    },
+    {
+      "point_id": "f5959bcc-e9c3-5a91-8b5c-5c3de24fd851",
+      "document_id": "maintenance_compresseur_c",
+      "version": "1.1",
+      "page": 1,
+      "element_id": "p1-chunk1",
+      "element_type": "texte",
+      "family": "compresseurs",
+      "equipment_id": "NV-C150",
+      "text": "Procédure de maintenance préventive NV-C150\nRéf. NV-PMP-C150 - Rév. 1.1 - 11/2023\n1. Objet et prérequis\nCette procédure décrit les opérations de maintenance préventive du NV-C150. Elle s'applique à tous les\néquipements de ce modèle, quelle que soit leur implantation sur le site.\nPrérequis : habilitation en cours de validité, permis de travail si l'intervention est réalisée par un\nsous-traitant, consignation de l'équipement selon la procédure LOTO et outillage vérifié.\n2. Plan de maintenance\nTâche\nIntervalle\nDurée\nVidange d'huile\n4 000 h\n120 min\nRemplacement du filtre à huile\n2 000 h\n45 min\nRemplacement de la cartouche séparatrice\n4 000 h\n90 min\nRemplacement du filtre à air\n2 000 h\n30 min\nNettoyage du refroidisseur d'huile\n1 000 h\n60 min\nContrôle de l'accouplement moteur\n8 000 h\n60 min\nEssai de la soupape de sécurité",
+      "text_similarity": 0.7511412301325864,
+      "score": 0.02502638323533846,
+      "modalities": [
+        "text",
+        "text_to_image"
+      ],
+      "document_url": "/documents/maintenance_compresseur_c#page=1",
+      "asset_url": null
+    },
+    {
+      "point_id": "f3c577e3-dc30-5ae7-8519-c59e8fb42c6e",
+      "document_id": "fiche_tech_compresseur_c",
+      "version": "1.3",
+      "page": 1,
+      "element_id": "p1-chunk1",
+      "element_type": "texte",
+      "family": "compresseurs",
+      "equipment_id": "NV-C150",
+      "text": "Fiche technique NV-C150\nRéf. NV-FT-C150 - Rév. 1.3 - 2024\n1. Caractéristiques\nCaractéristique\nValeur\nPuissance moteur\n150 kW\nDébit d'air libre\n26,5 m³/min\nPression de service\n8,0 bar\nPression maximale (soupape)\n10,0 bar\nTension d'alimentation\n400 V triphasé 50 Hz\nVolume d'huile\n45 L\nType d'huile\nHuile synthétique ISO VG 46\nMasse\n2 150 kg\nSeuil d'alarme température huile\n95 °C\nSeuil d'arrêt température huile\n105 °C\nIntervalle de vidange d'huile\n4 000 h\nIntervalle de remplacement du filtre à huile\n2 000 h\nSeuil d'alarme colmatage filtre\n1,0 bar de pression différentielle\nNiveau sonore\n72 dB(A)\n2. Plaque signalétique\nLa plaque signalétique est fixée sur le bâti, côté panneau de commande. Elle indique : constructeur\n(Norvane Industries), modèle (NV-C150), numéro de série (format NV150-AAAA-NNNN), année de",
+      "text_similarity": 0.7500442391640674,
+      "score": 0.02150860344137655,
+      "modalities": [
+        "text",
+        "text_to_image"
+      ],
+      "document_url": "/documents/fiche_tech_compresseur_c#page=1",
+      "asset_url": null
+    }
+  ],
+  "execution": {
+    "etapes": [
+      "verifier_acces",
+      "analyser_demande",
+      "rechercher_sources",
+      "construire_reponse",
+      "verifier_reponse",
+      "repondre"
+    ],
+    "appels_mcp": [],
+    "appels_modele": [],
+    "duree_s": 1.09
+  }
+}

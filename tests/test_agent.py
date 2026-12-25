@@ -61,6 +61,9 @@ class Recherche:
     def figure_de_la_page(self, *_: Any) -> None:
         return None
 
+    def texte_de_la_page(self, *_: Any) -> str:
+        return "\n".join(s["text"] for s in self.sources)
+
 
 class Modele:
     """Renvoie la rédaction prévue, ou lève l'erreur prévue."""
@@ -168,6 +171,33 @@ class ReponseTests(AgentTestCase):
         self.assertIn("85 °C", reponse["answer"])
         self.assertEqual(len(reponse["citations"]), 2)
         self.assertEqual(modele.appels, [])
+
+    def test_desaccord_signale_meme_si_la_question_porte_sur_le_voyant(self) -> None:
+        juste = Modele(redige("Température palier supérieure à 80 °C pendant 30 s.", "E1"))
+        for modele in (Modele(), juste):  # extrait, puis réponse rédigée
+            etat = self.agent(A201, CONTRAIRE, modele=modele, ocr="NV-P200 A-201").demander(
+                "Que signifie ce voyant ?", POMPES, photo=b"image"
+            )
+            reponse = etat["reponse"]
+            self.assertEqual(reponse["status"], "answered")
+            self.assertIn("85 °C selon guide_alarmes_pompe_a", " ".join(reponse["uncertainties"]))
+            self.assertEqual(len(reponse["citations"]), 2)
+
+    def test_desaccord_trouve_dans_un_document_absent_des_sources(self) -> None:
+        class EnDeuxTemps(Recherche):
+            def search(self, question: str, *_: Any, **options: Any) -> list[dict]:
+                # La recherche de contrôle part de la valeur, pas de la question.
+                return [dict(CONTRAIRE if "80 °C" in question else A201)]
+
+        agent = self.agent(A201)
+        agent.recherche = EnDeuxTemps()
+        reponse = agent.demander("Que signifie A-201 sur la pompe A ?", POMPES)["reponse"]
+        self.assertIn("85 °C selon guide_alarmes_pompe_a", " ".join(reponse["uncertainties"]))
+        self.assertIn("guide_alarmes_pompe_a", [c["document_id"] for c in reponse["citations"]])
+
+    def test_pas_de_desaccord_invente_quand_les_documents_concordent(self) -> None:
+        etat = self.agent(A201, A202).demander("Que signifie A-201 ?", POMPES)
+        self.assertNotIn("Contradiction", " ".join(etat["reponse"]["uncertainties"]))
 
     def test_seuil_d_arret_distinct_du_seuil_d_alarme(self) -> None:
         fiche = source(
@@ -351,6 +381,9 @@ class ValidationHumaineTests(AgentTestCase):
         self.assertIn("la fuite de la pompe A", action["description"])
         # Le texte des documents n'est pas transmis pour rédiger un ticket.
         self.assertNotIn("80 °C", str(modele.appels))
+        # Ni ses références : le code les ajoute lui-même au brouillon.
+        self.assertNotIn("manuel_pompe_a", str(modele.appels))
+        self.assertIn("manuel_pompe_a p. 12", action["description"])
 
     def test_modification_puis_approbation_puis_double_clic(self) -> None:
         agent = self.agent(A201)

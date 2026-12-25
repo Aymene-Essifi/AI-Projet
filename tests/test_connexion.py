@@ -12,6 +12,7 @@ from streamlit.testing.v1 import AppTest
 from src.acces.acl import TokenService, UserDirectory
 from src.acces.auth_store import L2AccountStore
 from src.interface.api import ROOT, create_app
+from src.interface.aide import equipements_accessibles
 from src.interface.connexion import erreurs_inscription
 
 MOT_DE_PASSE = "un-mot-de-passe-long"
@@ -78,6 +79,18 @@ def test_un_technicien_garde_ses_exemples(page: AppTest) -> None:
     page.text_input[1].input(MOT_DE_PASSE)
     bouton(page, "Se connecter").click().run()
     assert any("PMP-103" in b.label for b in page.button)
+
+
+def test_aide_adaptee_aux_droits(page: AppTest) -> None:
+    assert [e["Modèle"] for e in equipements_accessibles(["grp_pompes"])] == [
+        "NV-P200", "NV-P300",
+    ]
+    assert equipements_accessibles(["grp_soustraitants"]) == []
+    inscrire(page, "nouveau", MOT_DE_PASSE, MOT_DE_PASSE)
+    bouton(page, "Aide").click().run()
+    assert not page.exception
+    textes = " ".join(m.value for m in page.markdown)
+    assert "Lire le résultat" in textes and "Vos équipements" not in textes
 
 
 def test_mauvais_mot_de_passe_et_champs_vides(page: AppTest) -> None:

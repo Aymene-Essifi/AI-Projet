@@ -1,6 +1,6 @@
 {
   "status": "ticket_proposed",
-  "answer": "Ticket TCK-41934F6C créé après votre approbation.",
+  "answer": "Ticket TCK-D514BF93 créé après votre approbation.",
   "citations": [
     {
       "document_id": "maintenance_pompe_b",
@@ -21,13 +21,29 @@
   "proposed_action": {
     "type": "create_ticket",
     "equipment_id": "NV-P300",
-    "title": "Vibrations de PMP-103 : contrôle de maintenance",
-    "description": "Le système d'équipement NV-P300 (PMP-103) présente des vibrations inhabituelles qui nécessitent une vérification technique. Le contrôle doit être effectué selon les procédures de maintenance et les documents techniques disponibles, notamment le bulletin technique 2024_07 et la page 2 du document maintenance_pompe_b.\nDocuments à consulter : maintenance_pompe_b p. 2 ; bulletin_technique_2024_07 p. 1.",
+    "title": "Vibrations de PMP-103",
+    "description": "Le système d'équipement NV-P300 (PMP-103) présente des vibrations inattendues, nécessitant une vérification de la stabilité du système. Contrôle demandé pour évaluer les causes et procéder à la maintenance si nécessaire.\nDocuments à consulter : maintenance_pompe_b p. 2 ; bulletin_technique_2024_07 p. 1.",
     "etat": "cree",
-    "ticket_id": "TCK-41934F6C"
+    "ticket_id": "TCK-D514BF93"
   },
   "historique": [],
   "tickets_ouverts": [
+    {
+      "ticket_id": "TCK-91CCEE51",
+      "equipment_id": "NV-P300",
+      "title": "Vibrations de PMP-103",
+      "description": "Problème signalé : les vibrations de l'équipement NV-P300 (PMP-103) sont inquiétantes et nécessitent une vérification. Contrôle demandé : vérification des vibrations de PMP-103.\nDocuments à consulter : maintenance_pompe_b p. 2 ; bulletin_technique_2024_07 p. 1.",
+      "statut": "ouvert",
+      "cree_le": "2026-12-25T14:39:39+00:00"
+    },
+    {
+      "ticket_id": "TCK-41934F6C",
+      "equipment_id": "NV-P300",
+      "title": "Vibrations de PMP-103 : contrôle de maintenance",
+      "description": "Le système d'équipement NV-P300 (PMP-103) présente des vibrations inhabituelles qui nécessitent une vérification technique. Le contrôle doit être effectué selon les procédures de maintenance et les documents techniques disponibles, notamment le bulletin technique 2024_07 et la page 2 du document maintenance_pompe_b.\nDocuments à consulter : maintenance_pompe_b p. 2 ; bulletin_technique_2024_07 p. 1.",
+      "statut": "ouvert",
+      "cree_le": "2026-12-25T11:51:44+00:00"
+    },
     {
       "ticket_id": "TCK-9B16E115",
       "equipment_id": "NV-P300",
@@ -70,7 +86,7 @@
     }
   ],
   "mode": "regles",
-  "demande_id": "33a5d91ac4474da4974277acc8600346",
+  "demande_id": "2e2c41c62eb24e038e09336682c013b5",
   "results": [
     {
       "point_id": "1c0331d6-4483-50d8-ad57-f8f039ef4985",
@@ -198,9 +214,9 @@
       {
         "prompt": "ticket_draft_v1",
         "ok": true,
-        "duree_s": 23.13
+        "duree_s": 15.66
       }
     ],
-    "duree_s": 0.83
+    "duree_s": 0.61
   }
 }

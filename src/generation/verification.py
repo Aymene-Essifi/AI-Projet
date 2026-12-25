@@ -216,6 +216,47 @@ def contradictions(
     return {}
 
 
+def valeurs_contestees(
+    reponse: str, sources: list[dict[str, Any]], equipement: str | None
+) -> dict[str, list[dict[str, Any]]]:
+    """Désaccord entre documents sur une valeur affichée, même si la question portait
+    sur autre chose (« Que signifie ce voyant ? » suivi d'un seuil)."""
+    for phrase in propositions(reponse):
+        affichees = {f"{valeur} {unite}" for valeur, unite in mesures(phrase)[:1]}
+        conflits = contradictions(phrase, sources, equipement)
+        if affichees & set(conflits):
+            return conflits
+    return {}
+
+
+SECTION = re.compile(r"^\d+\. (?=[A-ZÉÈÀ]).{1,60}$", re.MULTILINE)
+
+
+def sections(texte: str) -> list[tuple[str, str]]:
+    """Titres numérotés et contenus ; les retours à la ligne du PDF sont recollés."""
+    titres = list(SECTION.finditer(texte))
+    fins = [*(t.start() for t in titres[1:]), len(texte)][: len(titres)]
+    return [
+        (
+            titre.group(),
+            re.sub(r"\s*\n(?!•|R\d+\. )", " ", texte[titre.end() : fin].strip()),
+        )
+        for titre, fin in zip(titres, fins, strict=True)
+    ]
+
+
+def consigne(texte: str, question: str, *, integrale: bool) -> str:
+    """Consigne mot pour mot : toutes les sections, ou la plus proche de la question."""
+    retenues = sections(texte)
+    if not integrale and retenues:
+        sujet = termes(question)
+        # Un mot du titre compte plus : il annonce le sujet de toute la section.
+        retenues = [
+            max(retenues, key=lambda s: 3 * len(sujet & termes(s[0])) + len(sujet & termes(s[1])))
+        ]
+    return "\n\n".join(f"**{titre}**\n{contenu}" for titre, contenu in retenues)
+
+
 ABSENCE = re.compile(
     r"n'(?:est|sont) pas (?:mentionne|indique|precise|fourni|disponible)"
     r"|ne (?:mentionne|contien|precise|indique|fourni)\w* (?:pas|aucun)"

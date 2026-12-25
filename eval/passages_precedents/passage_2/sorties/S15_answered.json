@@ -1,0 +1,154 @@
+{
+  "status": "answered",
+  "answer": "Les points de maintenance de la pompe NV-P300 sont décrits dans le manuel de la pompe B (NV-P300) sur la page 16. Les points de maintenance sont illustrés dans la figure 13.1.",
+  "citations": [
+    {
+      "document_id": "manuel_pompe_b",
+      "page": 16,
+      "element_id": "p16-chunk1",
+      "version": "1.4"
+    }
+  ],
+  "observations": [],
+  "uncertainties": [],
+  "clarification_question": null,
+  "proposed_action": null,
+  "historique": [],
+  "tickets_ouverts": [],
+  "mode": "modele",
+  "demande_id": "5019a90663a04404beb5371ec0b4e134",
+  "results": [
+    {
+      "point_id": "85641eeb-0a1a-53fe-891c-579da4fd5077",
+      "document_id": "manuel_pompe_b",
+      "version": "1.4",
+      "page": 16,
+      "element_id": "p16-chunk1",
+      "element_type": "texte",
+      "family": "pompes",
+      "equipment_id": "NV-P300",
+      "text": "13. Pièces de rechange\nLes pièces d'usure recommandées pour le NV-P300 sont listées ci-dessous. Les références sont à vérifier\navec le numéro de série avant toute commande.\nRéférence\nDésignation\nQuantité\nNV-P300-GM\nGarniture mécanique double complète\n1\nNV-P300-RL\nRoulement côté accouplement 6312\n1\nNV-P300-RO\nRoue de pompe\n1\nNV-P300-JT\nJeu de joints toriques\n1\nNV-P300-SV\nCapteur de vibrations 4-20 mA\n2\nFigure 13.1 - Points de maintenance du NV-P300",
+      "text_similarity": 0.7513365834945605,
+      "score": 0.03125763125763126,
+      "modalities": [
+        "text",
+        "text_to_image"
+      ],
+      "document_url": "/documents/manuel_pompe_b#page=16",
+      "asset_url": null
+    },
+    {
+      "point_id": "c5981118-071a-5dd3-b5be-ce7c7967d95b",
+      "document_id": "manuel_pompe_b",
+      "version": "1.4",
+      "page": 3,
+      "element_id": "p3-chunk1",
+      "element_type": "texte",
+      "family": "pompes",
+      "equipment_id": "NV-P300",
+      "text": "1. Introduction\nCe manuel décrit l'installation, la mise en service, l'exploitation et la maintenance de l'équipement Pompe\ncentrifuge NV-P300 (NV-P300), fabriqué par Norvane Industries. Il s'adresse aux techniciens de maintenance\net aux opérateurs habilités. Il doit être lu intégralement avant toute intervention et conservé à proximité de\nl'équipement.\nLes mentions de sécurité sont hiérarchisées : DANGER (risque de mort ou de blessure grave),\nAVERTISSEMENT (risque de blessure), ATTENTION (risque de dommage matériel) et INFORMATION (conseil\nd'utilisation).\nLes informations de ce manuel s'appliquent aux équipements NV-P300 livrés à partir de la révision 1.4\n(03/2024). En cas de différence entre l'équipement et ce manuel, contacter le service technique avant\nd'intervenir.",
+      "text_similarity": 0.7504208155799454,
+      "score": 0.021914308176100628,
+      "modalities": [
+        "text",
+        "text_to_image"
+      ],
+      "document_url": "/documents/manuel_pompe_b#page=3",
+      "asset_url": null
+    },
+    {
+      "point_id": "8dfd268f-fa82-5c1b-88b6-e2a58aa82288",
+      "document_id": "manuel_pompe_b",
+      "version": "1.4",
+      "page": 11,
+      "element_id": "p11-chunk1",
+      "element_type": "texte",
+      "family": "pompes",
+      "equipment_id": "NV-P300",
+      "text": "9. Exploitation\nRelevés quotidiens recommandés : pression de refoulement, courant moteur, température des paliers,\nniveau de vibrations et aspect de la garniture (fuite visible).\nArrêt normal : fermer progressivement la vanne de refoulement, puis arrêter la pompe depuis le panneau\nde commande. Ne pas arrêter la pompe en pleine charge sauf urgence.\nLe fonctionnement prolongé à un débit inférieur à 30 % du débit nominal est interdit : il provoque un\néchauffement du fluide et des vibrations.\nAprès un arrêt d'urgence, appliquer la procédure de redémarrage après arrêt d'urgence avant toute remise\nen marche.",
+      "text_similarity": 0.7220903438359906,
+      "score": 0.022617680826636052,
+      "modalities": [
+        "text",
+        "text_to_image"
+      ],
+      "document_url": "/documents/manuel_pompe_b#page=11",
+      "asset_url": null
+    },
+    {
+      "point_id": "047d811f-d150-57dc-8d0e-72aae79fb1c9",
+      "document_id": "manuel_pompe_b",
+      "version": "1.4",
+      "page": 6,
+      "element_id": "p6-chunk1",
+      "element_type": "texte",
+      "family": "pompes",
+      "equipment_id": "NV-P300",
+      "text": "4. Caractéristiques techniques\nLes caractéristiques principales du NV-P300 sont données dans le tableau suivant. Les valeurs sont valables\npour les conditions de référence indiquées sur la plaque signalétique.\nCaractéristique\nValeur\nDébit nominal\n300 m³/h\nHauteur manométrique\n80 m (7,8 bar)\nPuissance moteur\n75 kW\nVitesse de rotation\n1 480 tr/min\nTension d'alimentation\n400 V triphasé 50 Hz\nCourant nominal In\n128 A\nFluide admis\nEau industrielle, 5 à 70 °C\nMasse\n890 kg\nType d'étanchéité\nGarniture mécanique double\nIndice de protection\nIP55\nSeuil d'alarme température palier\n85 °C\nSeuil d'arrêt température palier\n95 °C\nPression de refoulement minimale\n5,0 bar\nSeuil d'alarme vibrations\n4,5 mm/s RMS\nFigure 4.1 - Courbe de performance du NV-P300",
+      "text_similarity": 0.7520041063283393,
+      "score": 0.02453239360260233,
+      "modalities": [
+        "text",
+        "text_to_image"
+      ],
+      "document_url": "/documents/manuel_pompe_b#page=6",
+      "asset_url": null
+    },
+    {
+      "point_id": "c7967b9b-1e21-5ddc-832d-d85cf19aa6a2",
+      "document_id": "manuel_pompe_b",
+      "version": "1.4",
+      "page": 5,
+      "element_id": "p5-chunk1",
+      "element_type": "texte",
+      "family": "pompes",
+      "equipment_id": "NV-P300",
+      "text": "3. Description de l'équipement\nLa Pompe centrifuge NV-P300 est une pompe centrifuge monocellulaire à axe horizontal entraînée par un\nmoteur asynchrone triphasé via un accouplement élastique. Le fluide est aspiré axialement puis refoulé\nradialement par la roue.\nL'étanchéité de l'arbre est assurée par une garniture mécanique (garniture mécanique double). Les paliers\nsont lubrifiés à la graisse. Une sonde de température est montée sur le palier côté accouplement et le\npanneau de commande local surveille la pression de refoulement.\nLe panneau de commande local regroupe un écran d'affichage, 6 voyants lumineux, un bouton RESET et un\narrêt d'urgence.\nFigure 3.1 - Synoptique de principe du NV-P300\nRepère\nDésignation\nFonction\n1\nMoteur asynchrone\nEntraînement de la pompe\n2\nAccouplement élastique et protecteur",
+      "text_similarity": 0.7016549059905366,
+      "score": 0.025448143405889884,
+      "modalities": [
+        "text",
+        "text_to_image"
+      ],
+      "document_url": "/documents/manuel_pompe_b#page=5",
+      "asset_url": null
+    },
+    {
+      "point_id": "5a1cd0e5-424e-525e-b0ce-eaef76c5ca66",
+      "document_id": "manuel_pompe_b",
+      "version": "1.4",
+      "page": 16,
+      "element_id": "figure_16_1",
+      "element_type": "figure",
+      "family": "pompes",
+      "equipment_id": "NV-P300",
+      "text": "Figure 13.1 - Points de maintenance du NV-P300",
+      "text_similarity": null,
+      "score": 0.0,
+      "modalities": [
+        "page"
+      ],
+      "document_url": "/documents/manuel_pompe_b#page=16",
+      "asset_url": "/assets/5a1cd0e5-424e-525e-b0ce-eaef76c5ca66"
+    }
+  ],
+  "execution": {
+    "etapes": [
+      "verifier_acces",
+      "analyser_demande",
+      "rechercher_sources",
+      "construire_reponse",
+      "verifier_reponse",
+      "repondre"
+    ],
+    "appels_mcp": [],
+    "appels_modele": [
+      {
+        "prompt": "answer_v1",
+        "ok": true,
+        "duree_s": 53.87
+      }
+    ],
+    "duree_s": 54.51
+  }
+}

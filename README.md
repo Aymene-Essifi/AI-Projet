@@ -86,6 +86,8 @@ python -m pytest tests -q
 | [tests/test_ticket.py](tests/test_ticket.py) | Approbation obligatoire, contenu modifié, jeton d'un autre utilisateur, absence de doublon |
 | [tests/test_injection.py](tests/test_injection.py) | Consignes piégées dans un document, une image lue par OCR et une réponse MCP |
 | [tests/test_acces.py](tests/test_acces.py) | Droits sur les équipements, les sources et les outils |
+| [tests/test_consignes.py](tests/test_consignes.py) | Procédures de sécurité complètes et dans l'ordre |
+| [tests/test_connexion.py](tests/test_connexion.py) | Première visite, connexion, erreurs de saisie et aide |
 | [tests/test_agent.py](tests/test_agent.py) | Statuts, budgets, contradictions, repli et interruption |
 
 ## Évaluation
@@ -143,6 +145,8 @@ app/, web/         interface web des semaines 1 à 4
 - Les documents, le texte OCR et les réponses MCP sont traités comme des données.
 - L'approbation d'un ticket est signée et liée à l'utilisateur, à l'équipement et au contenu exact.
 - Les journaux et MLflow ne contiennent ni question, ni photo, ni jeton.
+- Les consignes de sécurité et les procédures de consignation ou de redémarrage sont citées mot pour mot, sans passer par le modèle.
+- Les désaccords trouvés entre documents sur une valeur affichée sont signalés, avec les deux sources.
 
 ## Limites connues
 

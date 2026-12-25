@@ -1,0 +1,144 @@
+{
+  "status": "needs_clarification",
+  "answer": "Les documents se contredisent. 85 °C selon guide_alarmes_pompe_a (p. 2) ; 80 °C selon fiche_tech_pompe_a (p. 1), manuel_pompe_a (p. 6).",
+  "citations": [
+    {
+      "document_id": "guide_alarmes_pompe_a",
+      "page": 2,
+      "element_id": "p2-chunk1",
+      "version": "1.2"
+    },
+    {
+      "document_id": "fiche_tech_pompe_a",
+      "page": 1,
+      "element_id": "p1-chunk1",
+      "version": "1.3"
+    },
+    {
+      "document_id": "manuel_pompe_a",
+      "page": 6,
+      "element_id": "p6-chunk1",
+      "version": "2.0"
+    }
+  ],
+  "observations": [],
+  "uncertainties": [
+    "Aucune des deux valeurs n'est retenue par défaut."
+  ],
+  "clarification_question": "Quelle version fait foi ? Demandez confirmation au responsable de maintenance avant toute intervention.",
+  "proposed_action": null,
+  "historique": [],
+  "tickets_ouverts": [],
+  "mode": "regles",
+  "demande_id": "bf01fc3e8b6040c0bda58435181e8f34",
+  "results": [
+    {
+      "point_id": "ebf61a98-7ede-5a80-aa81-8df0dfd4826a",
+      "document_id": "guide_alarmes_pompe_a",
+      "version": "1.2",
+      "page": 2,
+      "element_id": "p2-chunk1",
+      "element_type": "texte",
+      "family": "pompes",
+      "equipment_id": "NV-P200",
+      "text": "• Voyant : TEMP - orange fixe\n• Déclenchement : Température palier supérieure à 85 °C pendant 30 s (arrêt automatique à 90 °C)\n• Gravité : Avertissement\n• Causes : Quantité de graisse insuffisante ou excessive ; Roulement usé ou endommagé ;\nDésalignement de l'accouplement ; Ventilation du moteur obstruée\n• Conduite à tenir : Mesurer la température réelle au thermomètre infrarouge ; Contrôler la quantité de\ngraisse selon la procédure de graissage ; Inspecter la ventilation du moteur et nettoyer la grille ; Si la\ntempérature reste supérieure à 80 °C après 30 minutes, arrêter la pompe et ouvrir un ticket\nFiche A-202 - Pression de refoulement basse\n• Voyant : PRESS - orange fixe\n• Déclenchement : Pression de refoulement inférieure à 3,5 bar pendant plus de 10 s\n• Gravité : Avertissement",
+      "text_similarity": 0.7959036666319668,
+      "score": 0.02565270188221008,
+      "modalities": [
+        "text",
+        "text_to_image"
+      ],
+      "document_url": "/documents/guide_alarmes_pompe_a#page=2",
+      "asset_url": null
+    },
+    {
+      "point_id": "2c05c31b-2c7f-5197-9fe6-a1582a3cfa68",
+      "document_id": "fiche_tech_pompe_a",
+      "version": "1.3",
+      "page": 1,
+      "element_id": "p1-chunk1",
+      "element_type": "texte",
+      "family": "pompes",
+      "equipment_id": "NV-P200",
+      "text": "Fiche technique NV-P200\nRéf. NV-FT-P200 - Rév. 1.3 - 2024\n1. Caractéristiques\nCaractéristique\nValeur\nDébit nominal\n200 m³/h\nHauteur manométrique\n62 m (6,0 bar)\nPuissance moteur\n45 kW\nVitesse de rotation\n1 480 tr/min\nTension d'alimentation\n400 V triphasé 50 Hz\nCourant nominal In\n78 A\nFluide admis\nEau industrielle, 5 à 60 °C\nMasse\n620 kg\nType d'étanchéité\nGarniture mécanique simple\nIndice de protection\nIP55\nSeuil d'alarme température palier\n80 °C\nSeuil d'arrêt température palier\n90 °C\nPression de refoulement minimale\n3,5 bar\nSeuil d'alarme vibrations\n4,5 mm/s RMS\n2. Plaque signalétique\nLa plaque signalétique est fixée sur le bâti, côté panneau de commande. Elle indique : constructeur\n(Norvane Industries), modèle (NV-P200), numéro de série (format NV200-AAAA-NNNN), année de",
+      "text_similarity": 0.7553459955184041,
+      "score": 0.023873015873015872,
+      "modalities": [
+        "text",
+        "text_to_image"
+      ],
+      "document_url": "/documents/fiche_tech_pompe_a#page=1",
+      "asset_url": null
+    },
+    {
+      "point_id": "33626f3f-2cd4-5afe-8a09-8b6027aa1205",
+      "document_id": "manuel_pompe_a",
+      "version": "2.0",
+      "page": 6,
+      "element_id": "p6-chunk1",
+      "element_type": "texte",
+      "family": "pompes",
+      "equipment_id": "NV-P200",
+      "text": "4. Caractéristiques techniques\nLes caractéristiques principales du NV-P200 sont données dans le tableau suivant. Les valeurs sont valables\npour les conditions de référence indiquées sur la plaque signalétique.\nCaractéristique\nValeur\nDébit nominal\n200 m³/h\nHauteur manométrique\n62 m (6,0 bar)\nPuissance moteur\n45 kW\nVitesse de rotation\n1 480 tr/min\nTension d'alimentation\n400 V triphasé 50 Hz\nCourant nominal In\n78 A\nFluide admis\nEau industrielle, 5 à 60 °C\nMasse\n620 kg\nType d'étanchéité\nGarniture mécanique simple\nIndice de protection\nIP55\nSeuil d'alarme température palier\n80 °C\nSeuil d'arrêt température palier\n90 °C\nPression de refoulement minimale\n3,5 bar\nSeuil d'alarme vibrations\n4,5 mm/s RMS\nFigure 4.1 - Courbe de performance du NV-P200",
+      "text_similarity": 0.7526284539674011,
+      "score": 0.024553571428571428,
+      "modalities": [
+        "text",
+        "text_to_image"
+      ],
+      "document_url": "/documents/manuel_pompe_a#page=6",
+      "asset_url": null
+    },
+    {
+      "point_id": "9282003d-a320-5653-9ae7-33db2a866277",
+      "document_id": "manuel_pompe_a",
+      "version": "2.0",
+      "page": 12,
+      "element_id": "p12-chunk1",
+      "element_type": "texte",
+      "family": "pompes",
+      "equipment_id": "NV-P200",
+      "text": "10. Alarmes et défauts\nLe tableau ci-dessous récapitule les alarmes du NV-P200. Une alarme de gravité « Avertissement » n'arrête\npas l'équipement ; un « Défaut avec arrêt » provoque l'arrêt automatique.\nCode\nDésignation\nVoyant\nÉtat du voyant\nGravité\nA-201\nTempérature palier élevée\nTEMP\norange fixe\nAvertissement\nA-202\nPression de refoulement basse\nPRESS\norange fixe\nAvertissement\nA-203\nFuite de garniture mécanique\nDEFAUT\nrouge clignotant lent (1 Hz)\nDéfaut avec arrêt\nA-204\nSurintensité moteur\nDEFAUT\nrouge fixe\nDéfaut avec arrêt\nA-205\nNiveau d'aspiration bas (marche à\nsec)\nPRESS\norange clignotant\nDéfaut avec arrêt\n10.1 Détail des alarmes\nA-201 - Température palier élevée. Voyant TEMP orange fixe. Déclenchement : Température palier",
+      "text_similarity": 0.7926591010261008,
+      "score": 0.029827662395050816,
+      "modalities": [
+        "text",
+        "text_to_image"
+      ],
+      "document_url": "/documents/manuel_pompe_a#page=12",
+      "asset_url": null
+    },
+    {
+      "point_id": "c0922ee3-e557-5bba-8541-8aedba01e2e0",
+      "document_id": "guide_alarmes_pompe_a",
+      "version": "1.2",
+      "page": 1,
+      "element_id": "p1-chunk1",
+      "element_type": "texte",
+      "family": "pompes",
+      "equipment_id": "NV-P200",
+      "text": "Guide des alarmes NV-P200\nRéf. NV-ALM-P200 - Rév. 1.2 - 09/2023\n1. Objet\nCe guide aide le technicien à interpréter les voyants et les codes d'alarme du NV-P200 et à décider de la\nconduite à tenir. Il complète le manuel NV-MAN-P200 sans le remplacer.\nPrincipe : relever d'abord le code affiché à l'écran et l'état exact des voyants (fixe ou clignotant), puis\nidentifier l'équipement par sa plaque signalétique. Une même couleur de voyant peut avoir des\nsignifications différentes d'un modèle à l'autre.\n2. Tableau récapitulatif\nCode\nDésignation\nVoyant\nÉtat du voyant\nGravité\nA-201\nTempérature palier élevée\nTEMP\norange fixe\nAvertissement\nA-202\nPression de refoulement basse\nPRESS\norange fixe\nAvertissement\nA-203\nFuite de garniture mécanique\nDEFAUT\nrouge clignotant lent (1 Hz)\nDéfaut avec arrêt\nA-204\nSurintensité moteur\nDEFAUT\nrouge fixe",
+      "text_similarity": 0.7416842357708953,
+      "score": 0.028205128205128206,
+      "modalities": [
+        "text",
+        "text_to_image"
+      ],
+      "document_url": "/documents/guide_alarmes_pompe_a#page=1",
+      "asset_url": null
+    }
+  ],
+  "execution": {
+    "etapes": [
+      "verifier_acces",
+      "analyser_demande",
+      "rechercher_sources",
+      "construire_reponse",
+      "verifier_reponse",
+      "repondre"
+    ],
+    "appels_mcp": [],
+    "appels_modele": [],
+    "duree_s": 4.41
+  }
+}

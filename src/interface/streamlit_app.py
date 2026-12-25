@@ -16,6 +16,7 @@ RACINE = str(Path(__file__).resolve().parents[2])
 if RACINE not in sys.path:
     sys.path.insert(0, RACINE)
 
+from src.interface.aide import afficher_aide  # noqa: E402
 from src.interface.connexion import GROUPE_NOUVEAU_COMPTE, page_connexion  # noqa: E402
 
 API_URL = os.getenv("MAINTIDOC_API_URL", "http://localhost:8000").rstrip("/")
@@ -54,7 +55,7 @@ EXEMPLES = [
 EXEMPLES_NOUVEAU_COMPTE = [
     "Comment consigner un équipement avant une intervention ?",
     "Quels équipements de protection sont obligatoires ?",
-    "Que dit la note de service NS-2025-11 sur les cadenas ?",
+    "Comment redémarrer un équipement après un arrêt d'urgence ?",
 ]
 
 st.set_page_config(
@@ -276,6 +277,8 @@ def barre_laterale() -> str:
                     st.success(f"{reponse.json()['pages']} page(s) indexée(s).")
                 else:
                     st.error(detail(reponse))
+        if st.button("Aide", icon=":material/help:", width="stretch"):
+            afficher_aide(etat.groupes)
         if st.button("Nouvelle conversation", width="stretch"):
             etat.echanges = []
             st.rerun()

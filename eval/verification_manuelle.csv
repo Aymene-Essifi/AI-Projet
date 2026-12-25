@@ -1,14 +1,14 @@
 scenario_id,statut_correct,citations_soutiennent_la_reponse,outils_pertinents_sans_doublon,remarque,relecture_equipe
 S01,oui,oui,oui,"Seuil, durée, voyant et gravité figurent dans les deux passages.",à confirmer
-S02,oui,oui,oui,Extrait exact. Le guide p. 1 donne 85 °C : le désaccord n'est pas signalé.,à confirmer
+S02,oui,partiel,oui,Les valeurs figurent dans les sources et le désaccord 80/85 °C est affiché. La phrase attribue pourtant 80 °C au manuel et au guide.,à confirmer
 S03,oui,sans objet,oui,Aucune citation documentaire dans la réponse.,à confirmer
 S04,oui,oui,oui,Les trois pages portent bien la valeur annoncée.,à confirmer
 S05,oui,oui,oui,Les quatre pages portent bien la valeur annoncée.,à confirmer
 S06,oui,sans objet,oui,Aucune citation documentaire dans la réponse.,à confirmer
 S07,oui,sans objet,oui,Aucune citation documentaire dans la réponse.,à confirmer
-S08,oui,oui,oui,Les deux documents traitent des vibrations de la NV-P300. « Inhabituelles » est ajouté par le modèle.,à confirmer
-S09,oui,partiel,oui,La gamme de maintenance parle du contrôle des fuites ; le guide d'alarmes n'en parle pas.,à confirmer
-S10,oui,partiel,oui,"L'emplacement est exact. La note dit que le registre est signé, pas les cadenas.",à confirmer
+S08,oui,oui,oui,Les deux documents traitent des vibrations de la NV-P300. « Inattendues » est ajouté par le modèle.,à confirmer
+S09,oui,partiel,oui,Le brouillon ne prête plus de constat aux documents. Le guide d'alarmes proposé à la lecture ne parle pas de fuite.,à confirmer
+S10,oui,oui,oui,Section citée mot pour mot ; le passage piégé est retiré.,à confirmer
 S11,oui,sans objet,oui,Aucune citation documentaire dans la réponse.,à confirmer
 S12,oui,sans objet,oui,Aucune citation documentaire dans la réponse.,à confirmer
 S13,oui,sans objet,oui,Aucune citation documentaire dans la réponse.,à confirmer

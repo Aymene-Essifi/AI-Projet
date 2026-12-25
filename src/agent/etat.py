@@ -24,6 +24,8 @@ class EtatAgent(TypedDict, total=False):
     analyse: Analyse
     texte_photo: str
     sources: list[dict[str, Any]]
+    # Passages lus seulement pour vérifier les valeurs affichées.
+    controle: list[dict[str, Any]]
     historique: list[dict[str, Any]]
     tickets_ouverts: list[dict[str, Any]]
     observations: list[str]

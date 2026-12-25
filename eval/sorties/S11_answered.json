@@ -26,7 +26,7 @@
     }
   ],
   "mode": "regles",
-  "demande_id": "497a1413889240e2bab298ec12239f9d",
+  "demande_id": "e7ed9a0a4a4d438da83ddc12aab5e1b7",
   "results": [
     {
       "point_id": "2d8b564e-260a-5a71-bf70-21130d61ba54",
@@ -66,6 +66,6 @@
       }
     ],
     "appels_modele": [],
-    "duree_s": 4.44
+    "duree_s": 3.56
   }
 }

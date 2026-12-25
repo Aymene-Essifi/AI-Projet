@@ -30,7 +30,7 @@
   "historique": [],
   "tickets_ouverts": [],
   "mode": "regles",
-  "demande_id": "bf01fc3e8b6040c0bda58435181e8f34",
+  "demande_id": "b19d36bd74c54aff91d08cd8c758752b",
   "results": [
     {
       "point_id": "ebf61a98-7ede-5a80-aa81-8df0dfd4826a",
@@ -139,6 +139,6 @@
     ],
     "appels_mcp": [],
     "appels_modele": [],
-    "duree_s": 4.41
+    "duree_s": 7.93
   }
 }
