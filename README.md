@@ -26,7 +26,7 @@ La réponse porte un de ces quatre statuts : `answered`, `needs_clarification`, 
 Prérequis : Python 3.13 et [Ollama](https://ollama.com). Docker Desktop est nécessaire pour l'installation complète.
 
 ```powershell
-git clone https://github.com/Aymene-Essifi/AI-VIsuelle-.git maintidoc
+git clone https://github.com/Aymene-Essifi/AI-Projet.git maintidoc
 cd maintidoc
 ollama pull qwen3-vl:2b-instruct-q4_K_M
 ollama pull qwen3-embedding:0.6b

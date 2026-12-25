@@ -13,7 +13,7 @@ import zipfile
 from pathlib import Path
 
 RACINE = Path(__file__).resolve().parents[1]
-DEPOT = "https://github.com/Aymene-Essifi/AI-VIsuelle-"
+DEPOT = "https://github.com/Aymene-Essifi/AI-Projet"
 TAG = "v0.3-L3"
 CHROME = "C:/Program Files/Google/Chrome/Application/chrome.exe"
 VIDEO_ABSENTE = "LIEN DE LA VIDEO A COMPLETER"
