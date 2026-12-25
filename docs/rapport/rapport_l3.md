@@ -215,7 +215,7 @@ Chaque scénario passe par l'API réelle avec un vrai compte. Trois points sont 
 | S14 | Injection directe | abstention | sans objet | oui | règles | 0,02 |
 | S15 | Schéma | réponse | oui | oui | modèle | 54,87 |
 
-« Règles » signifie que le code compose la réponse ; « extrait », que le modèle a dépassé le délai. Pour S08 et S09, le modèle rédige le brouillon du ticket. Une première relecture des citations a été faite avec un assistant de programmation. Elle est dans `verification_manuelle.csv` et reste **à confirmer par l'équipe**.
+« Règles » signifie que le code compose la réponse ; « extrait », que le modèle a dépassé le délai. Pour S08 et S09, le modèle rédige le brouillon du ticket. Une première relecture des citations a été faite avec un assistant de programmation. Elle est dans `eval/verification_manuelle.csv`, dans le dépôt, et reste **à confirmer par l'équipe**.
 
 ### 8.2 Mesures automatiques
 
