@@ -10,6 +10,7 @@ import time
 from dataclasses import dataclass
 from typing import Any
 
+from app.auth_store import AuthAccountStore, StoredAccount
 from app.external_identity import ExternalUserDirectory
 from app.security import AuthenticatedPrincipal, authorized_group_ids
 
@@ -166,10 +167,12 @@ class DemoAuthenticator:
         serialized_users: str,
         *,
         external_user_directory: ExternalUserDirectory | None = None,
+        account_store: AuthAccountStore | None = None,
     ) -> None:
         self._secret = secret.encode("utf-8")
         self._users: dict[str, DemoUser] = {}
         self._external_user_directory = external_user_directory
+        self._account_store = account_store
         self._secret_error: AuthenticationConfigurationError | None = None
         self._demo_configuration_error: AuthenticationConfigurationError | None = None
         if not secret.strip():
@@ -198,13 +201,46 @@ class DemoAuthenticator:
                 "At least one demo user must be configured."
             )
 
+    def ensure_registration_admin(self) -> None:
+        self._ensure_configured()
+        if not any("GRP-SUP" in user.groups for user in self._users.values()):
+            raise AuthenticationConfigurationError(
+                "A GRP-SUP account must be configured before registration is enabled."
+            )
+
+    def set_account_store(self, account_store: AuthAccountStore) -> None:
+        if self._account_store is not None and self._account_store is not account_store:
+            raise ValueError("An account store is already configured.")
+        self._account_store = account_store
+
+    def _configured_user(self, user_id: str) -> DemoUser | None:
+        user = self._users.get(user_id)
+        if user is not None or self._account_store is None:
+            return user
+        account: StoredAccount | None = self._account_store.get_account(user_id)
+        if account is None:
+            return None
+        return DemoUser(
+            user_id=account.user_id,
+            password_hash=account.password_hash,
+            groups=account.groups,
+        )
+
+    def has_user(self, user_id: str) -> bool:
+        if any(configured_id.casefold() == user_id.casefold() for configured_id in self._users):
+            return True
+        return (
+            self._account_store is not None
+            and self._account_store.has_account(user_id)
+        )
+
     def authenticate(
         self,
         user_id: str,
         password: str,
     ) -> tuple[str, AuthenticatedPrincipal] | None:
         self._ensure_configured()
-        user = self._users.get(user_id)
+        user = self._configured_user(user_id)
         if user is None:
             hashlib.pbkdf2_hmac(
                 "sha256",
@@ -232,7 +268,7 @@ class DemoAuthenticator:
     def issue_token(self, principal: AuthenticatedPrincipal) -> str:
         self._ensure_configured()
         groups = authorized_group_ids(principal)
-        user = self._users.get(principal.user_id)
+        user = self._configured_user(principal.user_id)
         if user is None or not groups.issubset(user.groups):
             raise PermissionError(
                 "A session can only be issued for the configured user groups."
@@ -287,7 +323,7 @@ class DemoAuthenticator:
         user_id: str,
     ) -> AuthenticatedPrincipal:
         self._ensure_secret()
-        user = self._users.get(user_id)
+        user = self._configured_user(user_id)
         external_groups = (
             self._external_user_directory.groups_for_user_id(user_id)
             if self._external_user_directory is not None
@@ -338,7 +374,8 @@ class DemoAuthenticator:
             if self._external_user_directory is not None
             else None
         )
-        if user_id not in self._users and external_groups is None:
+        user = self._configured_user(user_id)
+        if user is None and external_groups is None:
             return None
         principal = AuthenticatedPrincipal(
             user_id=user_id,
@@ -348,11 +385,7 @@ class DemoAuthenticator:
             authorized_group_ids(principal)
         except PermissionError:
             return None
-        configured_groups = (
-            self._users[user_id].groups
-            if user_id in self._users
-            else external_groups
-        )
+        configured_groups = user.groups if user is not None else external_groups
         if configured_groups is None or not principal.groups.issubset(configured_groups):
             return None
         return principal

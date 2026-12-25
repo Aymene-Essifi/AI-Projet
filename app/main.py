@@ -21,7 +21,9 @@ from app.auth import (
     SESSION_TTL_SECONDS,
     AuthenticationConfigurationError,
     DemoAuthenticator,
+    hash_password,
 )
+from app.auth_store import ASSIGNABLE_GROUPS, AuthAccountStore
 from app.channels import (
     ChannelAuthorizationError,
     ChannelConfigurationError,
@@ -63,6 +65,20 @@ class LoginRequest(BaseModel):
 
 class StrictRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
+
+
+class RegistrationRequest(StrictRequest):
+    user_id: str = Field(
+        min_length=3,
+        max_length=128,
+        pattern=r"^[A-Za-z0-9][A-Za-z0-9._@+-]{2,127}$",
+    )
+    password: str = Field(min_length=12, max_length=256)
+    requested_groups: list[str] = Field(min_length=1, max_length=2)
+
+
+class RegistrationApprovalRequest(StrictRequest):
+    groups: list[str] = Field(min_length=1, max_length=2)
 
 
 class EquipmentHistoryRequest(StrictRequest):
@@ -118,6 +134,17 @@ def require_authenticated_principal(
     return principal
 
 
+def require_administrator(
+    principal: AuthenticatedPrincipal = Depends(require_authenticated_principal),
+) -> AuthenticatedPrincipal:
+    if "GRP-SUP" not in authorized_group_ids(principal):
+        raise HTTPException(
+            status_code=403,
+            detail="Administrator access is required.",
+        )
+    return principal
+
+
 def _decode_image(
     payload: SearchRequest,
     *,
@@ -169,6 +196,8 @@ def create_app(
         visual_min_similarity=configuration.search_visual_min_similarity,
     )
     application = FastAPI(title=configuration.app_name)
+    account_store = AuthAccountStore(configuration.auth_database_path)
+    application.state.auth_store = account_store
     allowed_hosts = [
         host.strip()
         for host in configuration.app_allowed_hosts.split(",")
@@ -205,11 +234,16 @@ def create_app(
         external_identity_error: ExternalIdentityConfigurationError | None = exc
     else:
         external_identity_error = None
-    application.state.authenticator = authenticator or DemoAuthenticator(
-        configuration.app_auth_secret,
-        configuration.demo_users_json,
-        external_user_directory=external_user_directory,
-    )
+    if authenticator is None:
+        application.state.authenticator = DemoAuthenticator(
+            configuration.app_auth_secret,
+            configuration.demo_users_json,
+            external_user_directory=external_user_directory,
+            account_store=account_store,
+        )
+    else:
+        authenticator.set_account_store(account_store)
+        application.state.authenticator = authenticator
     application.state.entra_authenticator = entra_authenticator
     application.state.entra_configuration_error = external_identity_error
     if entra_authenticator is None and external_identity_error is None:
@@ -356,6 +390,99 @@ def create_app(
             path="/",
         )
         return response
+
+    @application.post("/auth/register", status_code=202)
+    def register(payload: RegistrationRequest) -> dict[str, Any]:
+        authenticator = application.state.authenticator
+        try:
+            authenticator.ensure_registration_admin()
+        except AuthenticationConfigurationError as exc:
+            raise HTTPException(
+                status_code=503,
+                detail="Registration is not configured correctly.",
+            ) from exc
+        if (
+            len(set(payload.requested_groups)) != len(payload.requested_groups)
+            or not set(payload.requested_groups).issubset(ASSIGNABLE_GROUPS)
+        ):
+            raise HTTPException(
+                status_code=422,
+                detail="Choose one or more valid equipment groups.",
+            )
+        password_hash = hash_password(payload.password)
+        if not authenticator.has_user(payload.user_id):
+            application.state.auth_store.submit_registration(
+                payload.user_id,
+                password_hash,
+                payload.requested_groups,
+            )
+        return {
+            "accepted": True,
+            "message": (
+                "Si l’identifiant est disponible, la demande sera examinée "
+                "par un administrateur."
+            ),
+        }
+
+    @application.get("/auth/admin/registrations")
+    def list_registrations(
+        _: AuthenticatedPrincipal = Depends(require_administrator),
+    ) -> dict[str, list[dict[str, Any]]]:
+        requests = application.state.auth_store.list_pending_registrations()
+        return {
+            "registrations": [
+                {
+                    "request_id": item.request_id,
+                    "user_id": item.user_id,
+                    "requested_groups": list(item.requested_groups),
+                    "created_at": item.created_at,
+                }
+                for item in requests
+            ]
+        }
+
+    @application.post("/auth/admin/registrations/{request_id}/approve")
+    def approve_registration(
+        request_id: str,
+        payload: RegistrationApprovalRequest,
+        _: AuthenticatedPrincipal = Depends(require_administrator),
+    ) -> dict[str, Any]:
+        if (
+            len(set(payload.groups)) != len(payload.groups)
+            or not set(payload.groups).issubset(ASSIGNABLE_GROUPS)
+        ):
+            raise HTTPException(
+                status_code=422,
+                detail="Choose one or more valid equipment groups.",
+            )
+        pending = application.state.auth_store.get_pending_registration(request_id)
+        if pending is None:
+            raise HTTPException(status_code=404, detail="Registration not found.")
+        if application.state.authenticator.has_user(pending.user_id):
+            raise HTTPException(
+                status_code=409,
+                detail="This user ID is already configured.",
+            )
+        account = application.state.auth_store.approve_registration(
+            request_id,
+            payload.groups,
+        )
+        if account is None:
+            raise HTTPException(status_code=404, detail="Registration not found.")
+        return {
+            "approved": True,
+            "user_id": account.user_id,
+            "groups": sorted(account.groups),
+        }
+
+    @application.delete("/auth/admin/registrations/{request_id}")
+    def reject_registration(
+        request_id: str,
+        _: AuthenticatedPrincipal = Depends(require_administrator),
+    ) -> dict[str, bool]:
+        if not application.state.auth_store.reject_registration(request_id):
+            raise HTTPException(status_code=404, detail="Registration not found.")
+        return {"rejected": True}
 
     @application.get("/auth/me")
     def current_user(

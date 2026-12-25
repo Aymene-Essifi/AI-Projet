@@ -13,6 +13,10 @@ from starlette.types import ASGIApp
 
 
 LOGGER = logging.getLogger("maintidoc.requests")
+_AUTH_RATE_LIMITS = {
+    "/auth/login": 10,
+    "/auth/register": 5,
+}
 
 
 @dataclass
@@ -35,14 +39,14 @@ class RequestGuardMiddleware(BaseHTTPMiddleware):
         self._rate_limit_window_seconds = rate_limit_window_seconds
         self._windows: dict[tuple[str, str], _RateWindow] = {}
 
-    def _is_limited(self, client_id: str, path: str) -> bool:
+    def _is_limited(self, client_id: str, path: str, limit: int) -> bool:
         now = time.monotonic()
         cutoff = now - self._rate_limit_window_seconds
         key = (client_id, path)
         window = self._windows.setdefault(key, _RateWindow(deque()))
         while window.timestamps and window.timestamps[0] <= cutoff:
             window.timestamps.popleft()
-        if len(window.timestamps) >= self._rate_limit_requests:
+        if len(window.timestamps) >= limit:
             return True
         window.timestamps.append(now)
         return False
@@ -71,7 +75,11 @@ class RequestGuardMiddleware(BaseHTTPMiddleware):
 
         client_id = request.client.host if request.client else "unknown"
         path = request.url.path
-        if self._is_limited(client_id, path):
+        path_limit = min(
+            self._rate_limit_requests,
+            _AUTH_RATE_LIMITS.get(path, self._rate_limit_requests),
+        )
+        if self._is_limited(client_id, path, path_limit):
             LOGGER.warning(
                 "request_rejected",
                 extra={

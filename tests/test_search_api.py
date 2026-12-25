@@ -62,6 +62,7 @@ class SearchApiTests(unittest.TestCase):
                     }
                 ]
             ),
+            auth_database_path=Path(self.temporary_directory.name) / "auth.sqlite3",
             vlm_api_base_url="",
             vlm_model="",
             vlm_api_key="",
@@ -217,6 +218,130 @@ class SearchApiTests(unittest.TestCase):
         self.assertIn('id="conversation-panel"', response.text)
         self.assertIn("conversationHistory", response.text)
         self.assertIn("clear-conversation-button", response.text)
+        self.assertIn('id="registration-form"', response.text)
+        self.assertIn('id="admin-panel"', response.text)
+
+    def test_registration_requires_admin_approval_and_uses_assigned_groups(self) -> None:
+        admin_password = "admin-password-for-tests"
+        configuration = Settings(
+            app_env="test",
+            app_auth_secret="test-authentication-secret-32-bytes",
+            demo_users_json=json.dumps(
+                [
+                    {
+                        "user_id": "USR-ADMIN",
+                        "password_hash": hash_password(
+                            admin_password,
+                            iterations=100_000,
+                        ),
+                        "groups": ["GRP-CMP", "GRP-PMP", "GRP-SUP"],
+                    }
+                ]
+            ),
+            auth_database_path=Path(self.temporary_directory.name) / "auth.sqlite3",
+            vlm_api_base_url="",
+            vlm_model="",
+            vlm_api_key="",
+            vlm_max_image_bytes=None,
+            vlm_max_context_chars=None,
+            vlm_max_output_tokens=None,
+        )
+        application = create_app(self.index, configuration=configuration)
+        registration_client = TestClient(application)
+        registration = {
+            "user_id": "USR-NEW",
+            "password": "new-user-password",
+            "requested_groups": ["GRP-PMP"],
+        }
+
+        rejected_self_admin = registration_client.post(
+            "/auth/register",
+            json={**registration, "requested_groups": ["GRP-SUP"]},
+        )
+        self.assertEqual(rejected_self_admin.status_code, 422)
+        submitted = registration_client.post("/auth/register", json=registration)
+        self.assertEqual(submitted.status_code, 202)
+        self.assertEqual(registration_client.get("/auth/admin/registrations").status_code, 401)
+        self.assertEqual(
+            registration_client.post(
+                "/auth/login",
+                json={
+                    "user_id": registration["user_id"],
+                    "password": registration["password"],
+                },
+            ).status_code,
+            401,
+        )
+
+        admin_client = TestClient(application)
+        admin_login = admin_client.post(
+            "/auth/login",
+            json={"user_id": "USR-ADMIN", "password": admin_password},
+        )
+        self.assertEqual(admin_login.status_code, 200)
+        pending = admin_client.get("/auth/admin/registrations").json()["registrations"]
+        self.assertEqual(len(pending), 1)
+        request_id = pending[0]["request_id"]
+
+        self.assertEqual(
+            admin_client.post(
+                f"/auth/admin/registrations/{request_id}/approve",
+                json={"groups": ["GRP-SUP"]},
+            ).status_code,
+            422,
+        )
+        approved = admin_client.post(
+            f"/auth/admin/registrations/{request_id}/approve",
+            json={"groups": ["GRP-CMP"]},
+        )
+        self.assertEqual(approved.status_code, 200)
+        self.assertEqual(approved.json()["groups"], ["GRP-CMP"])
+
+        restarted_application = create_app(self.index, configuration=configuration)
+        user_client = TestClient(restarted_application)
+        user_login = user_client.post(
+            "/auth/login",
+            json={
+                "user_id": registration["user_id"],
+                "password": registration["password"],
+            },
+        )
+        self.assertEqual(user_login.status_code, 200)
+        self.assertEqual(
+            user_client.get("/auth/me").json(),
+            {"user_id": "USR-NEW", "groups": ["GRP-CMP"]},
+        )
+        self.assertEqual(user_client.get("/auth/admin/registrations").status_code, 403)
+
+    def test_registration_endpoint_has_a_five_request_rate_limit(self) -> None:
+        configuration = Settings(
+            app_env="test",
+            app_auth_secret="test-authentication-secret-32-bytes",
+            demo_users_json="[]",
+            auth_database_path=Path(self.temporary_directory.name) / "auth.sqlite3",
+            vlm_api_base_url="",
+            vlm_model="",
+            vlm_api_key="",
+            vlm_max_image_bytes=None,
+            vlm_max_context_chars=None,
+            vlm_max_output_tokens=None,
+            rate_limit_requests=60,
+            rate_limit_window_seconds=60,
+        )
+        client = TestClient(create_app(self.index, configuration=configuration))
+        payload = {
+            "user_id": "USR-NEW",
+            "password": "new-user-password",
+            "requested_groups": ["GRP-PMP"],
+        }
+
+        responses = [
+            client.post("/auth/register", json=payload)
+            for _ in range(6)
+        ]
+
+        self.assertEqual([response.status_code for response in responses[:5]], [503] * 5)
+        self.assertEqual(responses[5].status_code, 429)
 
     def test_production_applies_security_headers_and_allowed_hosts(self) -> None:
         configuration = Settings(

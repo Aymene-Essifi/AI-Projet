@@ -7,10 +7,15 @@ permet de se connecter, poser une question, joindre une image, consulter la rép
 et ses citations, puis fermer la session. Le navigateur n’envoie ni groupes d’accès
 ni identité à la recherche : les groupes sont associés au compte côté serveur.
 
-La page propose des formulations de départ pour les alarmes, l’identification
-d’équipement et les consignes de sécurité. Elles remplissent le champ de question
-sans lancer de recherche ; l’état de chargement est visible pendant une recherche,
-la préparation d’une photo ou le chargement de l’historique.
+La page permet aussi de demander la création d’un compte. Un administrateur examine
+les demandes et attribue les groupes d’accès ; les groupes choisis par le demandeur
+ne sont que des souhaits. Les comptes approuvés et les demandes en attente sont
+stockés dans la base locale `AUTH_DATABASE_PATH`.
+
+La page propose également des formulations de départ pour les alarmes,
+l’identification d’équipement et les consignes de sécurité. Elles remplissent le
+champ de question sans lancer de recherche ; l’état de chargement est visible
+pendant une recherche, la préparation d’une photo ou le chargement de l’historique.
 
 L’interface utilise une grille responsive : la recherche occupe toute la largeur,
 les panneaux d’historique et de ticket se placent côte à côte sur écran large,
@@ -22,31 +27,35 @@ l’onglet courant. Elle n’utilise ni cookie, ni localStorage, ni stockage ser
 La déconnexion ou le bouton « Effacer l’historique » supprime ces entrées.
 
 L’interface est un fichier HTML autonome, sans dépendance de compilation. Elle
-appelle les routes `/auth/login`, `/auth/me`, `/auth/logout` et `/ask`. Les textes
-issus des réponses sont insérés comme texte, pas interprétés comme HTML.
+appelle les routes `/auth/login`, `/auth/register`, `/auth/admin/registrations`,
+`/auth/me`, `/auth/logout` et `/ask`. Les textes issus des réponses sont insérés
+comme texte, pas interprétés comme HTML.
 
 ## Configurer les comptes locaux
 
-L’authentification reste désactivée tant que les valeurs de `.env` ne sont pas
-renseignées. Générer une clé de session aléatoire et des empreintes de mot de passe :
+L’authentification locale n’a pas de mot de passe par défaut. Depuis la racine du
+dépôt, initialiser le premier administrateur :
 
 ```powershell
-python -c "import secrets; print(secrets.token_urlsafe(48))"
-python -m scripts.create_demo_password_hash
+python -m scripts.bootstrap_admin
 ```
 
-Le générateur demande deux fois le mot de passe, exige au moins 12 caractères et
-affiche uniquement une empreinte PBKDF2. Mettre la clé générée dans
-`APP_AUTH_SECRET` et créer `DEMO_USERS_JSON` dans `.env`, par exemple :
+Le script vérifie que `.env` est ignoré par Git, demande un identifiant (par défaut
+`admin`) et un mot de passe saisi deux fois, puis stocke uniquement son hash PBKDF2.
+Il crée une clé de session si nécessaire et attribue au premier admin les groupes
+`GRP-CMP`, `GRP-PMP` et `GRP-SUP`. Redémarrer l’API après l’initialisation. Le mot
+de passe n’est ni affiché ni ajouté au dépôt ; c’est celui saisi localement.
 
-```json
-[{"user_id":"USR-PMP","password_hash":"<empreinte générée>","groups":["GRP-PMP"]}]
-```
+Les nouveaux utilisateurs peuvent ensuite demander un compte depuis l’écran de
+connexion. Un admin connecté avec `GRP-SUP` voit la file des demandes et choisit
+les groupes d’équipement à attribuer ; l’inscription ne peut pas créer un admin.
+Les routes de connexion et d’inscription sont limitées en fréquence.
 
-Ce JSON est la valeur de `DEMO_USERS_JSON`. Ajouter un objet par utilisateur et
-attribuer les groupes uniquement dans cette configuration serveur. Ne pas utiliser
-un secret d’exemple, un mot de passe partagé ou un compte avec plusieurs groupes
-pour contourner les règles d’accès. `.env` doit rester ignoré par Git.
+Pour configurer des comptes locaux supplémentaires sans inscription, le générateur
+`python -m scripts.create_demo_password_hash` demande un mot de passe deux fois et
+affiche uniquement son empreinte. Ajouter l’identifiant, l’empreinte et les groupes
+à `DEMO_USERS_JSON` dans `.env`. Ne pas utiliser un secret d’exemple ou un mot de
+passe partagé. `.env` doit rester ignoré par Git.
 
 L’application signe une session contenant l’identifiant, les groupes configurés et
 une expiration de huit heures. Le cookie est `HttpOnly`, `SameSite=Strict`, limité à

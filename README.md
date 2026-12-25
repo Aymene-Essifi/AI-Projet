@@ -157,7 +157,7 @@ app/, web/         interface web des semaines 1 à 4
 
 ## Interface web des semaines 1 à 4
 
-Cette interface utilise un autre corpus, décrit par `data/universe.json` et sa [fiche](data/DATASET_CARD.md). `python scripts/validate_dataset.py` en vérifie la cohérence.
+Les nouveaux utilisateurs peuvent demander un compte depuis le navigateur ; un administrateur approuve la demande et attribue les groupes côté serveur. Cette interface utilise un autre corpus, décrit par `data/universe.json` et sa [fiche](data/DATASET_CARD.md). `python scripts/validate_dataset.py` en vérifie la cohérence.
 
 ## Documentation
 

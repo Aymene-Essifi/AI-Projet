@@ -313,6 +313,36 @@
         background: #e2eee8;
         font-size: .8rem;
       }
+      .auth-details {
+        margin-top: 1.25rem;
+        background: #f8fbfa;
+      }
+      .auth-details summary { color: var(--brand-dark); }
+      .group-choices {
+        margin: 1rem 0 0;
+        padding: .8rem 1rem;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+      }
+      .group-choices legend { padding: 0 .35rem; font-weight: 700; }
+      .group-choice {
+        display: flex;
+        align-items: center;
+        gap: .55rem;
+        margin: .55rem 0;
+        font-weight: 500;
+      }
+      .group-choice input { width: 1rem; height: 1rem; accent-color: var(--brand); }
+      .registration-entry {
+        margin: .75rem 0;
+        padding: 1rem;
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        background: #f8fbfa;
+      }
+      .registration-entry h3 { margin-top: 0; }
+      .registration-entry .group-choices { background: #fff; }
+      #admin-panel { grid-column: 1 / -1; }
 
       [hidden] { display: none !important; }
 
@@ -389,9 +419,57 @@
         <a id="entra-login-button" class="entra-button" href="/auth/entra/login" hidden>
           Se connecter avec Microsoft Entra ID
         </a>
+        <details id="registration-details" class="auth-details">
+          <summary>Première connexion ? Demander un accès</summary>
+          <p class="hint">
+            Votre demande sera examinée par un administrateur. Les accès demandés
+            ne sont pas accordés automatiquement.
+          </p>
+          <form id="registration-form">
+            <label for="registration-user-id">Identifiant</label>
+            <input id="registration-user-id" name="user_id" type="text" autocomplete="username"
+              required minlength="3" maxlength="128" pattern="[A-Za-z0-9][A-Za-z0-9._@+-]{2,127}">
+            <label for="registration-password">Mot de passe (12 caractères minimum)</label>
+            <input id="registration-password" name="password" type="password"
+              autocomplete="new-password" required minlength="12" maxlength="256">
+            <label for="registration-password-confirmation">Confirmer le mot de passe</label>
+            <input id="registration-password-confirmation" name="password_confirmation"
+              type="password" autocomplete="new-password" required minlength="12" maxlength="256">
+            <fieldset class="group-choices">
+              <legend>Accès à demander</legend>
+              <label class="group-choice">
+                <input type="checkbox" name="requested_group" value="GRP-CMP">
+                Compresseurs
+              </label>
+              <label class="group-choice">
+                <input type="checkbox" name="requested_group" value="GRP-PMP">
+                Pompes
+              </label>
+            </fieldset>
+            <p class="hint">L’administrateur choisira les groupes réellement accordés.</p>
+            <div class="actions">
+              <button type="submit">Envoyer la demande d’accès</button>
+            </div>
+          </form>
+          <p id="registration-message" class="hint" role="status" aria-live="polite"></p>
+        </details>
       </section>
 
       <div id="workspace-grid" class="workspace-grid" hidden>
+      <section id="admin-panel" class="card" aria-labelledby="admin-title" hidden>
+        <h2 id="admin-title">Demandes d’accès</h2>
+        <p class="hint">
+          Les accès restent inactifs jusqu’à leur approbation. Attribuez uniquement
+          les groupes nécessaires ; les demandes ne peuvent pas accorder le rôle admin.
+        </p>
+        <div class="actions">
+          <button id="refresh-registrations-button" class="secondary" type="button">
+            Actualiser les demandes
+          </button>
+        </div>
+        <p id="admin-message" class="hint" role="status" aria-live="polite"></p>
+        <ul id="registration-list" class="evidence-list"></ul>
+      </section>
       <section id="assistant-panel" class="card" aria-labelledby="assistant-title" hidden>
         <h2 id="assistant-title">Recherche documentaire</h2>
         <p id="signed-in-user" class="hint"></p>
@@ -489,6 +567,10 @@
           <strong>Précision demandée</strong>
           <p id="clarification-text"></p>
         </div>
+        <div id="uncertainties-container" hidden>
+          <strong>Points à confirmer</strong>
+          <ul id="uncertainties-list"></ul>
+        </div>
         <div>
           <h3>Citations</h3>
           <ul id="citation-list" class="citation-list"></ul>
@@ -522,6 +604,7 @@
       const answerPanel = document.querySelector("#answer-panel");
       const conversationPanel = document.querySelector("#conversation-panel");
       const workspaceGrid = document.querySelector("#workspace-grid");
+      const adminPanel = document.querySelector("#admin-panel");
       const logoutButton = document.querySelector("#logout-button");
       const entraLoginButton = document.querySelector("#entra-login-button");
       const globalMessage = document.querySelector("#global-message");
@@ -585,6 +668,7 @@
         loginPanel.hidden = Boolean(user);
         workspaceGrid.hidden = !user;
         conversationPanel.hidden = !user;
+        adminPanel.hidden = !user || !user.groups.includes("GRP-SUP");
         assistantPanel.hidden = !user;
         mcpPanel.hidden = !user;
         ticketPanel.hidden = !user;
@@ -660,8 +744,14 @@
 
       function renderAnswer(data) {
         answerPanel.hidden = false;
+        const statusLabels = {
+          answered: "Réponse sourcée",
+          needs_clarification: "Précision nécessaire",
+          abstained: "Réponse suspendue faute de preuve suffisante",
+          ticket_proposed: "Brouillon de ticket proposé",
+        };
         document.querySelector("#answer-status").textContent =
-          `Statut : ${data.status}`;
+          `Statut : ${statusLabels[data.status] || data.status}`;
         document.querySelector("#answer-mode").textContent =
           `Mode : ${data.mode}`;
         document.querySelector("#answer-text").textContent = data.answer || "";
@@ -669,6 +759,18 @@
         clarificationContainer.hidden = !data.clarification_question;
         document.querySelector("#clarification-text").textContent =
           data.clarification_question || "";
+
+        const uncertaintiesContainer = document.querySelector(
+          "#uncertainties-container",
+        );
+        const uncertaintiesList = document.querySelector("#uncertainties-list");
+        uncertaintiesList.replaceChildren();
+        for (const uncertainty of data.uncertainties || []) {
+          const item = document.createElement("li");
+          item.textContent = uncertainty;
+          uncertaintiesList.append(item);
+        }
+        uncertaintiesContainer.hidden = !data.uncertainties?.length;
 
         const citationList = document.querySelector("#citation-list");
         citationList.replaceChildren();
@@ -697,6 +799,116 @@
         }
       }
 
+      function renderRegistrations(registrations) {
+        const list = document.querySelector("#registration-list");
+        list.replaceChildren();
+        if (!registrations.length) {
+          const item = document.createElement("li");
+          item.textContent = "Aucune demande en attente.";
+          list.append(item);
+          return;
+        }
+
+        for (const registration of registrations) {
+          const item = document.createElement("li");
+          item.className = "registration-entry";
+          const title = document.createElement("h3");
+          title.textContent = registration.user_id;
+          const requested = document.createElement("p");
+          requested.className = "hint";
+          requested.textContent =
+            `Accès demandé : ${registration.requested_groups.join(", ")}`;
+          const fieldset = document.createElement("fieldset");
+          fieldset.className = "group-choices";
+          const legend = document.createElement("legend");
+          legend.textContent = "Groupes à accorder";
+          fieldset.append(legend);
+
+          for (const [group, labelText] of [
+            ["GRP-CMP", "Compresseurs"],
+            ["GRP-PMP", "Pompes"],
+          ]) {
+            const label = document.createElement("label");
+            label.className = "group-choice";
+            const checkbox = document.createElement("input");
+            checkbox.type = "checkbox";
+            checkbox.value = group;
+            checkbox.checked = registration.requested_groups.includes(group);
+            label.append(checkbox, document.createTextNode(labelText));
+            fieldset.append(label);
+          }
+
+          const actions = document.createElement("div");
+          actions.className = "actions";
+          const approveButton = document.createElement("button");
+          approveButton.type = "button";
+          approveButton.textContent = "Approuver les groupes sélectionnés";
+          approveButton.addEventListener("click", async () => {
+            const groups = Array.from(
+              fieldset.querySelectorAll("input:checked"),
+              (checkbox) => checkbox.value,
+            );
+            if (!groups.length) {
+              document.querySelector("#admin-message").textContent =
+                "Sélectionnez au moins un groupe.";
+              return;
+            }
+            approveButton.disabled = true;
+            try {
+              await requestJson(
+                `/auth/admin/registrations/${encodeURIComponent(registration.request_id)}/approve`,
+                {
+                  method: "POST",
+                  body: JSON.stringify({ groups }),
+                },
+              );
+              document.querySelector("#admin-message").textContent =
+                `Compte activé : ${registration.user_id}.`;
+              await refreshRegistrations();
+            } catch (error) {
+              document.querySelector("#admin-message").textContent = error.message;
+              approveButton.disabled = false;
+            }
+          });
+          const rejectButton = document.createElement("button");
+          rejectButton.type = "button";
+          rejectButton.className = "secondary";
+          rejectButton.textContent = "Refuser";
+          rejectButton.addEventListener("click", async () => {
+            rejectButton.disabled = true;
+            try {
+              await requestJson(
+                `/auth/admin/registrations/${encodeURIComponent(registration.request_id)}`,
+                { method: "DELETE" },
+              );
+              document.querySelector("#admin-message").textContent =
+                `Demande refusée : ${registration.user_id}.`;
+              await refreshRegistrations();
+            } catch (error) {
+              document.querySelector("#admin-message").textContent = error.message;
+              rejectButton.disabled = false;
+            }
+          });
+          actions.append(approveButton, rejectButton);
+          item.append(title, requested, fieldset, actions);
+          list.append(item);
+        }
+      }
+
+      async function refreshRegistrations() {
+        const message = document.querySelector("#admin-message");
+        message.textContent = "Chargement des demandes…";
+        try {
+          const data = await requestJson("/auth/admin/registrations");
+          renderRegistrations(data.registrations);
+          message.textContent = data.registrations.length
+            ? `${data.registrations.length} demande(s) en attente.`
+            : "Aucune demande en attente.";
+        } catch (error) {
+          message.textContent = error.message;
+        }
+      }
+
       document.querySelector("#clear-conversation-button").addEventListener("click", () => {
         conversationHistory.splice(0);
         renderConversation();
@@ -709,6 +921,43 @@
           question.value = button.dataset.prompt;
           question.focus();
         });
+      });
+
+      document.querySelector("#registration-form").addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const formElement = event.currentTarget;
+        const form = new FormData(formElement);
+        const password = form.get("password");
+        const confirmation = form.get("password_confirmation");
+        const message = document.querySelector("#registration-message");
+        if (password !== confirmation) {
+          message.textContent = "Les mots de passe ne correspondent pas.";
+          return;
+        }
+        const requestedGroups = form.getAll("requested_group").map(String);
+        if (!requestedGroups.length) {
+          message.textContent = "Choisissez au moins un groupe d’équipements.";
+          return;
+        }
+        message.textContent = "Envoi de la demande…";
+        try {
+          const result = await requestJson("/auth/register", {
+            method: "POST",
+            body: JSON.stringify({
+              user_id: form.get("user_id"),
+              password,
+              requested_groups: requestedGroups,
+            }),
+          });
+          formElement.reset();
+          message.textContent = result.message;
+        } catch (error) {
+          message.textContent = error.message;
+        }
+      });
+
+      document.querySelector("#refresh-registrations-button").addEventListener("click", () => {
+        refreshRegistrations();
       });
 
       document.querySelector("#login-form").addEventListener("submit", async (event) => {
@@ -725,7 +974,11 @@
             }),
           });
           formElement.reset();
-          setAuthenticated(await requestJson("/auth/me"));
+          const user = await requestJson("/auth/me");
+          setAuthenticated(user);
+          if (user.groups.includes("GRP-SUP")) {
+            await refreshRegistrations();
+          }
         } catch (error) {
           showMessage(error.message, true);
         }
@@ -899,7 +1152,12 @@
       });
 
       requestJson("/auth/me")
-        .then(setAuthenticated)
+        .then(async (user) => {
+          setAuthenticated(user);
+          if (user.groups.includes("GRP-SUP")) {
+            await refreshRegistrations();
+          }
+        })
         .catch((error) => {
           setAuthenticated(null);
           if (error.message !== "An authenticated principal is required.") {
