@@ -9,3 +9,10 @@ __pycache__/
 venv/
 *.log
 data/retrieval.sqlite3*
+data/auth.sqlite3*
+data/qdrant_local/
+data/maintenance.sqlite3*
+data/mlflow.db*
+data/ajouts/
+mlruns/
+mlartifacts/

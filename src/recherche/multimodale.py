@@ -1,10 +1,12 @@
 from __future__ import annotations
 
 from collections import defaultdict
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from src.acces.acl import Principal, allowed_groups, is_authorized
-from src.indexation.embeddings import ImageTextEncoder, TextEncoder
+
+if TYPE_CHECKING:  # évite de charger PyTorch pour de simples annotations
+    from src.indexation.embeddings import ImageTextEncoder, TextEncoder
 
 
 RRF_K = 60
@@ -80,7 +82,9 @@ class MultimodalSearch:
         if question.strip():
             ranked_lists.append(
                 ("text", self._query(
-                    self.text_encoder.encode([question])[0],
+                    getattr(
+                        self.text_encoder, "encode_query", self.text_encoder.encode
+                    )([question])[0],
                     "text",
                     query_filter,
                     limit * 5,
@@ -116,6 +120,8 @@ class MultimodalSearch:
                     point_id,
                     {"payload": payload, "score": 0.0, "modalities": []},
                 )
+                if modality == "text":
+                    entry["text_similarity"] = result["score"]
                 entry["score"] += 1 / (RRF_K + rank)
                 if modality not in entry["modalities"]:
                     entry["modalities"].append(modality)
@@ -137,6 +143,8 @@ class MultimodalSearch:
                     "family": payload["family"],
                     "equipment_id": payload["equipment_id"],
                     "text": payload["text"],
+                    "access_groups": payload["access_groups"],
+                    "text_similarity": item.get("text_similarity"),
                     "score": item["score"],
                     "modalities": item["modalities"],
                     "document_url": (

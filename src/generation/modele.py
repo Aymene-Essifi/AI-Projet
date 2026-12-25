@@ -1,71 +1,126 @@
+"""Appels au modèle vision-langage local, avec prompts versionnés et délai strict."""
+
 from __future__ import annotations
 
 import base64
+import io
 import os
-from typing import Any
+import time
+from pathlib import Path
+from typing import Any, TypeVar
 
 import httpx
+import yaml
 from langchain_core.messages import HumanMessage, SystemMessage
 from langchain_ollama import ChatOllama
 from ollama import ResponseError
+from PIL import Image
+from pydantic import BaseModel, ValidationError
 
-from app.answering import _GeneratedAnswer
-from app.vlm import VLMProviderError, VLMRequest
+PROMPTS = Path(__file__).resolve().parents[2] / "prompts"
+NOMS = ("answer_v1", "visual_analysis_v1", "evidence_check_v1", "ticket_draft_v1")
+S = TypeVar("S", bound=BaseModel)
 
 
-class LangChainOllamaAnswerProvider:
-    """Rédige une réponse structurée avec un modèle local servi par Ollama.
+class ErreurModele(RuntimeError):
+    """Appel au modèle impossible à exploiter."""
 
-    Le modèle ne dispose d'aucun outil : la recherche, les droits et les citations
-    sont gérés par le code. qwen2.5vl ne prend d'ailleurs pas en charge les appels
-    d'outils dans Ollama.
-    """
 
-    def __init__(
+class ModeleIndisponible(ErreurModele):
+    pass
+
+
+class DelaiDepasse(ErreurModele):
+    pass
+
+
+class SortieNonConforme(ErreurModele):
+    pass
+
+
+def charger_prompts() -> dict[str, dict[str, Any]]:
+    prompts = {
+        nom: yaml.safe_load((PROMPTS / f"{nom}.yaml").read_text("utf-8"))
+        for nom in NOMS
+    }
+    for nom, prompt in prompts.items():
+        if prompt.get("name") != nom or not {"system", "user_template"} <= set(prompt):
+            raise RuntimeError(f"Prompt invalide : {nom}.")
+    return prompts
+
+
+def reduire_image(image: bytes, cote_max: int) -> bytes:
+    with Image.open(io.BytesIO(image)) as source:
+        copie = source.convert("RGB")
+    copie.thumbnail((cote_max, cote_max))
+    sortie = io.BytesIO()
+    copie.save(sortie, "JPEG", quality=85)
+    return sortie.getvalue()
+
+
+class ModeleLocal:
+    """Le modèle rédige ; il n'a accès à aucun outil et ne décide d'aucun droit."""
+
+    def __init__(self, limites: dict[str, Any], *, fabrique: Any = ChatOllama) -> None:
+        self.nom = os.getenv("OLLAMA_MODEL") or "qwen2.5vl:3b"
+        self.url = os.getenv("OLLAMA_BASE_URL") or "http://localhost:11434"
+        self.limites = limites
+        self.prompts = charger_prompts()
+        self._fabrique = fabrique
+
+    def generer(
         self,
+        prompt: str,
+        variables: dict[str, str],
+        sortie: type[S],
         *,
-        model_name: str | None = None,
-        base_url: str | None = None,
-        chat_model: Any | None = None,
-    ) -> None:
-        self.model = model_name or os.getenv("OLLAMA_MODEL") or "qwen2.5vl:3b"
-        self._chat_model = chat_model or ChatOllama(
-            model=self.model,
-            base_url=base_url
-            or os.getenv("OLLAMA_BASE_URL")
-            or "http://localhost:11434",
+        delai_s: float,
+        schema: dict[str, Any] | None = None,
+        image: bytes | None = None,
+    ) -> S:
+        if delai_s <= 1:
+            raise DelaiDepasse("Budget de temps épuisé.")
+        fin = time.monotonic() + delai_s
+        modele = self._fabrique(
+            model=self.nom,
+            base_url=self.url,
             temperature=0,
-            # Le décodage est contraint par le schéma, puis revalidé par Pydantic.
-            format=_GeneratedAnswer.model_json_schema(),
-            num_ctx=int(os.getenv("OLLAMA_NUM_CTX") or 4096),
-            num_predict=int(os.getenv("OLLAMA_NUM_PREDICT") or 512),
-            client_kwargs={
-                "timeout": float(os.getenv("OLLAMA_TIMEOUT_SECONDS") or 170)
-            },
+            format=schema or sortie.model_json_schema(),
+            num_ctx=self.limites["contexte_tokens"],
+            num_predict=self.limites["tokens_generes_max"],
+            keep_alive=os.getenv("OLLAMA_KEEP_ALIVE") or "30m",
+            client_kwargs={"timeout": delai_s},
         )
-
-    def complete(self, request: VLMRequest) -> str:
-        content: str | list[dict[str, Any]] = request.user_prompt
-        if request.image_bytes is not None:
-            encoded = base64.b64encode(request.image_bytes).decode("ascii")
-            content = [
-                {"type": "text", "text": request.user_prompt},
+        texte = self.prompts[prompt]["user_template"].format(**variables)
+        contenu: str | list[dict[str, Any]] = texte
+        if image is not None:
+            donnees = base64.b64encode(
+                reduire_image(image, self.limites["image_cote_max"])
+            ).decode("ascii")
+            contenu = [
+                {"type": "text", "text": texte},
                 {
                     "type": "image_url",
-                    "image_url": {
-                        "url": f"data:{request.image_media_type};base64,{encoded}"
-                    },
+                    "image_url": {"url": f"data:image/jpeg;base64,{donnees}"},
                 },
             ]
+        morceaux: list[str] = []
         try:
-            message = self._chat_model.invoke(
+            # La lecture en flux permet d'interrompre la génération à l'échéance.
+            for morceau in modele.stream(
                 [
-                    SystemMessage(content=request.system_prompt),
-                    HumanMessage(content=content),
+                    SystemMessage(content=self.prompts[prompt]["system"]),
+                    HumanMessage(content=contenu),
                 ]
-            )
+            ):
+                morceaux.append(str(morceau.content))
+                if time.monotonic() > fin:
+                    raise DelaiDepasse("Le modèle a dépassé le temps imparti.")
+        except httpx.TimeoutException as exc:
+            raise DelaiDepasse("Le modèle a dépassé le temps imparti.") from exc
         except (ConnectionError, httpx.HTTPError, ResponseError) as exc:
-            raise VLMProviderError("The local Ollama model is unavailable.") from exc
-        if not isinstance(message.content, str) or not message.content.strip():
-            raise VLMProviderError("The local Ollama model returned no text.")
-        return message.content
+            raise ModeleIndisponible("Le modèle local est indisponible.") from exc
+        try:
+            return sortie.model_validate_json("".join(morceaux))
+        except ValidationError as exc:
+            raise SortieNonConforme("Sortie du modèle non conforme au schéma.") from exc

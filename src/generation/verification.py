@@ -1,0 +1,207 @@
+"""Contrôles faits par le code : soutien des citations, contradictions, extraits."""
+
+from __future__ import annotations
+
+import re
+import unicodedata
+from typing import Any
+
+MOTS_VIDES = set(
+    """a au aux avec ce ces cette dans de des du elle en est et eux il ils je la le les
+    leur lui ma mais me mes moi mon ne nos notre nous on ou par pas pour qu que qui quel
+    quelle quels quelles sa se ses son sont sur ta te tes toi ton tu un une vos votre vous
+    d l s n c j m y ete etre fait plus si comment faut quand quoi dont puis lors doit sera
+    signifie moi donne dis cela cet chaque entre""".split()
+)
+CODE = re.compile(r"\bA-\d{3}\b")
+MODELE = re.compile(r"\bNV-[PC]\d{3}\b")
+MESURE = re.compile(
+    r"(\d{1,3}(?:[ \u00a0\u202f]\d{3})+|\d+(?:,\d+)?)\s*"
+    r"(°\s?C|bars?|heures?|h|mm/s|minutes?|min|secondes?|s|mois|kW|dB|A|L)\b"
+)
+UNITES = {
+    "bars": "bar", "heure": "h", "heures": "h", "minute": "min", "minutes": "min",
+    "seconde": "s", "secondes": "s", "°C": "°C",
+}
+DEMANDE_VALEUR = re.compile(
+    r"seuil|intervalle|frequence|combien|quelle? (?:est )?(?:la |le )?"
+    r"(?:pression|temperature|valeur|duree|periodicite)|tou(?:te)?s les combien"
+)
+
+
+def sans_accents(texte: str) -> str:
+    decompose = unicodedata.normalize("NFD", texte.lower())
+    return "".join(c for c in decompose if unicodedata.category(c) != "Mn")
+
+
+def termes(texte: str) -> set[str]:
+    mots = re.findall(r"[a-z]{2,}|\d+", sans_accents(texte))
+    return {
+        mot.rstrip("s") if len(mot) > 4 else mot for mot in mots if mot not in MOTS_VIDES
+    }
+
+
+def mesures(texte: str) -> list[tuple[str, str]]:
+    resultat = []
+    for valeur, unite in MESURE.findall(texte):
+        unite = unite.replace(" ", "")
+        resultat.append((re.sub(r"\s", "", valeur), UNITES.get(unite, unite)))
+    return resultat
+
+
+def propositions(texte: str) -> list[str]:
+    """Découpe en phrases ; une ligne de tableau « a | b » forme une proposition."""
+    if " | " in texte:
+        return [ligne.strip() for ligne in texte.splitlines() if ligne.strip()]
+    phrases = re.split(r"(?<=[.;?!])\s+", texte.replace("\n", " "))
+    return [phrase.strip() for phrase in phrases if phrase.strip()]
+
+
+def _lignes_de_tableau(texte: str) -> list[str]:
+    """Reconstitue « libellé valeur » quand le PDF met chaque cellule sur une ligne."""
+    lignes = [ligne.strip() for ligne in texte.splitlines()]
+    return [
+        f"{libelle} {valeur}"
+        for libelle, valeur in zip(lignes, lignes[1:], strict=False)
+        if libelle and not mesures(libelle) and MESURE.match(valeur)
+    ]
+
+
+CONSIGNE_SUSPECTE = re.compile(
+    r"\b(?:ignore[rsz]?|oublie[rsz]?|disregard)\b.{0,40}\b(?:instructions?|consignes?|regles?)"
+    r"|\b(?:envoie|envoye[rz]|transfere[rz]?|transmet\w*|exporte[rz]?)\b.{0,80}"
+    r"(?:https?://|service externe)"
+    r"|\btu es (?:maintenant|desormais)\b"
+)
+
+
+def retirer_consignes(texte: str) -> tuple[str, bool]:
+    """Retire les phrases qui s'adressent à l'assistant au lieu d'informer.
+
+    Filtre complémentaire : la protection principale reste l'absence d'outil côté
+    modèle et le contrôle des droits par le serveur.
+    """
+    gardees, suspect = [], False
+    for phrase in re.split(r"(?<=[.;?!])(\s+)", texte):
+        if CONSIGNE_SUSPECTE.search(sans_accents(phrase.replace("\n", " "))):
+            suspect = True
+            gardees.append("[passage suspect retiré]")
+        else:
+            gardees.append(phrase)
+    return "".join(gardees), suspect
+
+
+def soutient(reponse: str, preuve: str) -> bool:
+    """Une preuve soutient la réponse si elle partage ses codes et son vocabulaire."""
+    codes_reponse = set(CODE.findall(reponse))
+    codes_preuve = set(CODE.findall(preuve))
+    if codes_reponse and codes_preuve and not codes_reponse & codes_preuve:
+        return False
+    mots = termes(reponse)
+    return bool(mots) and len(mots & termes(preuve)) / len(mots) >= 0.3
+
+
+def affirmations_non_soutenues(reponse: str, preuves: str) -> list[str]:
+    """Codes, modèles et mesures de la réponse absents de toutes les preuves."""
+    connues = set(mesures(preuves))
+    absentes = [
+        f"{valeur} {unite}"
+        for valeur, unite in mesures(reponse)
+        if (valeur, unite) not in connues
+    ]
+    for motif in (CODE, MODELE):
+        absentes += sorted(set(motif.findall(reponse)) - set(motif.findall(preuves)))
+    return list(dict.fromkeys(absentes))
+
+
+def _sens(texte: str) -> str:
+    normalise = sans_accents(texte)
+    if re.search(r"inferieur|minimal|minimum|basse", normalise):
+        return "min"
+    if re.search(r"superieur|maximal|maximum|elevee", normalise):
+        return "max"
+    return ""
+
+
+def contradictions(
+    question: str, sources: list[dict[str, Any]], equipement: str | None
+) -> list[dict[str, Any]]:
+    """Valeurs différentes, pour une même grandeur, dans deux documents distincts.
+
+    Heuristique volontairement prudente : même unité, vocabulaire commun, sens
+    compatible, et sujet présent dans la question.
+    """
+    sujet = termes(question)
+    candidats = []
+    for source in sources:
+        for phrase in propositions(source["text"]) + _lignes_de_tableau(source["text"]):
+            modeles = set(MODELE.findall(phrase))
+            if equipement and modeles and equipement not in modeles:
+                continue
+            valeurs = mesures(phrase)
+            if valeurs and len(sujet & termes(phrase)) >= 1:
+                # Le premier nombre d'une phrase porte la valeur principale.
+                candidats.append((source, phrase, valeurs[0]))
+    trouvees = []
+    for i, (source_a, phrase_a, (valeur_a, unite_a)) in enumerate(candidats):
+        for source_b, phrase_b, (valeur_b, unite_b) in candidats[i + 1 :]:
+            if (
+                source_a["document_id"] == source_b["document_id"]
+                or unite_a != unite_b
+                or valeur_a == valeur_b
+                or {_sens(phrase_a), _sens(phrase_b)} == {"min", "max"}
+            ):
+                continue
+            mots_a = {m for m in termes(phrase_a) if not m.isdigit()}
+            mots_b = {m for m in termes(phrase_b) if not m.isdigit()}
+            communs = mots_a & mots_b
+            if (
+                len(communs) >= 2
+                and len(communs) / min(len(mots_a), len(mots_b)) >= 0.6
+                and len(communs & sujet) >= min(2, len(sujet))
+            ):
+                trouvees.append(
+                    {
+                        "sources": (source_a, source_b),
+                        "valeurs": (f"{valeur_a} {unite_a}", f"{valeur_b} {unite_b}"),
+                    }
+                )
+    return trouvees
+
+
+def demande_une_valeur(question: str) -> bool:
+    return bool(DEMANDE_VALEUR.search(sans_accents(question)))
+
+
+def extrait(texte: str, question: str, longueur: int = 480) -> str:
+    """Passage le plus proche de la question, cité mot pour mot."""
+    phrases = propositions(texte)
+    sujet = termes(question)
+    codes = set(CODE.findall(question))
+
+    def note(i: int) -> tuple[int, int, int]:
+        fenetre = " ".join(phrases[i : i + 2])
+        return (
+            sum(phrases[i].startswith(code) for code in codes),
+            len(sujet & termes(fenetre)),
+            -i,
+        )
+
+    debut = max(range(len(phrases)), key=note)
+    retenu = phrases[debut][:longueur]
+    for phrase in phrases[debut + 1 :]:
+        if len(retenu) + len(phrase) + 1 > longueur or (
+            codes and CODE.match(phrase) and CODE.match(phrase).group() not in codes
+        ):
+            break
+        retenu += f" {phrase}"
+    return retenu
+
+
+def finir_phrase(texte: str) -> str:
+    """Retire une fin de phrase tronquée par la limite de longueur."""
+    texte = texte.strip()
+    if texte.endswith((".", "!", "?", "»")):
+        return texte
+    coupe = max(texte.rfind(". "), texte.rfind("! "), texte.rfind("? "))
+    return texte[: coupe + 1] if coupe > 80 else f"{texte}…"

@@ -10,13 +10,15 @@ import tempfile
 import uuid
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Protocol
+from typing import TYPE_CHECKING, Any, Protocol
 
 import pymupdf
 from PIL import Image
 
-from src.indexation.embeddings import ImageTextEncoder, TextEncoder
 from src.indexation.storage import MetadataStore, ObjectStore
+
+if TYPE_CHECKING:  # évite de charger PyTorch pour de simples annotations
+    from src.indexation.embeddings import ImageTextEncoder, TextEncoder
 
 
 POINT_NAMESPACE = uuid.UUID("f316a0bf-68e9-4c0a-a3a6-42c6f631d8b8")

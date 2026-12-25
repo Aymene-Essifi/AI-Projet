@@ -1,10 +1,12 @@
 from __future__ import annotations
 
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from src.acces.acl import Principal
-from src.indexation.embeddings import ImageTextEncoder, TextEncoder
 from src.recherche.multimodale import MultimodalSearch
+
+if TYPE_CHECKING:  # évite de charger PyTorch pour de simples annotations
+    from src.indexation.embeddings import ImageTextEncoder, TextEncoder
 
 
 def create_qdrant_client(url: str | None = None, path: str | None = None) -> Any:

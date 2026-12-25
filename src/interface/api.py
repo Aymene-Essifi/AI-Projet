@@ -2,38 +2,30 @@ from __future__ import annotations
 
 import base64
 import binascii
+import io
 import logging
 import os
+import threading
 import uuid
-from functools import lru_cache
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Any
 
 from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi import File, UploadFile
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from PIL import Image
 from pydantic import BaseModel, ConfigDict, Field
 from starlette.responses import Response
 
 from app.auth import hash_password
-from app.answering import answer_with_evidence
 from app.request_guard import RequestGuardMiddleware
 from app.settings import settings as app_settings
-from app.vlm import VLMProviderError, build_vlm_provider
+from src.acces.acl import Principal, TokenService, UserDirectory, allowed_groups
 from src.acces.auth_store import L2AccountStore
-from src.acces.acl import (
-    Principal,
-    TokenService,
-    UserDirectory,
-    allowed_groups,
-    is_authorized,
-)
-from src.generation.modele import LangChainOllamaAnswerProvider
-from src.indexation.embeddings import BgeM3Encoder, MultilingualClipEncoder
+from src.agent.graphe import AgentMaintiDoc
 from src.ingestion.extraction import extract_uploaded_pdf, index_elements
-from src.ingestion.ocr import RapidOCREngine
-from src.recherche.pgvector_search import PgVectorSearch
-from src.indexation.storage import MetadataStore, ObjectStore
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -66,22 +58,77 @@ class SearchRequest(BaseModel):
     limit: int = Field(default=5, ge=1, le=20)
 
 
+class DecisionTicket(BaseModel):
+    """Contenu exact affiché à l'utilisateur au moment de son choix."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    approuve: bool
+    title: str = Field(min_length=3, max_length=200)
+    description: str = Field(min_length=3, max_length=4000)
+
+
+def _photo(body: SearchRequest) -> bytes | None:
+    if not body.photo_base64:
+        if not body.question.strip():
+            raise HTTPException(status_code=422, detail="Question ou photo requise.")
+        return None
+    if body.photo_media_type not in {"image/jpeg", "image/png", "image/webp"}:
+        raise HTTPException(status_code=415, detail="Format photo non pris en charge.")
+    try:
+        photo = base64.b64decode(body.photo_base64, validate=True)
+    except (ValueError, binascii.Error) as exc:
+        raise HTTPException(status_code=400, detail="Photo base64 invalide.") from exc
+    if not photo or len(photo) > int(os.getenv("SEARCH_MAX_IMAGE_BYTES") or 5_000_000):
+        raise HTTPException(status_code=413, detail="Taille de photo invalide.")
+    try:
+        with Image.open(io.BytesIO(photo)) as image:
+            if image.width * image.height > 40_000_000:
+                raise HTTPException(status_code=413, detail="Image trop grande.")
+            image.verify()
+    except (OSError, SyntaxError) as exc:
+        raise HTTPException(status_code=400, detail="Photo illisible.") from exc
+    return photo
+
+
+def _sans_groupes(sources: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    return [{k: v for k, v in s.items() if k != "access_groups"} for s in sources]
+
+
+def _vue(etat: dict[str, Any]) -> dict[str, Any]:
+    """Ce que l'interface reçoit : réponse, sources et déroulé, sans donnée interne."""
+    return {
+        **etat["reponse"],
+        "demande_id": etat["demande_id"],
+        "results": _sans_groupes(etat["sources"]),
+        "execution": {
+            "etapes": etat["etapes"],
+            "appels_mcp": etat["appels_mcp"],
+            "appels_modele": etat["appels_modele"],
+            "duree_s": etat["duree_s"],
+        },
+    }
+
+
 def create_app(
     *,
     directory: UserDirectory | None = None,
     token_service: TokenService | None = None,
     account_store: L2AccountStore | None = None,
+    demarrage: Any | None = None,
 ) -> FastAPI:
     directory = directory or UserDirectory(ROOT / "config" / "utilisateurs.yaml")
     if account_store is None and token_service is not None:
         account_store = token_service.account_store
-    account_store = account_store or L2AccountStore(ROOT / app_settings.auth_database_path)
+    account_store = account_store or L2AccountStore(
+        ROOT / (os.getenv("AUTH_DATABASE_PATH") or "data/auth.sqlite3")
+    )
     token_service = token_service or TokenService(
         directory,
         account_store=account_store,
     )
     token_service.set_account_store(account_store)
-    application = FastAPI(title="MaintiDoc Search API", version="0.2.0")
+    application = FastAPI(title="MaintiDoc API", version="0.3.0", lifespan=demarrage)
     application.add_middleware(
         RequestGuardMiddleware,
         max_request_bytes=app_settings.max_request_bytes,
@@ -92,12 +139,21 @@ def create_app(
     application.state.token_service = token_service
     application.state.account_store = account_store
     application.state.search_engine = None
+    application.state.moteur = None
+    application.state.agent = None
+    application.state.suivi = None
+    # Une génération à la fois : le modèle local occupe tout le processeur.
+    verrou_modele = threading.Lock()
     application.state.object_store = None
     application.state.metadata_store = None
 
     @application.get("/health")
     def health() -> dict[str, str]:
-        return {"status": "ok", "service": "maintidoc-l2"}
+        return {
+            "status": "ok",
+            "service": "maintidoc-l2",
+            "agent": "pret" if application.state.agent else "chargement",
+        }
 
     @application.post("/auth/token")
     def create_token(body: LoginRequest, request: Request) -> dict[str, str]:
@@ -159,37 +215,24 @@ def create_app(
         request: Request,
         principal: Principal = Depends(current_principal),
     ) -> dict[str, Any]:
-        if body.photo_base64 and body.photo_media_type not in {
-            "image/jpeg",
-            "image/png",
-            "image/webp",
-        }:
-            raise HTTPException(status_code=415, detail="Format photo non pris en charge.")
-        photo = None
-        if body.photo_base64:
-            try:
-                photo = base64.b64decode(body.photo_base64, validate=True)
-            except (ValueError, binascii.Error) as exc:
-                raise HTTPException(status_code=400, detail="Photo base64 invalide.") from exc
-            maximum = int(os.getenv("SEARCH_MAX_IMAGE_BYTES", "5000000"))
-            if not photo or len(photo) > maximum:
-                raise HTTPException(status_code=413, detail="Taille de photo invalide.")
-        if not body.question.strip() and photo is None:
-            raise HTTPException(status_code=422, detail="Question ou photo requise.")
+        photo = _photo(body)
         engine = request.app.state.search_engine
         if engine is None:
             raise HTTPException(status_code=503, detail="Index de recherche indisponible.")
         try:
             results = engine.search(
-                body.question,
-                principal,
-                photo=photo,
-                limit=body.limit,
-                mode=body.mode,
+                body.question, principal, photo=photo, limit=body.limit, mode=body.mode
             )
         except (ValueError, PermissionError) as exc:
             raise HTTPException(status_code=422, detail=str(exc)) from exc
-        return {"results": results, "count": len(results)}
+        return {"results": _sans_groupes(results), "count": len(results)}
+
+    def agent_pret(request: Request) -> AgentMaintiDoc:
+        if request.app.state.agent is None:
+            raise HTTPException(
+                status_code=503, detail="L'assistant est en cours de chargement."
+            )
+        return request.app.state.agent
 
     @application.post("/ask")
     def ask(
@@ -197,54 +240,40 @@ def create_app(
         request: Request,
         principal: Principal = Depends(current_principal),
     ) -> dict[str, Any]:
-        if body.photo_base64 and body.photo_media_type not in {
-            "image/jpeg",
-            "image/png",
-            "image/webp",
-        }:
-            raise HTTPException(status_code=415, detail="Format photo non pris en charge.")
-        photo = None
-        if body.photo_base64:
-            try:
-                photo = base64.b64decode(body.photo_base64, validate=True)
-            except (ValueError, binascii.Error) as exc:
-                raise HTTPException(status_code=400, detail="Photo base64 invalide.") from exc
-            maximum = int(os.getenv("SEARCH_MAX_IMAGE_BYTES", "5000000"))
-            if not photo or len(photo) > maximum:
-                raise HTTPException(status_code=413, detail="Taille de photo invalide.")
-        if not body.question.strip() and photo is None:
-            raise HTTPException(status_code=422, detail="Question ou photo requise.")
-        engine = request.app.state.search_engine
-        if engine is None:
-            raise HTTPException(status_code=503, detail="Index de recherche indisponible.")
+        photo = _photo(body)
+        agent = agent_pret(request)
+        with verrou_modele:
+            etat = agent.demander(
+                body.question, principal, photo=photo, mode_recherche=body.mode
+            )
+        if request.app.state.suivi:
+            request.app.state.suivi.enregistrer(etat)
+        return _vue(etat)
+
+    @application.post("/tickets/{demande_id}/decision")
+    def decide_ticket(
+        demande_id: str,
+        body: DecisionTicket,
+        request: Request,
+        principal: Principal = Depends(current_principal),
+    ) -> dict[str, Any]:
         try:
-            results = engine.search(
-                body.question,
+            etat = agent_pret(request).decider(
+                demande_id,
                 principal,
-                photo=photo,
-                limit=body.limit,
-                mode=body.mode,
+                approuve=body.approuve,
+                title=body.title,
+                description=body.description,
             )
-        except (ValueError, PermissionError) as exc:
-            raise HTTPException(status_code=422, detail=str(exc)) from exc
-        try:
-            answer_provider = _configured_answer_provider()
-            answer = answer_with_evidence(
-                body.question,
-                results,
-                answer_provider,
-                image_bytes=photo,
-                image_media_type=body.photo_media_type,
-            )
-        except VLMProviderError as exc:
-            raise HTTPException(
-                status_code=502,
-                detail="Le modèle local Ollama n'a pas pu produire une réponse valide.",
-            ) from exc
-        return {**answer, "results": results}
+        except LookupError as exc:
+            raise HTTPException(status_code=404, detail="Demande introuvable.") from exc
+        if request.app.state.suivi:
+            request.app.state.suivi.enregistrer(etat, evenement="decision")
+        return _vue(etat)
 
     @application.post("/documents/upload")
     def upload_document(
+        request: Request,
         file: UploadFile = File(...),
         principal: Principal = Depends(current_principal),
     ) -> dict[str, Any]:
@@ -265,31 +294,22 @@ def create_app(
                 content,
                 document_id,
                 sorted(principal.groups),
-                RapidOCREngine(),
+                agent_pret(request).ocr,
             )
         except ValueError as exc:
             raise HTTPException(status_code=422, detail=str(exc)) from exc
 
         try:
-            engine, object_store = get_search_engine()
-            object_store.put(
-                f"pdf/{document_id}.pdf",
-                content,
-                "application/pdf",
-            )
-            text_encoder = engine.text_encoder
-            image_encoder = engine.image_encoder
+            moteur = request.app.state.moteur
+            moteur.fichiers.put(f"pdf/{document_id}.pdf", content, "application/pdf")
             indexed = index_elements(
                 elements,
-                text_encoder=text_encoder,
-                image_encoder=image_encoder,
-                qdrant_client=None,
-                metadata_store=engine.metadata_store,
-                object_store=object_store,
-                collection_name=os.getenv(
-                    "QDRANT_COLLECTION",
-                    "maintidoc_elements",
-                ),
+                text_encoder=moteur.encodeur_texte,
+                image_encoder=moteur.encodeur_image,
+                qdrant_client=moteur.client,
+                metadata_store=moteur.metadonnees,
+                object_store=moteur.fichiers,
+                collection_name=moteur.collection,
                 replace_collection=False,
             )
         except (OSError, RuntimeError) as exc:
@@ -308,7 +328,9 @@ def create_app(
         request: Request,
         principal: Principal = Depends(current_principal),
     ) -> Response:
-        metadata_store = request.app.state.metadata_store or MetadataStore()
+        metadata_store = request.app.state.metadata_store
+        if metadata_store is None:
+            raise HTTPException(status_code=503, detail="Stockage indisponible.")
         source = metadata_store.get_authorized_source(
             document_id,
             allowed_groups(principal),
@@ -347,7 +369,9 @@ def create_app(
         request: Request,
         principal: Principal = Depends(current_principal),
     ) -> Response:
-        metadata_store = request.app.state.metadata_store or MetadataStore()
+        metadata_store = request.app.state.metadata_store
+        if metadata_store is None:
+            raise HTTPException(status_code=503, detail="Stockage indisponible.")
         asset = metadata_store.get_authorized_asset(
             point_id,
             allowed_groups(principal),
@@ -370,58 +394,48 @@ def create_app(
     return application
 
 
-app = create_app()
+def _charger(application: FastAPI) -> None:
+    """Charge les modèles hors de la requête ; /health indique l'avancement."""
+    from src.agent.budgets import charger_budgets
+    from src.agent.client_mcp import ClientMCP
+    from src.agent.suivi import SuiviMLflow
+    from src.generation.modele import ModeleLocal
+    from src.ingestion.ocr import RapidOCREngine
+    from src.recherche.moteur import creer_moteur
 
-
-@lru_cache(maxsize=1)
-def get_search_engine() -> tuple[PgVectorSearch, Any, ObjectStore]:
-    text_encoder = BgeM3Encoder()
-    image_encoder = MultilingualClipEncoder()
-    engine = PgVectorSearch(
-        MetadataStore(),
-        text_encoder,
-        image_encoder,
-    )
-    return engine, ObjectStore()
-
-
-def _configured_answer_provider() -> Any:
-    provider_values = (
-        app_settings.vlm_api_base_url,
-        app_settings.vlm_model,
-        app_settings.vlm_api_key,
-    )
-    limits = (
-        app_settings.vlm_max_image_bytes,
-        app_settings.vlm_max_context_chars,
-        app_settings.vlm_max_output_tokens,
-    )
-    if not any(value.strip() for value in provider_values) and not any(
-        value is not None for value in limits
-    ):
-        if os.getenv("OLLAMA_ENABLED", "true").lower() not in {"1", "true", "yes"}:
-            return None
-        return LangChainOllamaAnswerProvider()
     try:
-        return build_vlm_provider(app_settings)
-    except ValueError as exc:
-        raise HTTPException(
-            status_code=503,
-            detail="La configuration Ollama/VLM est incomplète ou invalide.",
-        ) from exc
+        budgets = charger_budgets()
+        moteur = creer_moteur()
+        modele = ModeleLocal(budgets)
+        etat = application.state
+        etat.moteur = moteur
+        etat.search_engine = moteur.recherche
+        etat.metadata_store = moteur.metadonnees
+        etat.object_store = moteur.fichiers
+        etat.suivi = SuiviMLflow(
+            {
+                "modele": modele.nom,
+                "index": moteur.version_index,
+                "encodeur_texte": type(moteur.encodeur_texte).__name__,
+                "reranker": "regles-v1",
+                **{
+                    f"prompt_{nom}": str(prompt["version"])
+                    for nom, prompt in modele.prompts.items()
+                },
+            }
+        )
+        etat.agent = AgentMaintiDoc(
+            moteur.recherche, modele, ClientMCP(), RapidOCREngine(), budgets=budgets
+        )
+        LOGGER.info("Assistant prêt.")
+    except Exception:
+        LOGGER.exception("Chargement de l'assistant impossible.")
 
 
-@app.middleware("http")
-async def lazy_search_dependencies(request: Request, call_next: Any) -> Any:
-    if request.url.path.startswith(
-        ("/search", "/assets/", "/documents/", "/ask")
-    ):
-        try:
-            engine, object_store = get_search_engine()
-            request.app.state.search_engine = engine
-            request.app.state.object_store = object_store
-        except (ImportError, OSError, RuntimeError):
-            LOGGER.exception("MaintiDoc search dependencies are unavailable.")
-            request.app.state.search_engine = None
-            request.app.state.object_store = None
-    return await call_next(request)
+@asynccontextmanager
+async def _demarrage(application: FastAPI) -> AsyncIterator[None]:
+    threading.Thread(target=_charger, args=(application,), daemon=True).start()
+    yield
+
+
+app = create_app(demarrage=_demarrage)

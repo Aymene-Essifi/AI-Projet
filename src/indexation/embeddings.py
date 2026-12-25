@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import io
+import os
 from collections.abc import Sequence
 from typing import Protocol
 
@@ -57,6 +58,36 @@ class BgeM3Encoder:
             convert_to_numpy=True,
             show_progress_bar=False,
         ).tolist()
+
+
+class OllamaTextEncoder:
+    """Alternative légère à BGE-M3 (même dimension), servie par Ollama."""
+
+    dimension = 1024
+    instruction = (
+        "Instruct: Retrouver le passage de documentation de maintenance qui répond "
+        "à la question\nQuery: "
+    )
+
+    def __init__(self, model: str | None = None, base_url: str | None = None) -> None:
+        from ollama import Client
+
+        self.name = model or os.getenv("OLLAMA_EMBED_MODEL") or "qwen3-embedding:0.6b"
+        self.client = Client(
+            host=base_url or os.getenv("OLLAMA_BASE_URL") or "http://localhost:11434",
+            timeout=120,
+        )
+
+    def encode(self, texts: Sequence[str]) -> list[list[float]]:
+        return [
+            list(vector)
+            for vector in self.client.embed(
+                model=self.name, input=list(texts), keep_alive="30m"
+            ).embeddings
+        ]
+
+    def encode_query(self, texts: Sequence[str]) -> list[list[float]]:
+        return self.encode([self.instruction + text for text in texts])
 
 
 class MultilingualClipEncoder:
