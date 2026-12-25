@@ -19,6 +19,8 @@ class EtatAgent(TypedDict, total=False):
     appels_mcp: list[dict[str, Any]]
     appels_modele: list[dict[str, Any]]
     etapes: list[str]
+    # Début et fin de chaque étape, pour les traces MLflow.
+    chronologie: list[dict[str, Any]]
     analyse: Analyse
     texte_photo: str
     sources: list[dict[str, Any]]

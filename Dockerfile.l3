@@ -1,0 +1,26 @@
+FROM python:3.13-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 HF_HOME=/app/cache
+
+WORKDIR /app
+
+# Bibliothèques système requises par OpenCV (OCR).
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends libgl1 libglib2.0-0 \
+    && rm -rf /var/lib/apt/lists/* \
+    && useradd --system --create-home maintidoc
+
+COPY requirements-l3.txt .
+# L'index CPU évite de télécharger les bibliothèques CUDA.
+RUN pip install --no-cache-dir -r requirements-l3.txt \
+    --extra-index-url https://download.pytorch.org/whl/cpu
+
+COPY app ./app
+COPY src ./src
+COPY scripts ./scripts
+COPY prompts ./prompts
+COPY config ./config
+COPY .streamlit ./.streamlit
+
+RUN mkdir -p data cache && chown maintidoc data cache
+USER maintidoc

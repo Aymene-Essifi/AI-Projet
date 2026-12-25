@@ -12,6 +12,8 @@ from qdrant_client import QdrantClient
 from src.recherche.multimodale import MultimodalSearch
 
 RACINE = Path(__file__).resolve().parents[2]
+# Écrit seulement quand l'index local est complet.
+MARQUEUR_INDEX = RACINE / "data" / "qdrant_local.complet"
 
 
 @dataclass

@@ -16,3 +16,6 @@ data/mlflow.db*
 data/ajouts/
 mlruns/
 mlartifacts/
+data/journaux/
+data/vecteurs_cache.sqlite3*
+data/qdrant_local.complet

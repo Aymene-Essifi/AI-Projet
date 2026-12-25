@@ -10,6 +10,9 @@ venv/
 *.log
 corpus/
 data/generated/
+data/qdrant_local/
+data/ajouts/
+data/journaux/
 data/eval_images/
 data/*.jsonl
 livrables/

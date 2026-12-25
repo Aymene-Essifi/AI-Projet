@@ -33,10 +33,12 @@ from src.generation.modele import ErreurModele
 from src.generation.verification import (
     affirmations_non_soutenues,
     contradictions,
+    decrit_une_alarme,
     demande_une_valeur,
     extrait,
     finir_phrase,
     retirer_consignes,
+    sans_entete,
     soutient,
     termes,
 )
@@ -236,7 +238,7 @@ class AgentMaintiDoc:
         )
         incertitudes = list(etat["incertitudes"])
         for item in sources:
-            item["text"], suspect = retirer_consignes(item["text"])
+            item["text"], suspect = retirer_consignes(sans_entete(item["text"]))
             if suspect:
                 incertitudes.append(
                     f"Passage suspect ignoré dans {item['document_id']} "
@@ -264,11 +266,14 @@ class AgentMaintiDoc:
                 c in item["text"] for c in analyse["codes"]
             )
             similarite = item.get("text_similarity") or 0.0
-            if not code and commun < 0.25 and similarite < self.budgets.get(
-                "similarite_min", 0.55
-            ):
+            # Une similarité moyenne suffit si la moitié des mots de la question y sont.
+            proche = similarite >= self.budgets["similarite_min"] or (
+                commun >= 0.5 and similarite >= self.budgets["similarite_min"] - 0.12
+            )
+            if not (code or proche):
                 continue
-            retenus.append((similarite + 0.3 * commun + 0.3 * code, item))
+            detail = decrit_une_alarme(item["text"], analyse["codes"])
+            retenus.append((similarite + 0.3 * commun + 0.3 * code + 0.2 * detail, item))
         retenus.sort(key=lambda paire: -paire[0])
         textes = [i for _, i in retenus if i["element_type"] not in {"figure", "photo_reference"}]
         figures = [i for _, i in retenus if i["element_type"] == "figure"]
@@ -336,13 +341,11 @@ class AgentMaintiDoc:
         conflits = contradictions(etat["question"], textes, analyse["equipement"])
         incertitudes = list(etat["incertitudes"])
         if conflits:
-            conflit = conflits[0]
-            source_a, source_b = conflit["sources"]
-            constat = (
-                f"{source_a['document_id']} (p. {source_a['page']}) indique "
-                f"{conflit['valeurs'][0]}, alors que {source_b['document_id']} "
-                f"(p. {source_b['page']}) indique {conflit['valeurs'][1]}."
-            )
+            constat = " ; ".join(
+                f"{valeur} selon "
+                + ", ".join(f"{s['document_id']} (p. {s['page']})" for s in appuis)
+                for valeur, appuis in conflits.items()
+            ) + "."
             if demande_une_valeur(etat["question"]):
                 return self._suivi(
                     etat,
@@ -351,7 +354,7 @@ class AgentMaintiDoc:
                         f"Les documents se contredisent. {constat}",
                         "Quelle version fait foi ? Demandez confirmation au responsable "
                         "de maintenance avant toute intervention.",
-                        citations=[_citation(source_a), _citation(source_b)],
+                        citations=[_citation(s) for appuis in conflits.values() for s in appuis],
                         uncertainties=["Aucune des deux valeurs n'est retenue par défaut."],
                     ),
                 )
@@ -369,6 +372,7 @@ class AgentMaintiDoc:
 
     def _rediger(self, etat: EtatAgent, textes: list[dict]) -> tuple[dict, list[str]]:
         limite = self.budgets["caracteres_source_max"]
+        cible = " ".join([etat["question"], *etat["analyse"]["codes"]])
         transmis = {
             f"E{i}": s
             for i, s in enumerate(textes[: self.budgets["sources_modele_max"]], start=1)
@@ -376,7 +380,7 @@ class AgentMaintiDoc:
         preuves = json.dumps(
             [
                 {"citation_id": cle, "document_id": s["document_id"], "page": s["page"],
-                 "text": s["text"][:limite]}
+                 "text": extrait(s["text"], cible, limite)}
                 for cle, s in transmis.items()
             ],
             ensure_ascii=False,
@@ -662,6 +666,17 @@ class AgentMaintiDoc:
 
     # --- Transitions ---------------------------------------------------------------
 
+    def _chronometrer(self, nom: str) -> Callable[[EtatAgent], dict[str, Any]]:
+        etape = getattr(self, nom)
+
+        def executer(etat: EtatAgent) -> dict[str, Any]:
+            debut = time.time_ns()
+            changements = etape(etat)
+            mesure = {"etape": nom, "debut_ns": debut, "fin_ns": time.time_ns()}
+            return {**changements, "chronologie": [*etat["chronologie"], mesure]}
+
+        return executer
+
     def _construire(self) -> Any:
         graphe = StateGraph(EtatAgent)
         for nom in (
@@ -670,7 +685,7 @@ class AgentMaintiDoc:
             "preparer_ticket", "proposer_ticket", "attendre_approbation",
             "creer_ticket", "repondre",
         ):
-            graphe.add_node(nom, getattr(self, nom))
+            graphe.add_node(nom, self._chronometrer(nom))
 
         def apres_recherche(etat: EtatAgent) -> str:
             a = etat["analyse"]
@@ -742,7 +757,7 @@ class AgentMaintiDoc:
                 "groupes": sorted(principal.groups),
                 "mode_recherche": mode_recherche,
                 "debut": time.time(),
-                "appels_mcp": [], "appels_modele": [], "etapes": [],
+                "appels_mcp": [], "appels_modele": [], "etapes": [], "chronologie": [],
                 "sources": [], "observations": [], "incertitudes": [], "erreurs": [],
                 "texte_photo": "", "brouillon": None, "validations": 0,
             },

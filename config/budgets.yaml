@@ -8,9 +8,12 @@ validations_max: 3         # nouvelles validations après modification d'un tick
 reserve_brouillon_s: 25
 reserve_verification_s: 30
 # Limites de contexte et de génération.
+# Calibré avec qwen3-embedding : 0,655 au minimum pour les questions documentaires
+# testées, 0,609 au maximum pour 8 questions hors corpus. À recalibrer pour bge-m3.
+similarite_min: 0.62
 sources_max: 5             # sources affichées
 sources_modele_max: 3      # sources transmises au modèle
-caracteres_source_max: 900
+caracteres_source_max: 600
 image_cote_max: 448        # pixels, photo envoyée au modèle
 tokens_generes_max: 230
 contexte_tokens: 4096

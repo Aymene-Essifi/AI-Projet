@@ -49,12 +49,29 @@ def mesures(texte: str) -> list[tuple[str, str]]:
     return resultat
 
 
+ENTETE = re.compile(r"\ANORVANE INDUSTRIES\n.{0,400}?usage pédagogique\n", re.DOTALL)
+FIN_DE_PROPOSITION = re.compile(
+    r"(?<=[.;?!])\s+|\n(?=•|Fiche A-\d{3}|A-\d{3} - |\d+(?:\.\d+)*\.? [A-ZÉÈÀ])"
+)
+TITRE_ALARME = re.compile(r"(?:Fiche )?(A-\d{3}) - ")
+
+
+def sans_entete(texte: str) -> str:
+    """Retire l'en-tête répété sur chaque page du corpus."""
+    return ENTETE.sub("", texte)
+
+
+def decrit_une_alarme(texte: str, codes: list[str]) -> bool:
+    """Vrai si le passage détaille l'alarme, et ne fait pas que la citer."""
+    return any(code in codes for code in TITRE_ALARME.findall(texte))
+
+
 def propositions(texte: str) -> list[str]:
     """Découpe en phrases ; une ligne de tableau « a | b » forme une proposition."""
     if " | " in texte:
         return [ligne.strip() for ligne in texte.splitlines() if ligne.strip()]
-    phrases = re.split(r"(?<=[.;?!])\s+", texte.replace("\n", " "))
-    return [phrase.strip() for phrase in phrases if phrase.strip()]
+    phrases = FIN_DE_PROPOSITION.split(texte)
+    return [" ".join(phrase.split()) for phrase in phrases if phrase.strip()]
 
 
 def _lignes_de_tableau(texte: str) -> list[str]:
@@ -123,10 +140,18 @@ def _sens(texte: str) -> str:
     return ""
 
 
+def _seuil_d_arret(phrase: str) -> bool:
+    """Un seuil d'arrêt et un seuil d'alarme sont deux grandeurs différentes."""
+    libelle = phrase[: MESURE.search(phrase).start()]
+    return "arret" in sans_accents(libelle)
+
+
 def contradictions(
     question: str, sources: list[dict[str, Any]], equipement: str | None
-) -> list[dict[str, Any]]:
-    """Valeurs différentes, pour une même grandeur, dans deux documents distincts.
+) -> dict[str, list[dict[str, Any]]]:
+    """Sources groupées par valeur, ou rien si les documents concordent.
+
+    Valeurs différentes, pour une même grandeur, dans deux documents distincts.
 
     Heuristique volontairement prudente : même unité, vocabulaire commun, sens
     compatible, et sujet présent dans la question.
@@ -142,13 +167,13 @@ def contradictions(
             if valeurs and len(sujet & termes(phrase)) >= 1:
                 # Le premier nombre d'une phrase porte la valeur principale.
                 candidats.append((source, phrase, valeurs[0]))
-    trouvees = []
     for i, (source_a, phrase_a, (valeur_a, unite_a)) in enumerate(candidats):
         for source_b, phrase_b, (valeur_b, unite_b) in candidats[i + 1 :]:
             if (
                 source_a["document_id"] == source_b["document_id"]
                 or unite_a != unite_b
                 or valeur_a == valeur_b
+                or _seuil_d_arret(phrase_a) != _seuil_d_arret(phrase_b)
                 or {_sens(phrase_a), _sens(phrase_b)} == {"min", "max"}
             ):
                 continue
@@ -157,16 +182,25 @@ def contradictions(
             communs = mots_a & mots_b
             if (
                 len(communs) >= 2
-                and len(communs) / min(len(mots_a), len(mots_b)) >= 0.6
+                and len(communs) / min(len(mots_a), len(mots_b)) >= 0.5
                 and len(communs & sujet) >= min(2, len(sujet))
             ):
-                trouvees.append(
-                    {
-                        "sources": (source_a, source_b),
-                        "valeurs": (f"{valeur_a} {unite_a}", f"{valeur_b} {unite_b}"),
-                    }
-                )
-    return trouvees
+                # Les sources les mieux classées fixent les deux valeurs en désaccord ;
+                # les autres documents viennent ensuite appuyer l'une ou l'autre.
+                groupes: dict[str, list[dict[str, Any]]] = {
+                    f"{valeur_a} {unite_a}": [source_a], f"{valeur_b} {unite_b}": [source_b]
+                }
+                for source, phrase, (valeur, unite) in candidats:
+                    appuis = groupes.get(f"{valeur} {unite}")
+                    if (
+                        appuis is not None
+                        and source not in appuis
+                        and len(sujet & termes(phrase)) >= min(2, len(sujet))
+                        and _seuil_d_arret(phrase) == _seuil_d_arret(phrase_a)
+                    ):
+                        appuis.append(source)
+                return groupes
+    return {}
 
 
 def demande_une_valeur(question: str) -> bool:
@@ -182,7 +216,7 @@ def extrait(texte: str, question: str, longueur: int = 480) -> str:
     def note(i: int) -> tuple[int, int, int]:
         fenetre = " ".join(phrases[i : i + 2])
         return (
-            sum(phrases[i].startswith(code) for code in codes),
+            decrit_une_alarme(phrases[i], codes),
             len(sujet & termes(fenetre)),
             -i,
         )
@@ -190,8 +224,9 @@ def extrait(texte: str, question: str, longueur: int = 480) -> str:
     debut = max(range(len(phrases)), key=note)
     retenu = phrases[debut][:longueur]
     for phrase in phrases[debut + 1 :]:
+        titre = TITRE_ALARME.match(phrase)
         if len(retenu) + len(phrase) + 1 > longueur or (
-            codes and CODE.match(phrase) and CODE.match(phrase).group() not in codes
+            codes and titre and titre.group(1) not in codes
         ):
             break
         retenu += f" {phrase}"

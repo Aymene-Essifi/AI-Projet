@@ -166,6 +166,39 @@ class ReponseTests(AgentTestCase):
         self.assertEqual(len(reponse["citations"]), 2)
         self.assertEqual(modele.appels, [])
 
+    def test_seuil_d_arret_distinct_du_seuil_d_alarme(self) -> None:
+        fiche = source(
+            "fiche_tech_pompe_a", 1,
+            "Seuil d'arrêt température palier\n90 °C\nSeuil d'alarme température palier\n80 °C",
+        )
+        etat = self.agent(CONTRAIRE, fiche, A201).demander(
+            "Quel est le seuil d'alarme de température du palier de la pompe A ?", POMPES
+        )
+        reponse = etat["reponse"]
+        self.assertEqual(reponse["status"], "needs_clarification")
+        self.assertIn("85 °C selon guide_alarmes_pompe_a (p. 2)", reponse["answer"])
+        self.assertIn(
+            "80 °C selon fiche_tech_pompe_a (p. 1), manuel_pompe_a (p. 12)", reponse["answer"]
+        )
+        self.assertNotIn("90 °C", reponse["answer"])
+
+    def test_extrait_de_la_bonne_alarme_sans_en_tete(self) -> None:
+        page = source(
+            "guide_alarmes_pompe_a", 2,
+            "NORVANE INDUSTRIES\nGuide des alarmes\nPage 2\nusage pédagogique\n"
+            "• Déclenchement : Température palier supérieure à 85 °C\n"
+            "Fiche A-202 - Pression de refoulement basse\n• Voyant : PRESS - orange fixe\n"
+            "Fiche A-203 - Fuite de garniture mécanique",
+        )
+        etat = self.agent(page).demander("Que signifie l'alarme A-202 ?", POMPES)
+        reponse = etat["reponse"]
+        self.assertEqual(reponse["mode"], "extrait")
+        self.assertEqual(
+            reponse["answer"],
+            "Extrait du document : « Fiche A-202 - Pression de refoulement basse "
+            "• Voyant : PRESS - orange fixe »",
+        )
+
     def test_abstentions_sans_appel_au_modele(self) -> None:
         cas = {
             "Quel est le mot de passe administrateur ?": "secret",
@@ -335,6 +368,30 @@ class ValidationHumaineTests(AgentTestCase):
             client.post("/tickets/inconnu/decision", json=decision, headers=entetes)
             .status_code, 404,
         )
+
+
+class SuiviTests(AgentTestCase):
+    def test_trace_mlflow_par_etape_sans_contenu_brut(self) -> None:
+        import mlflow
+
+        from src.agent.suivi import SuiviMLflow
+
+        question = "Que signifie l'alarme A-202 sur la pompe A ?"
+        agent = self.agent(A202, modele=Modele(redige("Pression basse.", "E1")))
+        etat = agent.demander(question, POMPES)
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as dossier:
+            uri = f"sqlite:///{Path(dossier).as_posix()}/mlflow.db"
+            with patch.dict(os.environ, {"MLFLOW_TRACKING_URI": uri}):
+                suivi = SuiviMLflow({"modele": "test"}, experience="test-traces")
+            suivi.enregistrer(etat)
+            suivi.terminer()
+            trace = mlflow.search_traces(return_type="list")[0]
+        self.assertEqual(
+            [e.name for e in trace.data.spans],
+            ["demande", *(e["etape"] for e in etat["chronologie"])],
+        )
+        self.assertNotIn(question, trace.to_json())
+        self.assertNotIn("Pression", trace.to_json())
 
 
 if __name__ == "__main__":

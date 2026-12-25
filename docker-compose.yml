@@ -1,5 +1,127 @@
+# Livrable 3 : docker compose up -d
+# Ancienne interface web HTTPS (facultative) : docker compose --profile web up -d
+x-l3: &l3
+  image: maintidoc-l3:0.3
+  build:
+    context: .
+    dockerfile: Dockerfile.l3
+  restart: unless-stopped
+  init: true
+  security_opt:
+    - no-new-privileges:true
+  cap_drop:
+    - ALL
+
+x-l3-env: &l3-env
+  MAINTIDOC_MODE: serveurs
+  APP_AUTH_SECRET: ${APP_AUTH_SECRET:?Set APP_AUTH_SECRET in .env}
+  POSTGRES_URL: postgresql://${POSTGRES_USER:-maintidoc}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-maintidoc}
+
+x-l3-recherche: &l3-recherche
+  <<: *l3-env
+  QDRANT_URL: http://qdrant:6333
+  QDRANT_COLLECTION: ${QDRANT_COLLECTION:-maintidoc_elements}
+  MINIO_ENDPOINT: http://minio:9000
+  MINIO_ACCESS_KEY: ${MINIO_ACCESS_KEY:?Set MINIO_ACCESS_KEY in .env}
+  MINIO_SECRET_KEY: ${MINIO_SECRET_KEY:?Set MINIO_SECRET_KEY in .env}
+  MINIO_BUCKET: ${MINIO_BUCKET:-maintidoc-corpus}
+  TEXT_ENCODER: ${TEXT_ENCODER:-bge-m3}
+  # Ollama tourne sur la machine hôte.
+  OLLAMA_BASE_URL: ${OLLAMA_DOCKER_URL:-http://host.docker.internal:11434}
+  OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen2.5vl:3b}
+  OLLAMA_EMBED_MODEL: ${OLLAMA_EMBED_MODEL:-qwen3-embedding:0.6b}
+
 services:
+  mcp:
+    <<: *l3
+    container_name: maintidoc-mcp
+    command: ["python", "-m", "src.mcp_server.server"]
+    environment:
+      <<: *l3-env
+      MCP_HOST: 0.0.0.0
+      MCP_PORT: "8765"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import socket; socket.create_connection(('127.0.0.1', 8765), 3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  ingestion:
+    <<: *l3
+    container_name: maintidoc-ingestion
+    restart: "no"
+    command: ["python", "-m", "scripts.ingest", "--si-vide"]
+    environment: *l3-recherche
+    extra_hosts:
+      - host.docker.internal:host-gateway
+    volumes:
+      - ./corpus:/app/corpus:ro
+      - modeles:/app/cache
+    depends_on:
+      postgres:
+        condition: service_healthy
+      qdrant:
+        condition: service_healthy
+      minio:
+        condition: service_healthy
+
+  api:
+    <<: *l3
+    container_name: maintidoc-api
+    command: ["python", "-m", "uvicorn", "src.interface.api:app", "--host", "0.0.0.0", "--port", "8000"]
+    environment:
+      <<: *l3-recherche
+      MAINTIDOC_PASSWORDS_JSON: ${MAINTIDOC_PASSWORDS_JSON:?Set MAINTIDOC_PASSWORDS_JSON in .env}
+      MCP_URL: http://mcp:8765/mcp
+      MLFLOW_TRACKING_URI: http://mlflow:5000
+    extra_hosts:
+      - host.docker.internal:host-gateway
+    volumes:
+      - modeles:/app/cache
+      - api_data:/app/data
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      ingestion:
+        condition: service_completed_successfully
+      mcp:
+        condition: service_healthy
+      mlflow:
+        condition: service_started
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=4)"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+
+  streamlit:
+    <<: *l3
+    container_name: maintidoc-streamlit
+    command: ["python", "-m", "streamlit", "run", "src/interface/streamlit_app.py", "--server.address=0.0.0.0", "--server.port=8501", "--server.headless=true"]
+    environment:
+      MAINTIDOC_API_URL: http://api:8000
+    ports:
+      - "127.0.0.1:8501:8501"
+    depends_on:
+      api:
+        condition: service_healthy
+
+  mlflow:
+    image: ghcr.io/mlflow/mlflow:v3.18.0
+    container_name: maintidoc-mlflow
+    restart: unless-stopped
+    command: ["mlflow", "server", "--host", "0.0.0.0", "--port", "5000", "--workers", "1", "--backend-store-uri", "sqlite:////mlflow/mlflow.db", "--artifacts-destination", "/mlflow/artifacts", "--allowed-hosts", "mlflow:5000,localhost:5000,127.0.0.1:5000"]
+    volumes:
+      - mlflow_data:/mlflow
+    ports:
+      - "127.0.0.1:5000:5000"
+
   app:
+    profiles:
+      - web
     build:
       context: .
       dockerfile: Dockerfile
@@ -13,7 +135,7 @@ services:
       APP_ENV: production
       APP_ALLOWED_HOSTS: ${APP_ALLOWED_HOSTS:-localhost,127.0.0.1}
       APP_AUTH_SECRET: ${APP_AUTH_SECRET:?Set APP_AUTH_SECRET in .env}
-      DEMO_USERS_JSON: ${DEMO_USERS_JSON:?Set DEMO_USERS_JSON in .env}
+      DEMO_USERS_JSON: ${DEMO_USERS_JSON:-}
       CHANNEL_USERS_JSON: ${CHANNEL_USERS_JSON:-}
       TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
       TELEGRAM_WEBHOOK_SECRET: ${TELEGRAM_WEBHOOK_SECRET:-}
@@ -36,6 +158,8 @@ services:
     pids_limit: 128
 
   caddy:
+    profiles:
+      - web
     image: caddy:2-alpine
     container_name: maintidoc-caddy
     restart: unless-stopped
@@ -74,8 +198,8 @@ services:
     tmpfs:
       - /tmp
     environment:
-      PUBLIC_DOMAIN: ${PUBLIC_DOMAIN:?Set PUBLIC_DOMAIN in .env}
-      ACME_EMAIL: ${ACME_EMAIL:?Set ACME_EMAIL in .env}
+      PUBLIC_DOMAIN: ${PUBLIC_DOMAIN:-maintidoc.example.invalid}
+      ACME_EMAIL: ${ACME_EMAIL:-admin@example.invalid}
     depends_on:
       app:
         condition: service_healthy
@@ -118,7 +242,7 @@ services:
       retries: 5
 
   qdrant:
-    image: qdrant/qdrant:v1.10.1
+    image: qdrant/qdrant:v1.20.0
     container_name: maintidoc-qdrant
     restart: unless-stopped
     ports:
@@ -127,7 +251,7 @@ services:
     volumes:
       - qdrant_data:/qdrant/storage
     healthcheck:
-      test: ["CMD", "wget", "-qO-", "http://localhost:6333/readyz"]
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/6333"]
       interval: 10s
       timeout: 5s
       retries: 10
@@ -172,6 +296,9 @@ services:
     restart: "no"
 
 volumes:
+  modeles:
+  api_data:
+  mlflow_data:
   postgres_data:
   qdrant_data:
   minio_data:
