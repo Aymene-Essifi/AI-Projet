@@ -62,11 +62,25 @@ class ModeleLocal:
     """Le modèle rédige ; il n'a accès à aucun outil et ne décide d'aucun droit."""
 
     def __init__(self, limites: dict[str, Any], *, fabrique: Any = ChatOllama) -> None:
-        self.nom = os.getenv("OLLAMA_MODEL") or "qwen2.5vl:3b"
+        self.nom = os.getenv("MAINTIDOC_MODEL") or "qwen3-vl:2b-instruct-q4_K_M"
         self.url = os.getenv("OLLAMA_BASE_URL") or "http://localhost:11434"
         self.limites = limites
         self.prompts = charger_prompts()
         self._fabrique = fabrique
+
+    def prechauffer(self) -> None:
+        """Charge le modèle et son prompt principal avant la première question."""
+        modele = self._fabrique(
+            model=self.nom,
+            base_url=self.url,
+            temperature=0,
+            num_ctx=self.limites["contexte_tokens"],
+            num_predict=1,
+            keep_alive=os.getenv("OLLAMA_KEEP_ALIVE") or "30m",
+            client_kwargs={"timeout": 180},
+        )
+        modele.invoke([SystemMessage(content=self.prompts["answer_v1"]["system"]),
+                       HumanMessage(content="Bonjour")])
 
     def generer(
         self,

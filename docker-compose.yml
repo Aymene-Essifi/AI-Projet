@@ -28,7 +28,7 @@ x-l3-recherche: &l3-recherche
   TEXT_ENCODER: ${TEXT_ENCODER:-bge-m3}
   # Ollama tourne sur la machine hôte.
   OLLAMA_BASE_URL: ${OLLAMA_DOCKER_URL:-http://host.docker.internal:11434}
-  OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen2.5vl:3b}
+  MAINTIDOC_MODEL: ${MAINTIDOC_MODEL:-qwen3-vl:2b-instruct-q4_K_M}
   OLLAMA_EMBED_MODEL: ${OLLAMA_EMBED_MODEL:-qwen3-embedding:0.6b}
 
 services:

@@ -19,7 +19,12 @@ from langgraph.types import Command, interrupt
 
 from src.acces.acl import Principal, is_authorized
 from src.acces.jetons import jeton_approbation
-from src.agent.analyse import analyser, autorise, charger_equipements
+from src.agent.analyse import (
+    analyser,
+    autorise,
+    charger_equipements,
+    corriger_references,
+)
 from src.agent.budgets import (
     BudgetDepasse,
     charger_budgets,
@@ -32,6 +37,7 @@ from src.agent.etat import EtatAgent
 from src.generation.modele import ErreurModele
 from src.generation.verification import (
     affirmations_non_soutenues,
+    avoue_une_absence,
     contradictions,
     decrit_une_alarme,
     demande_une_valeur,
@@ -151,7 +157,9 @@ class AgentMaintiDoc:
         observations: list[str] = []
         texte_photo = ""
         if etat.get("photo") and not analyse["refus"]:
-            texte_photo = retirer_consignes(self.ocr(etat["photo"]).strip())[0]
+            texte_photo = retirer_consignes(
+                corriger_references(self.ocr(etat["photo"]).strip())
+            )[0]
             if texte_photo:
                 observations.append(
                     "Texte lu sur la photo : " + " / ".join(texte_photo.split("\n"))[:200]
@@ -197,6 +205,8 @@ class AgentMaintiDoc:
         return self._suivi(etat, "analyser_demande", **suite)
 
     def _observer_photo(self, etat: EtatAgent) -> tuple[list[str], list[str]]:
+        if not self.budgets["photo_au_modele"]:
+            return [], []
         try:
             vue = self._appeler_modele(
                 etat,
@@ -393,21 +403,22 @@ class AgentMaintiDoc:
                     "question": etat["question"] or "Que montre cette photo ?",
                     "evidence": preuves,
                     "image_summary": (
-                        f"Jointe. Texte lu par OCR : {etat['texte_photo'][:200]}"
+                        f"Texte lu sur la photo par OCR : {etat['texte_photo'][:200]}"
                         if etat.get("photo")
-                        else "Aucune photographie n'est jointe."
+                        else "Sans objet : la question se traite avec les preuves seules."
                     ),
                 },
                 ReponseGeneree,
                 schema=ReponseGeneree.schema_contraint(list(transmis)),
-                image=etat.get("photo"),
+                image=etat.get("photo") if self.budgets["photo_au_modele"] else None,
             )
         except (ErreurModele, BudgetDepasse) as exc:
             return self._reponse_extraite(etat, textes, str(exc)), [
                 f"modele: {type(exc).__name__}"
             ]
         incertitudes = [i for i in generee.uncertainties if i.strip()]
-        if generee.status == "answered" and generee.answer:
+        absente = avoue_une_absence(generee.answer or "")
+        if generee.status == "answered" and generee.answer and not absente:
             return {
                 "status": "answered",
                 "answer": finir_phrase(generee.answer),
@@ -500,7 +511,9 @@ class AgentMaintiDoc:
             else:
                 citees = self._controle_du_modele(etat, texte, citees)
         if reponse["status"] in {"answered", "needs_clarification"}:
-            reponse["citations"] = [_citation(s) for s in citees]
+            # Deux passages d'une même page donnent une seule citation.
+            pages = {(s["document_id"], s["page"]): s for s in reversed(citees)}
+            reponse["citations"] = [_citation(s) for s in citees if s in pages.values()]
         return self._suivi(etat, "verifier_reponse", reponse=reponse, erreurs=erreurs)
 
     def _controle_du_modele(
@@ -538,25 +551,31 @@ class AgentMaintiDoc:
             "title": f"Intervention demandée sur {cible}",
             "description": f"Demande de l'utilisateur : {etat['question'].strip()[:400]}",
         }
+        references = " ; ".join(f"{s['document_id']} p. {s['page']}" for s in textes)
         erreurs = list(etat["erreurs"])
         if temps_restant(etat, self.budgets) >= self.budgets["reserve_brouillon_s"]:
             try:
-                brouillon = self._appeler_modele(
+                # Le modèle reçoit la demande et les références, pas le texte des
+                # documents : il transformait des consignes générales en constats.
+                propose = self._appeler_modele(
                     etat,
                     "ticket_draft_v1",
                     {
                         "equipment_id": f"{analyse['equipement']} ({cible})",
                         "question": etat["question"],
-                        "evidence": json.dumps(
-                            [s["text"][:500] for s in textes], ensure_ascii=False
-                        ),
+                        "evidence": references or "aucun",
                     },
                     BrouillonTicket,
                 ).model_dump()
+                if affirmations_non_soutenues(
+                    " ".join(propose.values()), f"{etat['question']} {analyse['equipement']}"
+                ):
+                    erreurs.append("brouillon: valeur absente de la demande")
+                else:
+                    brouillon = propose
             except (ErreurModele, BudgetDepasse) as exc:
                 erreurs.append(f"brouillon: {type(exc).__name__}")
         if textes:
-            references = " ; ".join(f"{s['document_id']} p. {s['page']}" for s in textes)
             brouillon["description"] += f"\nDocuments à consulter : {references}."
         return self._suivi(
             etat,

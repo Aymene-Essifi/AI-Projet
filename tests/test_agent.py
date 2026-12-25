@@ -236,6 +236,25 @@ class ReponseTests(AgentTestCase):
         etat = self.agent(loin).demander("Marque du convoyeur de lavage ?", POMPES)
         self.assertEqual(etat["reponse"]["status"], "abstained")
 
+    def test_information_absente_devient_une_abstention(self) -> None:
+        for texte, statut in (
+            ("La pression n'est pas mentionnée dans les preuves.", "abstained"),
+            ("Pression de refoulement basse. La cause n'est pas indiquée.", "answered"),
+        ):
+            with self.subTest(texte=texte):
+                etat = self.agent(A202, modele=Modele(redige(texte, "E1"))).demander(
+                    "Que signifie A-202 ?", POMPES
+                )
+                self.assertEqual(etat["reponse"]["status"], statut)
+
+    def test_reference_mal_lue_par_l_ocr(self) -> None:
+        etat = self.agent(A201, ocr="NORVANE NV-P2O0\nALARME A-2O1").demander(
+            "Que signifie ce voyant ?", POMPES, photo=b"image"
+        )
+        self.assertEqual(etat["analyse"]["equipement"], "NV-P200")
+        self.assertEqual(etat["analyse"]["codes"], ["A-201"])
+        self.assertEqual(etat["reponse"]["status"], "answered")
+
     def test_photo_ambigue_puis_photo_lisible(self) -> None:
         etat = self.agent(A201).demander("Que signifie ce voyant ?", POMPES, photo=b"x")
         self.assertEqual(etat["reponse"]["status"], "needs_clarification")
@@ -310,6 +329,19 @@ class ValidationHumaineTests(AgentTestCase):
         self.assertEqual(etat["reponse"]["proposed_action"]["etat"], "refuse")
         self.assertNotIn("create_ticket", self.mcp.appels)
         self.assertEqual(self.tickets(), [])
+
+    def test_brouillon_avec_une_valeur_inventee_remplace(self) -> None:
+        modele = Modele(brouillon=BrouillonTicket(
+            title="Fuite sur la pompe A", description="Fuite relevée à 12 bar."
+        ))
+        etat = self.agent(A201, modele=modele).demander(
+            "Crée un ticket pour la fuite de la pompe A", POMPES
+        )
+        action = etat["reponse"]["proposed_action"]
+        self.assertNotIn("12 bar", action["description"])
+        self.assertIn("la fuite de la pompe A", action["description"])
+        # Le texte des documents n'est pas transmis pour rédiger un ticket.
+        self.assertNotIn("80 °C", str(modele.appels))
 
     def test_modification_puis_approbation_puis_double_clic(self) -> None:
         agent = self.agent(A201)

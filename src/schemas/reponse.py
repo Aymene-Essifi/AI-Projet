@@ -70,21 +70,21 @@ class ReponseGeneree(Strict):
     @classmethod
     def schema_contraint(cls, identifiants: list[str]) -> dict[str, Any]:
         """Schéma JSON limité aux citations réellement fournies."""
-        texte = {"type": "string", "maxLength": 200}
+        texte = {"type": "string", "maxLength": 120}
         return {
             "type": "object",
             "additionalProperties": False,
             "required": list(cls.model_fields),
             "properties": {
                 "status": {"enum": ["answered", "needs_clarification", "abstained"]},
-                "answer": {"type": ["string", "null"], "maxLength": 480},
+                "answer": {"type": ["string", "null"], "maxLength": 320},
                 "citation_ids": {
                     "type": "array",
                     "maxItems": len(identifiants),
                     "items": {"enum": identifiants},
                 },
                 "uncertainties": {"type": "array", "maxItems": 1, "items": texte},
-                "clarification_question": {"type": ["string", "null"], "maxLength": 160},
+                "clarification_question": {"type": ["string", "null"], "maxLength": 120},
                 "proposed_action": {"type": "null"},
             },
         }
@@ -105,4 +105,4 @@ class VerificationPreuves(Strict):
 
 class BrouillonTicket(Strict):
     title: str = Field(min_length=3, max_length=120)
-    description: str = Field(min_length=3, max_length=500)
+    description: str = Field(min_length=3, max_length=400)

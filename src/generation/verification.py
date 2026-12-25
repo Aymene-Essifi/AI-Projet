@@ -63,7 +63,10 @@ def sans_entete(texte: str) -> str:
 
 def decrit_une_alarme(texte: str, codes: list[str]) -> bool:
     """Vrai si le passage détaille l'alarme, et ne fait pas que la citer."""
-    return any(code in codes for code in TITRE_ALARME.findall(texte))
+    return any(
+        titre.group(1) in codes and len(texte) - titre.end() > 120
+        for titre in TITRE_ALARME.finditer(texte)
+    )
 
 
 def propositions(texte: str) -> list[str]:
@@ -207,6 +210,19 @@ def contradictions(
     return {}
 
 
+ABSENCE = re.compile(
+    r"n'(?:est|sont) pas (?:mentionne|indique|precise|fourni|disponible)"
+    r"|ne (?:mentionne|contien|precise|indique|fourni)\w* (?:pas|aucun)"
+    r"|aucune (?:information|preuve|source|mention)"
+)
+
+
+def avoue_une_absence(reponse: str) -> bool:
+    """Vrai si la première phrase dit que l'information manque."""
+    premiere = re.split(r"(?<=[.!?])\s", reponse.strip())[0]
+    return bool(ABSENCE.search(sans_accents(premiere).replace("’", "'")))
+
+
 def demande_une_valeur(question: str) -> bool:
     return bool(DEMANDE_VALEUR.search(sans_accents(question)))
 
@@ -220,7 +236,7 @@ def extrait(texte: str, question: str, longueur: int = 480) -> str:
     def note(i: int) -> tuple[int, int, int]:
         fenetre = " ".join(phrases[i : i + 2])
         return (
-            decrit_une_alarme(phrases[i], codes),
+            any(titre in codes for titre in TITRE_ALARME.findall(phrases[i])),
             len(sujet & termes(fenetre)),
             -i,
         )

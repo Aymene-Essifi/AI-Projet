@@ -14,6 +14,9 @@ similarite_min: 0.62
 sources_max: 5             # sources affichées
 sources_modele_max: 3      # sources transmises au modèle
 caracteres_source_max: 600
+# Mesuré sans GPU : l'analyse d'une photo prend plus de 60 s. Mettre true avec un GPU.
+# Si false, la photo sert à l'OCR et à la recherche visuelle, pas au modèle.
+photo_au_modele: false
 image_cote_max: 448        # pixels, photo envoyée au modèle
-tokens_generes_max: 230
-contexte_tokens: 4096
+tokens_generes_max: 260
+contexte_tokens: 3072      # suffisant pour trois sources et une photo

@@ -424,6 +424,10 @@ def _charger(application: FastAPI) -> None:
                 },
             }
         )
+        try:
+            modele.prechauffer()
+        except Exception as exc:  # l'agent sait répondre par extrait sans le modèle
+            LOGGER.warning("Modèle non préchargé : %s", type(exc).__name__)
         etat.agent = AgentMaintiDoc(
             moteur.recherche, modele, ClientMCP(), RapidOCREngine(), budgets=budgets
         )

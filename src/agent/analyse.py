@@ -53,6 +53,16 @@ class Analyse(TypedDict):
     refus: str | None
 
 
+REFERENCE_OCR = re.compile(r"\b(NV-[PC]|A-|PMP-|CMP-)([\dOIl]{3})\b")
+
+
+def corriger_references(texte: str) -> str:
+    """Corrige O/0 et I/1 dans les références lues par OCR, et nulle part ailleurs."""
+    return REFERENCE_OCR.sub(
+        lambda m: m.group(1) + m.group(2).translate(str.maketrans("OIl", "011")), texte
+    )
+
+
 def charger_equipements(chemin: Path = CHEMIN) -> list[dict[str, Any]]:
     return yaml.safe_load(chemin.read_text("utf-8"))["equipements"]
 
