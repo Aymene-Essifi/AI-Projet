@@ -1,0 +1,28 @@
+{
+  "status": "needs_clarification",
+  "answer": "Le modèle de l'équipement ne peut pas être confirmé avec cette photo.",
+  "citations": [],
+  "observations": [
+    "Texte lu sur la photo : RESET"
+  ],
+  "uncertainties": [
+    "Une même couleur de voyant peut avoir un sens différent selon le modèle."
+  ],
+  "clarification_question": "Pouvez-vous photographier la plaque signalétique ou indiquer le modèle ?",
+  "proposed_action": null,
+  "historique": [],
+  "tickets_ouverts": [],
+  "mode": "regles",
+  "demande_id": "31b1d8ef9cb7464c8226a5bd39b4e471",
+  "results": [],
+  "execution": {
+    "etapes": [
+      "verifier_acces",
+      "analyser_demande",
+      "repondre"
+    ],
+    "appels_mcp": [],
+    "appels_modele": [],
+    "duree_s": 3.93
+  }
+}

@@ -361,7 +361,10 @@ def page_principale() -> None:
 
 
 try:
-    page_principale() if etat.token else page_connexion()
+    if etat.token:
+        page_principale()
+    else:
+        page_connexion()
 except SessionExpiree:
     deconnecter()
     st.warning("Votre session a expiré. Reconnectez-vous.")

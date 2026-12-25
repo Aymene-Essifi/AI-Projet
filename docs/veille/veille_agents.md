@@ -18,7 +18,7 @@ MaintiDoc · Livrable 3 · Aymene ESSIFI et Oussama BANANI
 
 Anthropic distingue deux familles [V01]. Dans un *workflow*, le code fixe le chemin et appelle le modèle à des endroits choisis. Dans un *agent*, le modèle décide lui-même des étapes et des outils. L'article recommande de commencer par la solution la plus simple et d'ajouter des conditions d'arrêt, comme un nombre maximal d'itérations.
 
-**Décision MaintiDoc.** Nous avons choisi un workflow LangGraph. Les étapes sont peu nombreuses et connues à l'avance, et une erreur de choix d'outil aurait des conséquences. Le modèle vision retenu ne propose d'ailleurs pas l'appel d'outils dans Ollama. Les limites sont dans `config/budgets.yaml` : 3 appels MCP, 6 appels au modèle et 60 secondes.
+**Décision MaintiDoc.** Nous avons choisi un workflow LangGraph. Les étapes sont peu nombreuses et connues à l'avance, et une erreur de choix d'outil aurait des conséquences. Le modèle ne reçoit donc aucun outil. Les limites sont dans `config/budgets.yaml` : 3 appels MCP, 6 appels au modèle et 60 secondes.
 
 **Contrepartie.** L'assistant ne sait pas inventer un parcours nouveau. Une demande qui sort des cas prévus aboutit à une question de précision ou à une abstention.
 

@@ -462,7 +462,7 @@ class SearchApiTests(unittest.TestCase):
         )
 
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.json()["status"], "insufficient_evidence")
+        self.assertEqual(response.json()["status"], "needs_clarification")
         self.assertEqual(response.json()["citations"], [])
 
 

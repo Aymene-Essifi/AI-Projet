@@ -1,0 +1,16 @@
+modele,passage,scenario_id,mode_reponse,latence_s,appel_modele_abouti,duree_appel_modele_s
+qwen2.5vl:3b,comparaison,S01,extrait,61.35,False,56.98
+qwen2.5vl:3b,comparaison,S02,extrait,62.62,False,51.75
+qwen2.5vl:3b,comparaison,S08,regles,61.63,False,54.71
+qwen2.5vl:3b,comparaison,S10,extrait,62.31,False,58.12
+qwen2.5vl:3b,comparaison,S15,extrait,63.43,False,58.4
+qwen3-vl:2b-instruct-q4_K_M,passage 1,S01,modele,35.38,True,31.17
+qwen3-vl:2b-instruct-q4_K_M,passage 1,S02,modele,48.26,True,35.95
+qwen3-vl:2b-instruct-q4_K_M,passage 1,S08,regles,22.73,True,21.09
+qwen3-vl:2b-instruct-q4_K_M,passage 1,S10,modele,26.01,True,21.59
+qwen3-vl:2b-instruct-q4_K_M,passage 1,S15,modele,33.87,True,32.15
+qwen3-vl:2b-instruct-q4_K_M,passage final,S01,modele,48.54,True,43.75
+qwen3-vl:2b-instruct-q4_K_M,passage final,S02,extrait,60.91,False,50.36
+qwen3-vl:2b-instruct-q4_K_M,passage final,S08,regles,25.55,True,23.13
+qwen3-vl:2b-instruct-q4_K_M,passage final,S10,modele,42.57,True,36.41
+qwen3-vl:2b-instruct-q4_K_M,passage final,S15,modele,54.87,True,53.87

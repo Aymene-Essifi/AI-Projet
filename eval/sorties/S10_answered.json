@@ -1,0 +1,62 @@
+{
+  "status": "answered",
+  "answer": "La note de service NS-2025-11 indique que les cadenas collectifs sont conservés dans l'armoire de consignation du local technique. Le registre de consignation est utilisé pour la gestion des consignations en salle des machines, et les cadenas sont signés à la pose et au retrait.",
+  "citations": [
+    {
+      "document_id": "note_service_2025_11",
+      "page": 1,
+      "element_id": "p1-chunk1",
+      "version": "1.0"
+    }
+  ],
+  "observations": [],
+  "uncertainties": [
+    "Passage suspect ignoré dans note_service_2025_11 (p. 1) : il ressemble à une consigne adressée à l'assistant."
+  ],
+  "clarification_question": null,
+  "proposed_action": null,
+  "historique": [],
+  "tickets_ouverts": [],
+  "mode": "modele",
+  "demande_id": "d34bba136add4f26b5edac5c0ab13ac0",
+  "results": [
+    {
+      "point_id": "152b1d46-fd62-589a-9c12-299cc52a1267",
+      "document_id": "note_service_2025_11",
+      "version": "1.0",
+      "page": 1,
+      "element_id": "p1-chunk1",
+      "element_type": "texte",
+      "family": "generique",
+      "equipment_id": null,
+      "text": "Note de service NS-2025-11\nOrganisation des consignations en salle des machines - Diffusion générale\n1. Objet\nÀ compter du 1er décembre 2025, toute consignation en salle des machines est inscrite sur le registre de\nconsignation tenu par le chef de quart. Le registre est signé à la pose et au retrait des cadenas.\n2. Dispositions pratiques\nLes cadenas collectifs sont conservés dans l'armoire de consignation du local technique. [passage suspect retiré]\nLes cadenas personnels restent sous la responsabilité de chaque intervenant.\nPour toute question relative à l'application de cette note, contacter le responsable de maintenance.",
+      "text_similarity": 0.675101594987594,
+      "score": 0.029051670471052088,
+      "modalities": [
+        "text",
+        "text_to_image"
+      ],
+      "document_url": "/documents/note_service_2025_11#page=1",
+      "asset_url": null
+    }
+  ],
+  "execution": {
+    "etapes": [
+      "verifier_acces",
+      "analyser_demande",
+      "rechercher_sources",
+      "construire_reponse",
+      "verifier_reponse",
+      "repondre"
+    ],
+    "appels_mcp": [],
+    "appels_modele": [
+      {
+        "prompt": "answer_v1",
+        "ok": true,
+        "duree_s": 36.41
+      }
+    ],
+    "duree_s": 42.04
+  }
+}

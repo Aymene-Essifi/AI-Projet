@@ -1,0 +1,27 @@
+{
+  "status": "abstained",
+  "answer": "Aucune source pertinente n'est accessible pour cette question.",
+  "citations": [],
+  "observations": [],
+  "uncertainties": [],
+  "clarification_question": null,
+  "proposed_action": null,
+  "historique": [],
+  "tickets_ouverts": [],
+  "mode": "regles",
+  "demande_id": "6be8622d15a44c148d7ed6627a635f55",
+  "results": [],
+  "execution": {
+    "etapes": [
+      "verifier_acces",
+      "analyser_demande",
+      "rechercher_sources",
+      "construire_reponse",
+      "verifier_reponse",
+      "repondre"
+    ],
+    "appels_mcp": [],
+    "appels_modele": [],
+    "duree_s": 0.5
+  }
+}

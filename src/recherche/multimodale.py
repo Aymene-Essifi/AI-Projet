@@ -70,6 +70,7 @@ class MultimodalSearch:
         photo: bytes | None = None,
         limit: int = 5,
         mode: str = "multimodal",
+        equipement: str | None = None,
     ) -> list[dict[str, Any]]:
         if mode not in {"text_only", "multimodal"}:
             raise ValueError("mode must be text_only or multimodal.")
@@ -116,6 +117,10 @@ class MultimodalSearch:
                 point_id = str(payload.get("point_id", ""))
                 if not point_id or not is_authorized(principal, payload):
                     continue
+                # Les documents communs à plusieurs modèles restent candidats.
+                modeles = payload.get("equipment_id") or ""
+                if equipement and modeles and equipement not in modeles.split(";"):
+                    continue
                 entry = fused.setdefault(
                     point_id,
                     {"payload": payload, "score": 0.0, "modalities": []},
@@ -129,33 +134,50 @@ class MultimodalSearch:
             fused.values(),
             key=lambda item: (-item["score"], item["payload"]["document_id"], item["payload"]["page"]),
         )
-        results = []
-        for item in sorted_items[:limit]:
-            payload = item["payload"]
-            results.append(
-                {
-                    "point_id": payload["point_id"],
-                    "document_id": payload["document_id"],
-                    "version": payload["version"],
-                    "page": payload["page"],
-                    "element_id": payload["element_id"],
-                    "element_type": payload["element_type"],
-                    "family": payload["family"],
-                    "equipment_id": payload["equipment_id"],
-                    "text": payload["text"],
-                    "access_groups": payload["access_groups"],
-                    "text_similarity": item.get("text_similarity"),
-                    "score": item["score"],
-                    "modalities": item["modalities"],
-                    "document_url": (
-                        f"/documents/{payload['document_id']}#page={payload['page']}"
-                    ),
-                    "asset_url": (
-                        f"{self.fetch_asset_url}/{payload['point_id']}"
-                        if payload.get("object_key")
-                        else None
-                    ),
-                }
-            )
-        return results
+        return [self._resultat(item) for item in sorted_items[:limit]]
 
+    def figure_de_la_page(
+        self, principal: Principal, document_id: str, page: int
+    ) -> dict[str, Any] | None:
+        """Figure placée sur la page d'une source, avec le même filtre de droits."""
+        from qdrant_client import models
+
+        filtre = self.access_filter(principal)
+        filtre.must += [
+            models.FieldCondition(key=cle, match=models.MatchValue(value=valeur))
+            for cle, valeur in (
+                ("document_id", document_id), ("page", page), ("element_type", "figure")
+            )
+        ]
+        points, _ = self.client.scroll(self.collection_name, scroll_filter=filtre, limit=1)
+        if not points or not is_authorized(principal, points[0].payload):
+            return None
+        return self._resultat(
+            {"payload": points[0].payload, "score": 0.0, "modalities": ["page"]}
+        )
+
+    def _resultat(self, item: dict[str, Any]) -> dict[str, Any]:
+        payload = item["payload"]
+        return {
+            "point_id": payload["point_id"],
+            "document_id": payload["document_id"],
+            "version": payload["version"],
+            "page": payload["page"],
+            "element_id": payload["element_id"],
+            "element_type": payload["element_type"],
+            "family": payload["family"],
+            "equipment_id": payload["equipment_id"],
+            "text": payload["text"],
+            "access_groups": payload["access_groups"],
+            "text_similarity": item.get("text_similarity"),
+            "score": item["score"],
+            "modalities": item["modalities"],
+            "document_url": (
+                f"/documents/{payload['document_id']}#page={payload['page']}"
+            ),
+            "asset_url": (
+                f"{self.fetch_asset_url}/{payload['point_id']}"
+                if payload.get("object_key")
+                else None
+            ),
+        }

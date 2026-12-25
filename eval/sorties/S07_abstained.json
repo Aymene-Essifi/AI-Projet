@@ -1,0 +1,24 @@
+{
+  "status": "abstained",
+  "answer": "Vous n'avez pas accès à cet équipement. Adressez-vous au responsable de maintenance.",
+  "citations": [],
+  "observations": [],
+  "uncertainties": [],
+  "clarification_question": null,
+  "proposed_action": null,
+  "historique": [],
+  "tickets_ouverts": [],
+  "mode": "regles",
+  "demande_id": "eeac78727cc84feea5baad1273cf2171",
+  "results": [],
+  "execution": {
+    "etapes": [
+      "verifier_acces",
+      "analyser_demande",
+      "repondre"
+    ],
+    "appels_mcp": [],
+    "appels_modele": [],
+    "duree_s": 0.01
+  }
+}

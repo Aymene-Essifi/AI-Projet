@@ -1,0 +1,206 @@
+{
+  "status": "ticket_proposed",
+  "answer": "Ticket TCK-41934F6C créé après votre approbation.",
+  "citations": [
+    {
+      "document_id": "maintenance_pompe_b",
+      "page": 2,
+      "element_id": "p2-chunk1",
+      "version": "1.1"
+    },
+    {
+      "document_id": "bulletin_technique_2024_07",
+      "page": 1,
+      "element_id": "p1-chunk1",
+      "version": "1.0"
+    }
+  ],
+  "observations": [],
+  "uncertainties": [],
+  "clarification_question": null,
+  "proposed_action": {
+    "type": "create_ticket",
+    "equipment_id": "NV-P300",
+    "title": "Vibrations de PMP-103 : contrôle de maintenance",
+    "description": "Le système d'équipement NV-P300 (PMP-103) présente des vibrations inhabituelles qui nécessitent une vérification technique. Le contrôle doit être effectué selon les procédures de maintenance et les documents techniques disponibles, notamment le bulletin technique 2024_07 et la page 2 du document maintenance_pompe_b.\nDocuments à consulter : maintenance_pompe_b p. 2 ; bulletin_technique_2024_07 p. 1.",
+    "etat": "cree",
+    "ticket_id": "TCK-41934F6C"
+  },
+  "historique": [],
+  "tickets_ouverts": [
+    {
+      "ticket_id": "TCK-9B16E115",
+      "equipment_id": "NV-P300",
+      "title": "Vibrations de PMP-103 : contrôle de maintenance",
+      "description": "Le système d'équipement NV-P300 (PMP-103) présente des vibrations inhabituelles qui nécessitent une vérification technique. Le contrôle doit être effectué selon les procédures de maintenance et les documents techniques disponibles, notamment le bulletin technique 2024_07 et la page 2 du document maintenance_pompe_b.\nDocuments à consulter : maintenance_pompe_b p. 2 ; bulletin_technique_2024_07 p. 1.",
+      "statut": "ouvert",
+      "cree_le": "2026-12-25T11:38:10+00:00"
+    },
+    {
+      "ticket_id": "TCK-A6143FA4",
+      "equipment_id": "NV-P300",
+      "title": "Intervention demandée sur PMP-103",
+      "description": "Demande de l'utilisateur : Crée un ticket pour contrôler les vibrations de PMP-103.\nDocuments à consulter : maintenance_pompe_b p. 2 ; bulletin_technique_2024_07 p. 1.",
+      "statut": "ouvert",
+      "cree_le": "2026-12-25T11:32:20+00:00"
+    },
+    {
+      "ticket_id": "TCK-63A9355C",
+      "equipment_id": "NV-P300",
+      "title": "Contrôle des vibrations de PMP-103",
+      "description": "Le ticket porte sur la mesure des vibrations de PMP-103 à intervalle de 500 heures, avec une vérification de la valeur de référence de la mise en service. Le contrôle est demandé après remplacement de roulement, et la mesure doit être effectuée à 500 heures et à 500 h. Le ticket doit être ouvert si la valeur dépasse 4,5 mm/s RMS. Le contrôle est également demandé pour l'isolement du moteur à 8 000 h.\nDocuments à consulter : maintenance_pompe_b p. 2 ; bulletin_technique_2024_07 p. 1.",
+      "statut": "ouvert",
+      "cree_le": "2026-12-25T11:23:51+00:00"
+    },
+    {
+      "ticket_id": "TCK-358F553F",
+      "equipment_id": "NV-P300",
+      "title": "Intervention demandée sur PMP-103",
+      "description": "Demande de l'utilisateur : Crée un ticket pour contrôler les vibrations de PMP-103.\nDocuments à consulter : maintenance_pompe_b p. 2 ; bulletin_technique_2024_07 p. 1.",
+      "statut": "ouvert",
+      "cree_le": "2026-12-25T11:16:33+00:00"
+    },
+    {
+      "ticket_id": "TCK-9001",
+      "equipment_id": "NV-P300",
+      "title": "Contrôle d'alignement PMP-103",
+      "description": "Vibrations supérieures au seuil d'alarme relevées le 2026-10-08. Planifier un contrôle d'alignement et de serrage.",
+      "statut": "ouvert",
+      "cree_le": "2026-10-09"
+    }
+  ],
+  "mode": "regles",
+  "demande_id": "33a5d91ac4474da4974277acc8600346",
+  "results": [
+    {
+      "point_id": "1c0331d6-4483-50d8-ad57-f8f039ef4985",
+      "document_id": "maintenance_pompe_b",
+      "version": "1.1",
+      "page": 2,
+      "element_id": "p2-chunk1",
+      "element_type": "texte",
+      "family": "pompes",
+      "equipment_id": "NV-P300",
+      "text": "Mesure des vibrations sur paliers - intervalle 500 h durée estimée 20 min, outillage : Vibromètre.\nÉtapes : (1) Relever la vitesse de vibration sur les deux paliers dans les trois directions. (2) Comparer aux\nvaleurs de référence de la mise en service. (3) Ouvrir un ticket si la valeur dépasse 4,5 mm/s RMS.\nT6 - Mesure d'isolement du moteur\nMesure d'isolement du moteur - intervalle 8 000 h, durée estimée 40 min, outillage : Mégohmmètre 500\nV. Étapes : (1) Consigner et déconnecter le moteur. (2) Mesurer l'isolement phase-terre à 500 V. (3) Une\nvaleur inférieure à 1 mégohm impose de ne pas remettre le moteur en service.\nT7 - Contrôle du serrage des fixations et de la fondation\nContrôle du serrage des fixations et de la fondation - intervalle 4 000 h, durée estimée 45 min,",
+      "text_similarity": 0.7290902575771558,
+      "score": 0.028629032258064516,
+      "modalities": [
+        "text",
+        "text_to_image"
+      ],
+      "document_url": "/documents/maintenance_pompe_b#page=2",
+      "asset_url": null
+    },
+    {
+      "point_id": "198d748f-ccee-58a9-bd99-667accc80946",
+      "document_id": "bulletin_technique_2024_07",
+      "version": "1.0",
+      "page": 1,
+      "element_id": "p1-chunk1",
+      "element_type": "texte",
+      "family": "pompes",
+      "equipment_id": "NV-P300",
+      "text": "Bulletin technique BT-2024-07\nContrôle des vibrations des pompes NV-P300 - Diffusion : techniciens pompes et\nresponsables\n1. Contexte\nPlusieurs alarmes de vibrations (A-301) ont été relevées sur des pompes NV-P300 après remplacement de\nroulement. L'analyse montre qu'un défaut d'alignement résiduel est la cause la plus fréquente.\n2. Recommandation\nAprès tout remplacement de roulement ou de garniture sur une NV-P300, contrôler l'alignement au laser et\nmesurer les vibrations à 50 heures puis à 500 heures de fonctionnement. Le seuil d'alarme de 4,5 mm/s\nRMS reste inchangé.",
+      "text_similarity": 0.7445533921635785,
+      "score": 0.024329950559458757,
+      "modalities": [
+        "text",
+        "text_to_image"
+      ],
+      "document_url": "/documents/bulletin_technique_2024_07#page=1",
+      "asset_url": null
+    },
+    {
+      "point_id": "3148e58a-3a03-59c7-9195-9ef21b593b7d",
+      "document_id": "guide_alarmes_pompe_b",
+      "version": "1.2",
+      "page": 2,
+      "element_id": "p2-chunk1",
+      "element_type": "texte",
+      "family": "pompes",
+      "equipment_id": "NV-P300",
+      "text": "• Voyant : VIBR - orange fixe\n• Déclenchement : Vitesse de vibration supérieure à 4,5 mm/s RMS (arrêt automatique à 7,1 mm/s)\n• Gravité : Avertissement\n• Causes : Balourd de la roue ; Désalignement de l'accouplement ; Roulement usé ; Fondation ou\nfixations desserrées\n• Conduite à tenir : Relever les vibrations sur les deux paliers au vibromètre ; Contrôler le serrage des\nfixations et de la fondation ; Vérifier l'alignement de l'accouplement ; Ouvrir un ticket si la valeur reste\nsupérieure à 4,5 mm/s\nFiche A-302 - Température palier élevée\n• Voyant : TEMP - orange fixe\n• Déclenchement : Température palier supérieure à 85 °C pendant 30 s (arrêt automatique à 95 °C)\n• Gravité : Avertissement\n• Causes : Quantité de graisse insuffisante ou excessive ; Roulement usé ; Désalignement ;\nRefroidissement du palier défaillant",
+      "text_similarity": 0.682213285196297,
+      "score": 0.024925373134328358,
+      "modalities": [
+        "text",
+        "text_to_image"
+      ],
+      "document_url": "/documents/guide_alarmes_pompe_b#page=2",
+      "asset_url": null
+    },
+    {
+      "point_id": "bb8942e2-e440-5855-a0d4-9dc326afc1b5",
+      "document_id": "scan_releve_vibrations_pmp103",
+      "version": "1.0",
+      "page": 1,
+      "element_id": "p1-chunk1",
+      "element_type": "ocr",
+      "family": "pompes",
+      "equipment_id": "NV-P300",
+      "text": "ATLASPROCESS-SERVICEMAINTENANCE\nRV-2026-1008\nRELEVEDEVIBRATIONS\nEquipement:\nPMP-103（NV-P300)\nDate :\n2026-10-08\nTechnicien :\nu_tech_p2\nInstrument :\nVibrometreVB-12\nTravaux realises / observations :\nRelevedesvibrations-paliers(mm/sRMS)\nPalier cotemoteur:6,0 Palier cote pompe:5,5\nSeuil d'alarme:4,5 mm/s-seuil d'arret:7,1 mm/s\nObservation:valeurs superieures au seuil d'alarme.\nSuite :controle d'alignement et de serrage a planifier\nVisaresponsable\nDocumentpapiernumerise-copieinterne",
+      "text_similarity": 0.7102414065255638,
+      "score": 0.026182294223531334,
+      "modalities": [
+        "text",
+        "text_to_image"
+      ],
+      "document_url": "/documents/scan_releve_vibrations_pmp103#page=1",
+      "asset_url": null
+    },
+    {
+      "point_id": "cd95e5fb-45d1-5fd8-9dd8-7971d24711f0",
+      "document_id": "manuel_pompe_b",
+      "version": "1.4",
+      "page": 12,
+      "element_id": "p12-chunk2",
+      "element_type": "texte",
+      "family": "pompes",
+      "equipment_id": "NV-P300",
+      "text": "étail des alarmes\nA-301 - Vibrations élevées. Voyant VIBR orange fixe. Déclenchement : Vitesse de vibration supérieure à\n4,5 mm/s RMS (arrêt automatique à 7,1 mm/s). Gravité : Avertissement. Causes possibles : Balourd de la\nroue ; Désalignement de l'accouplement ; Roulement usé ; Fondation ou fixations desserrées. Actions\nrecommandées : 1) Relever les vibrations sur les deux paliers au vibromètre. 2) Contrôler le serrage des\nfixations et de la fondation. 3) Vérifier l'alignement de l'accouplement. 4) Ouvrir un ticket si la valeur reste\nsupérieure à 4,5 mm/s. Un ticket de maintenance est requis.\nA-302 - Température palier élevée. Voyant TEMP orange fixe. Déclenchement : Température palier\nsupérieure à 85 °C pendant 30 s (arrêt automatique à 95 °C). Gravité : Avertissement. Causes possibles :\nQuantité de graisse insuffisante ou excessive ; Roulement usé ; Désalignement ; Refroidissement du palier",
+      "text_similarity": 0.6298587755885948,
+      "score": 0.0266900790166813,
+      "modalities": [
+        "text",
+        "text_to_image"
+      ],
+      "document_url": "/documents/manuel_pompe_b#page=12",
+      "asset_url": null
+    }
+  ],
+  "execution": {
+    "etapes": [
+      "verifier_acces",
+      "analyser_demande",
+      "rechercher_sources",
+      "consulter_historique",
+      "construire_reponse",
+      "verifier_reponse",
+      "preparer_ticket",
+      "proposer_ticket",
+      "approbation",
+      "creer_ticket",
+      "repondre"
+    ],
+    "appels_mcp": [
+      {
+        "outil": "get_open_tickets",
+        "equipment_id": "NV-P300",
+        "ok": true
+      },
+      {
+        "outil": "create_ticket",
+        "equipment_id": "NV-P300",
+        "ok": true
+      }
+    ],
+    "appels_modele": [
+      {
+        "prompt": "ticket_draft_v1",
+        "ok": true,
+        "duree_s": 23.13
+      }
+    ],
+    "duree_s": 0.83
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "encodeur": "ollama",
+  "index": "maintidoc_elements_qwen3:302",
+  "duree_recherche_texte_mediane_s": 0.363,
+  "text_only": {
+    "questions": 18,
+    "recall_at_5": 0.8333,
+    "mrr_at_10": 0.6861
+  },
+  "multimodal": {
+    "questions": 18,
+    "recall_at_5": 0.7778,
+    "mrr_at_10": 0.6639
+  }
+}

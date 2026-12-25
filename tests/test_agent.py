@@ -58,6 +58,9 @@ class Recherche:
     def search(self, *_: Any, **__: Any) -> list[dict[str, Any]]:
         return [dict(s) for s in self.sources]
 
+    def figure_de_la_page(self, *_: Any) -> None:
+        return None
+
 
 class Modele:
     """Renvoie la rédaction prévue, ou lève l'erreur prévue."""
@@ -246,6 +249,12 @@ class ReponseTests(AgentTestCase):
                     "Que signifie A-202 ?", POMPES
                 )
                 self.assertEqual(etat["reponse"]["status"], statut)
+
+    def test_gravite_exageree_remplacee_par_un_extrait(self) -> None:
+        modele = Modele(redige("A-201 est une alerte critique de température.", "E1"))
+        etat = self.agent(A201, modele=modele).demander("Que signifie A-201 ?", POMPES)
+        self.assertEqual(etat["reponse"]["mode"], "extrait")
+        self.assertNotIn("critique", etat["reponse"]["answer"])
 
     def test_reference_mal_lue_par_l_ocr(self) -> None:
         etat = self.agent(A201, ocr="NORVANE NV-P2O0\nALARME A-2O1").demander(

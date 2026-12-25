@@ -1,0 +1,151 @@
+{
+  "status": "answered",
+  "answer": "Le voyant orange indique une condition d'alerte critique. Selon les preuves fournies, le voyant orange correspond à l'alerte de **température palier élevée** (A-201), qui est un signal d'avertissement de danger.",
+  "citations": [
+    {
+      "document_id": "guide_alarmes_pompe_a",
+      "page": 1,
+      "element_id": "p1-chunk1",
+      "version": "1.2"
+    },
+    {
+      "document_id": "manuel_pompe_a",
+      "page": 10,
+      "element_id": "p10-chunk1",
+      "version": "2.0"
+    }
+  ],
+  "observations": [
+    "Texte lu sur la photo : NORVANE NV-P200 / ALARME A-201 / RESET / TEMPERATURE PALIER ELEVEE / ALIM / MARCHE / TEMP / PRESS / DEFAUT"
+  ],
+  "uncertainties": [
+    "La photographie ne contient pas de texte complet ou de description précise de l'état du voyant, mais elle indique que le"
+  ],
+  "clarification_question": null,
+  "proposed_action": null,
+  "historique": [],
+  "tickets_ouverts": [],
+  "mode": "modele",
+  "demande_id": "782b75b03f8045feba39ecd78b7ac61d",
+  "results": [
+    {
+      "point_id": "c0922ee3-e557-5bba-8541-8aedba01e2e0",
+      "document_id": "guide_alarmes_pompe_a",
+      "version": "1.2",
+      "page": 1,
+      "element_id": "p1-chunk1",
+      "element_type": "texte",
+      "family": "pompes",
+      "equipment_id": "NV-P200",
+      "text": "Guide des alarmes NV-P200\nRéf. NV-ALM-P200 - Rév. 1.2 - 09/2023\n1. Objet\nCe guide aide le technicien à interpréter les voyants et les codes d'alarme du NV-P200 et à décider de la\nconduite à tenir. Il complète le manuel NV-MAN-P200 sans le remplacer.\nPrincipe : relever d'abord le code affiché à l'écran et l'état exact des voyants (fixe ou clignotant), puis\nidentifier l'équipement par sa plaque signalétique. Une même couleur de voyant peut avoir des\nsignifications différentes d'un modèle à l'autre.\n2. Tableau récapitulatif\nCode\nDésignation\nVoyant\nÉtat du voyant\nGravité\nA-201\nTempérature palier élevée\nTEMP\norange fixe\nAvertissement\nA-202\nPression de refoulement basse\nPRESS\norange fixe\nAvertissement\nA-203\nFuite de garniture mécanique\nDEFAUT\nrouge clignotant lent (1 Hz)\nDéfaut avec arrêt\nA-204\nSurintensité moteur\nDEFAUT\nrouge fixe",
+      "text_similarity": 0.7267526442748923,
+      "score": 0.03218427835051546,
+      "modalities": [
+        "text",
+        "text_to_image",
+        "photo"
+      ],
+      "document_url": "/documents/guide_alarmes_pompe_a#page=1",
+      "asset_url": null
+    },
+    {
+      "point_id": "182bdfe3-d489-5e7e-a49f-e974509f2446",
+      "document_id": "manuel_pompe_a",
+      "version": "2.0",
+      "page": 10,
+      "element_id": "p10-chunk1",
+      "element_type": "texte",
+      "family": "pompes",
+      "equipment_id": "NV-P200",
+      "text": "8. Interface de commande et voyants\nLe panneau de commande local du NV-P200 comporte un écran d'affichage (repère 1), 5 voyants lumineux,\nun bouton RESET et un arrêt d'urgence (figure 8.1).\nFigure 8.1 - Face avant du panneau de commande du NV-P200 (voyants repérés de 2 à 6)\nSignification des voyants du NV-P200 :\nVoyant\nLibellé\nCouleur\nSignification\n2\nALIM\nvert\nVert fixe : alimentation présente.\n3\nMARCHE\nvert\nVert fixe : équipement en marche. Éteint : équipement à l'arrêt.\n4\nTEMP\norange\nOrange fixe : température palier élevée (A-201)\n5\nPRESS\norange\nOrange fixe : pression de refoulement basse (A-202) ; Orange clignotant :\nniveau d'aspiration bas (marche à sec) (A-205)\n6\nDEFAUT\nrouge\nRouge clignotant lent (1 hz) : fuite de garniture mécanique (A-203) ;\nRouge fixe : surintensité moteur (A-204)",
+      "text_similarity": 0.7233808444905707,
+      "score": 0.034794843081517215,
+      "modalities": [
+        "text",
+        "text_to_image",
+        "photo"
+      ],
+      "document_url": "/documents/manuel_pompe_a#page=10",
+      "asset_url": null
+    },
+    {
+      "point_id": "019de8d8-73d8-5bd1-a02b-b19299de0b2c",
+      "document_id": "guide_alarmes_pompe_a",
+      "version": "1.2",
+      "page": 1,
+      "element_id": "p1-chunk2",
+      "element_type": "texte",
+      "family": "pompes",
+      "equipment_id": "NV-P200",
+      "text": "de garniture mécanique\nDEFAUT\nrouge clignotant lent (1 Hz)\nDéfaut avec arrêt\nA-204\nSurintensité moteur\nDEFAUT\nrouge fixe\nDéfaut avec arrêt\nA-205\nNiveau d'aspiration bas (marche à\nsec)\nPRESS\norange clignotant\nDéfaut avec arrêt\nFigure 2.1 - Position des voyants du NV-P200\n3. Fiches alarmes\nFiche A-201 - Température palier élevée",
+      "text_similarity": 0.6870369276941717,
+      "score": 0.03481795788184705,
+      "modalities": [
+        "text",
+        "text_to_image",
+        "photo"
+      ],
+      "document_url": "/documents/guide_alarmes_pompe_a#page=1",
+      "asset_url": null
+    },
+    {
+      "point_id": "03b75813-c055-5e92-8128-61e1f4efc511",
+      "document_id": "manuel_pompe_a",
+      "version": "2.0",
+      "page": 12,
+      "element_id": "p12-table1",
+      "element_type": "tableau",
+      "family": "pompes",
+      "equipment_id": "NV-P200",
+      "text": "Code | Désignation | Voyant | État du voyant | Gravité\nA-201 | Température palier élevée | TEMP | orange fixe | Avertissement\nA-202 | Pression de refoulement basse | PRESS | orange fixe | Avertissement\nA-203 | Fuite de garniture mécanique | DEFAUT | rouge clignotant lent (1 Hz) | Défaut avec arrêt\nA-204 | Surintensité moteur | DEFAUT | rouge fixe | Défaut avec arrêt\nA-205 | Niveau d'aspiration bas (marche à\nsec) | PRESS | orange clignotant | Défaut avec arrêt",
+      "text_similarity": 0.6726467647202026,
+      "score": 0.0371614301191766,
+      "modalities": [
+        "text",
+        "text_to_image",
+        "photo"
+      ],
+      "document_url": "/documents/manuel_pompe_a#page=12",
+      "asset_url": null
+    },
+    {
+      "point_id": "39c2de5f-eda5-5ca4-af6f-e1b259ee1d5b",
+      "document_id": "guide_alarmes_pompe_a",
+      "version": "1.2",
+      "page": 1,
+      "element_id": "p1-table1",
+      "element_type": "tableau",
+      "family": "pompes",
+      "equipment_id": "NV-P200",
+      "text": "Code | Désignation | Voyant | État du voyant | Gravité\nA-201 | Température palier élevée | TEMP | orange fixe | Avertissement\nA-202 | Pression de refoulement basse | PRESS | orange fixe | Avertissement\nA-203 | Fuite de garniture mécanique | DEFAUT | rouge clignotant lent (1 Hz) | Défaut avec arrêt\nA-204 | Surintensité moteur | DEFAUT | rouge fixe | Défaut avec arrêt\nA-205 | Niveau d'aspiration bas (marche à\nsec) | PRESS | orange clignotant | Défaut avec arrêt",
+      "text_similarity": 0.6726467647202026,
+      "score": 0.036792342024900164,
+      "modalities": [
+        "text",
+        "text_to_image",
+        "photo"
+      ],
+      "document_url": "/documents/guide_alarmes_pompe_a#page=1",
+      "asset_url": null
+    }
+  ],
+  "execution": {
+    "etapes": [
+      "verifier_acces",
+      "analyser_demande",
+      "rechercher_sources",
+      "construire_reponse",
+      "verifier_reponse",
+      "repondre"
+    ],
+    "appels_mcp": [],
+    "appels_modele": [
+      {
+        "prompt": "answer_v1",
+        "ok": true,
+        "duree_s": 35.95
+      }
+    ],
+    "duree_s": 47.92
+  }
+}

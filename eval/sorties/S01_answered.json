@@ -1,0 +1,142 @@
+{
+  "status": "answered",
+  "answer": "L'alarme A-202 sur la pompe A (NV-P200) indique une pression de refoulement basse inférieure à 3,5 bar pendant plus de 10 secondes. Le voyant est orange et l'alarme est de gravité Avertissement.",
+  "citations": [
+    {
+      "document_id": "guide_alarmes_pompe_a",
+      "page": 2,
+      "element_id": "p2-chunk1",
+      "version": "1.2"
+    },
+    {
+      "document_id": "manuel_pompe_a",
+      "page": 12,
+      "element_id": "p12-chunk2",
+      "version": "2.0"
+    }
+  ],
+  "observations": [],
+  "uncertainties": [],
+  "clarification_question": null,
+  "proposed_action": null,
+  "historique": [],
+  "tickets_ouverts": [],
+  "mode": "modele",
+  "demande_id": "ccad3fbb8d714f3e925d7669d5eb7041",
+  "results": [
+    {
+      "point_id": "ebf61a98-7ede-5a80-aa81-8df0dfd4826a",
+      "document_id": "guide_alarmes_pompe_a",
+      "version": "1.2",
+      "page": 2,
+      "element_id": "p2-chunk1",
+      "element_type": "texte",
+      "family": "pompes",
+      "equipment_id": "NV-P200",
+      "text": "• Voyant : TEMP - orange fixe\n• Déclenchement : Température palier supérieure à 85 °C pendant 30 s (arrêt automatique à 90 °C)\n• Gravité : Avertissement\n• Causes : Quantité de graisse insuffisante ou excessive ; Roulement usé ou endommagé ;\nDésalignement de l'accouplement ; Ventilation du moteur obstruée\n• Conduite à tenir : Mesurer la température réelle au thermomètre infrarouge ; Contrôler la quantité de\ngraisse selon la procédure de graissage ; Inspecter la ventilation du moteur et nettoyer la grille ; Si la\ntempérature reste supérieure à 80 °C après 30 minutes, arrêter la pompe et ouvrir un ticket\nFiche A-202 - Pression de refoulement basse\n• Voyant : PRESS - orange fixe\n• Déclenchement : Pression de refoulement inférieure à 3,5 bar pendant plus de 10 s\n• Gravité : Avertissement",
+      "text_similarity": 0.7103332928754514,
+      "score": 0.022281639928698752,
+      "modalities": [
+        "text",
+        "text_to_image"
+      ],
+      "document_url": "/documents/guide_alarmes_pompe_a#page=2",
+      "asset_url": null
+    },
+    {
+      "point_id": "1568fd54-7d49-5f81-a212-cc2db7495124",
+      "document_id": "manuel_pompe_a",
+      "version": "2.0",
+      "page": 12,
+      "element_id": "p12-chunk2",
+      "element_type": "texte",
+      "family": "pompes",
+      "equipment_id": "NV-P200",
+      "text": "t\n10.1 Détail des alarmes\nA-201 - Température palier élevée. Voyant TEMP orange fixe. Déclenchement : Température palier\nsupérieure à 80 °C pendant 30 s (arrêt automatique à 90 °C). Gravité : Avertissement. Causes possibles :\nQuantité de graisse insuffisante ou excessive ; Roulement usé ou endommagé ; Désalignement de\nl'accouplement ; Ventilation du moteur obstruée. Actions recommandées : 1) Mesurer la température réelle\nau thermomètre infrarouge. 2) Contrôler la quantité de graisse selon la procédure de graissage. 3) Inspecter\nla ventilation du moteur et nettoyer la grille. 4) Si la température reste supérieure à 80 °C après 30 minutes,\narrêter la pompe et ouvrir un ticket. Un ticket de maintenance est requis.\nA-202 - Pression de refoulement basse. Voyant PRESS orange fixe. Déclenchement : Pression de\nrefoulement inférieure à 3,5 bar pendant plus de 10 s. Gravité : Avertissement. Causes possibles : Vanne de",
+      "text_similarity": 0.6158474378206873,
+      "score": 0.022366965712178936,
+      "modalities": [
+        "text",
+        "text_to_image"
+      ],
+      "document_url": "/documents/manuel_pompe_a#page=12",
+      "asset_url": null
+    },
+    {
+      "point_id": "9282003d-a320-5653-9ae7-33db2a866277",
+      "document_id": "manuel_pompe_a",
+      "version": "2.0",
+      "page": 12,
+      "element_id": "p12-chunk1",
+      "element_type": "texte",
+      "family": "pompes",
+      "equipment_id": "NV-P200",
+      "text": "10. Alarmes et défauts\nLe tableau ci-dessous récapitule les alarmes du NV-P200. Une alarme de gravité « Avertissement » n'arrête\npas l'équipement ; un « Défaut avec arrêt » provoque l'arrêt automatique.\nCode\nDésignation\nVoyant\nÉtat du voyant\nGravité\nA-201\nTempérature palier élevée\nTEMP\norange fixe\nAvertissement\nA-202\nPression de refoulement basse\nPRESS\norange fixe\nAvertissement\nA-203\nFuite de garniture mécanique\nDEFAUT\nrouge clignotant lent (1 Hz)\nDéfaut avec arrêt\nA-204\nSurintensité moteur\nDEFAUT\nrouge fixe\nDéfaut avec arrêt\nA-205\nNiveau d'aspiration bas (marche à\nsec)\nPRESS\norange clignotant\nDéfaut avec arrêt\n10.1 Détail des alarmes\nA-201 - Température palier élevée. Voyant TEMP orange fixe. Déclenchement : Température palier",
+      "text_similarity": 0.7495320792834599,
+      "score": 0.03128054740957967,
+      "modalities": [
+        "text",
+        "text_to_image"
+      ],
+      "document_url": "/documents/manuel_pompe_a#page=12",
+      "asset_url": null
+    },
+    {
+      "point_id": "c0922ee3-e557-5bba-8541-8aedba01e2e0",
+      "document_id": "guide_alarmes_pompe_a",
+      "version": "1.2",
+      "page": 1,
+      "element_id": "p1-chunk1",
+      "element_type": "texte",
+      "family": "pompes",
+      "equipment_id": "NV-P200",
+      "text": "Guide des alarmes NV-P200\nRéf. NV-ALM-P200 - Rév. 1.2 - 09/2023\n1. Objet\nCe guide aide le technicien à interpréter les voyants et les codes d'alarme du NV-P200 et à décider de la\nconduite à tenir. Il complète le manuel NV-MAN-P200 sans le remplacer.\nPrincipe : relever d'abord le code affiché à l'écran et l'état exact des voyants (fixe ou clignotant), puis\nidentifier l'équipement par sa plaque signalétique. Une même couleur de voyant peut avoir des\nsignifications différentes d'un modèle à l'autre.\n2. Tableau récapitulatif\nCode\nDésignation\nVoyant\nÉtat du voyant\nGravité\nA-201\nTempérature palier élevée\nTEMP\norange fixe\nAvertissement\nA-202\nPression de refoulement basse\nPRESS\norange fixe\nAvertissement\nA-203\nFuite de garniture mécanique\nDEFAUT\nrouge clignotant lent (1 Hz)\nDéfaut avec arrêt\nA-204\nSurintensité moteur\nDEFAUT\nrouge fixe",
+      "text_similarity": 0.7410674080182862,
+      "score": 0.025914384123339348,
+      "modalities": [
+        "text",
+        "text_to_image"
+      ],
+      "document_url": "/documents/guide_alarmes_pompe_a#page=1",
+      "asset_url": null
+    },
+    {
+      "point_id": "182bdfe3-d489-5e7e-a49f-e974509f2446",
+      "document_id": "manuel_pompe_a",
+      "version": "2.0",
+      "page": 10,
+      "element_id": "p10-chunk1",
+      "element_type": "texte",
+      "family": "pompes",
+      "equipment_id": "NV-P200",
+      "text": "8. Interface de commande et voyants\nLe panneau de commande local du NV-P200 comporte un écran d'affichage (repère 1), 5 voyants lumineux,\nun bouton RESET et un arrêt d'urgence (figure 8.1).\nFigure 8.1 - Face avant du panneau de commande du NV-P200 (voyants repérés de 2 à 6)\nSignification des voyants du NV-P200 :\nVoyant\nLibellé\nCouleur\nSignification\n2\nALIM\nvert\nVert fixe : alimentation présente.\n3\nMARCHE\nvert\nVert fixe : équipement en marche. Éteint : équipement à l'arrêt.\n4\nTEMP\norange\nOrange fixe : température palier élevée (A-201)\n5\nPRESS\norange\nOrange fixe : pression de refoulement basse (A-202) ; Orange clignotant :\nniveau d'aspiration bas (marche à sec) (A-205)\n6\nDEFAUT\nrouge\nRouge clignotant lent (1 hz) : fuite de garniture mécanique (A-203) ;\nRouge fixe : surintensité moteur (A-204)",
+      "text_similarity": 0.6696014600823863,
+      "score": 0.02207977207977208,
+      "modalities": [
+        "text",
+        "text_to_image"
+      ],
+      "document_url": "/documents/manuel_pompe_a#page=10",
+      "asset_url": null
+    }
+  ],
+  "execution": {
+    "etapes": [
+      "verifier_acces",
+      "analyser_demande",
+      "rechercher_sources",
+      "construire_reponse",
+      "verifier_reponse",
+      "repondre"
+    ],
+    "appels_mcp": [],
+    "appels_modele": [
+      {
+        "prompt": "answer_v1",
+        "ok": true,
+        "duree_s": 43.75
+      }
+    ],
+    "duree_s": 48.16
+  }
+}

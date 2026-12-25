@@ -232,7 +232,19 @@ class AgentMaintiDoc:
                 photo=etat.get("photo"),
                 limit=20,
                 mode=etat["mode_recherche"],
+                equipement=analyse["equipement"],
             )
+            # Second contrôle des droits : rien d'interdit n'atteint le modèle.
+            sources = self._reclasser(
+                etat["question"],
+                analyse,
+                [item for item in trouves if is_authorized(principal, item)],
+            )
+            if sources and not any(s["element_type"] == "figure" for s in sources):
+                figure = self.recherche.figure_de_la_page(
+                    principal, sources[0]["document_id"], sources[0]["page"]
+                )
+                sources += [figure] if figure else []
         except Exception as exc:  # index ou encodeur indisponible
             return self._suivi(
                 etat,
@@ -240,12 +252,6 @@ class AgentMaintiDoc:
                 sources=[],
                 erreurs=[*etat["erreurs"], f"recherche: {type(exc).__name__}"],
             )
-        # Second contrôle des droits : rien d'interdit n'atteint le modèle.
-        sources = self._reclasser(
-            etat["question"],
-            analyse,
-            [item for item in trouves if is_authorized(principal, item)],
-        )
         incertitudes = list(etat["incertitudes"])
         for item in sources:
             item["text"], suspect = retirer_consignes(sans_entete(item["text"]))
@@ -416,7 +422,10 @@ class AgentMaintiDoc:
             return self._reponse_extraite(etat, textes, str(exc)), [
                 f"modele: {type(exc).__name__}"
             ]
-        incertitudes = [i for i in generee.uncertainties if i.strip()]
+        # Une phrase coupée par la limite de longueur n'est pas affichée.
+        incertitudes = [
+            i.strip() for i in generee.uncertainties if i.strip().endswith((".", "!", "?"))
+        ]
         absente = avoue_une_absence(generee.answer or "")
         if generee.status == "answered" and generee.answer and not absente:
             return {

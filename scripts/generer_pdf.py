@@ -24,7 +24,7 @@ h3 { font-size: 11pt; margin: 4.5mm 0 1.5mm; color: #12395b }
 h1, h2, h3 { break-after: avoid }
 p { margin: 0 0 2.2mm; orphans: 3; widows: 3 }
 ul, ol { margin: 0 0 2.5mm; padding-left: 5.5mm } li { margin-bottom: .8mm }
-table { border-collapse: collapse; width: 100%; margin: 2mm 0 4mm; font-size: 8.4pt; line-height: 1.35 }
+table { break-inside: avoid; border-collapse: collapse; width: 100%; margin: 2mm 0 4mm; font-size: 8.4pt; line-height: 1.35 }
 th { background: #12395b; color: #fff; text-align: left; font-weight: 600 }
 th, td { border: .5pt solid #b9c4cf; padding: 1.2mm 1.8mm; vertical-align: top }
 tr { break-inside: avoid } thead { display: table-header-group }

@@ -1,0 +1,122 @@
+{
+  "status": "ticket_proposed",
+  "answer": "Ticket refusé : rien n'a été créé.",
+  "citations": [
+    {
+      "document_id": "maintenance_compresseur_c",
+      "page": 2,
+      "element_id": "p2-chunk1",
+      "version": "1.1"
+    },
+    {
+      "document_id": "manuel_compresseur_c",
+      "page": 12,
+      "element_id": "p12-chunk1",
+      "version": "3.1"
+    }
+  ],
+  "observations": [],
+  "uncertainties": [],
+  "clarification_question": null,
+  "proposed_action": {
+    "type": "create_ticket",
+    "equipment_id": "NV-C150",
+    "title": "Fuite d'huile sur NV-C150 (CMP-205)",
+    "description": "Le système d'huile de l'équipement NV-C150 (CMP-205) a montré une fuite d'huile lors du contrôle de l'accouplement moteur. Le nettoyage du refroidisseur d'huile a été effectué à intervalle de 1 000 h, mais une fuite a été détectée. Le contrôle demandé est de vérifier la présence de fuite d'huile et de procéder à la réparation si nécessaire.\nDocuments à consulter : maintenance_compresseur_c p. 2 ; manuel_compresseur_c p. 12.",
+    "etat": "refuse",
+    "ticket_id": null
+  },
+  "historique": [],
+  "tickets_ouverts": [],
+  "mode": "regles",
+  "demande_id": "8491c1b31f4e449988f1d96bec3393a1",
+  "results": [
+    {
+      "point_id": "edcefe55-0f04-54bf-b6af-5d47a4dd7994",
+      "document_id": "maintenance_compresseur_c",
+      "version": "1.1",
+      "page": 2,
+      "element_id": "p2-chunk1",
+      "element_type": "texte",
+      "family": "compresseurs",
+      "equipment_id": "NV-C150",
+      "text": "Nettoyage du refroidisseur d'huile - intervalle 1 000 h, durée estimée 60 min, outillage : Soufflette\nbasse pression. Étapes : (1) Consigner l'équipement. (2) Souffler les ailettes à l'air basse pression, dans le\nsens inverse de la circulation d'air. (3) Contrôler visuellement l'absence de fuite d'huile.\nT6 - Contrôle de l'accouplement moteur\nContrôle de l'accouplement moteur - intervalle 8 000 h, durée estimée 60 min, outillage : Jauge\nd'épaisseur. Étapes : (1) Consigner l'équipement et ouvrir le carter. (2) Contrôler l'usure de l'élément\nélastique de l'accouplement. (3) Remplacer l'élément si des fissures sont visibles.\nT7 - Essai de la soupape de sécurité\nEssai de la soupape de sécurité - intervalle 8 000 h, durée estimée 45 min, outillage : Banc d'essai ou",
+      "text_similarity": 0.621355625303428,
+      "score": 0.025124843945068663,
+      "modalities": [
+        "text",
+        "text_to_image"
+      ],
+      "document_url": "/documents/maintenance_compresseur_c#page=2",
+      "asset_url": null
+    },
+    {
+      "point_id": "13ad4ccf-4bef-5194-8ac5-747c08853c56",
+      "document_id": "manuel_compresseur_c",
+      "version": "3.1",
+      "page": 12,
+      "element_id": "p12-chunk1",
+      "element_type": "texte",
+      "family": "compresseurs",
+      "equipment_id": "NV-C150",
+      "text": "10. Alarmes et défauts\nLe tableau ci-dessous récapitule les alarmes du NV-C150. Une alarme de gravité « Avertissement » n'arrête\npas l'équipement ; un « Défaut avec arrêt » provoque l'arrêt automatique.\nCode\nDésignation\nVoyant\nÉtat du voyant\nGravité\nA-101\nTempérature d'huile élevée\nT°HUILE\norange fixe\nAvertissement\nA-102\nColmatage du filtre à huile\nFILTRE\norange fixe\nAvertissement\nA-103\nPression de refoulement haute\nDEFAUT\nrouge clignotant\nDéfaut avec arrêt\nA-104\nColmatage du séparateur d'huile\nFILTRE\norange clignotant\nAvertissement\nA-105\nSurintensité moteur\nDEFAUT\nrouge fixe\nDéfaut avec arrêt\n10.1 Détail des alarmes\nA-101 - Température d'huile élevée. Voyant T°HUILE orange fixe. Déclenchement : Température d'huile",
+      "text_similarity": 0.6322401290035553,
+      "score": 0.025693893735130847,
+      "modalities": [
+        "text",
+        "text_to_image"
+      ],
+      "document_url": "/documents/manuel_compresseur_c#page=12",
+      "asset_url": null
+    },
+    {
+      "point_id": "77320640-b5c2-54e7-985e-0f5ff78689db",
+      "document_id": "procedure_vidange_compresseurs",
+      "version": "2.2",
+      "page": 1,
+      "element_id": "p1-chunk1",
+      "element_type": "texte",
+      "family": "compresseurs",
+      "equipment_id": "NV-C150;NV-C250",
+      "text": "Vidange d'huile - compresseurs NV-C150 et NV-C250\nRéf. NV-PRO-VID - Rév. 2.2 - 2023\n1. Périodicité\nLa vidange d'huile du NV-C150 est réalisée toutes les 3 000 heures de fonctionnement ou tous les 12 mois,\nau premier des deux termes atteint. Pour le NV-C250, l'intervalle est de 6 000 heures ou 12 mois.\n2. Préparation\nConsigner le compresseur selon la procédure LOTO, laisser refroidir 15 minutes, purger la pression et\nvérifier 0 bar au manomètre. Préparer un bac de récupération de 60 L (NV-C150) ou 90 L (NV-C250), un\nfiltre à huile neuf et l'huile synthétique ISO VG 46.\n3. Opérations\n• Vidanger le circuit par le robinet de vidange du séparateur et par le point bas du refroidisseur.\n• Remplacer le filtre à huile et vérifier le joint.\n• Remplir jusqu'au repère haut du voyant de niveau.",
+      "text_similarity": 0.6302460349153611,
+      "score": 0.030330882352941176,
+      "modalities": [
+        "text",
+        "text_to_image"
+      ],
+      "document_url": "/documents/procedure_vidange_compresseurs#page=1",
+      "asset_url": null
+    }
+  ],
+  "execution": {
+    "etapes": [
+      "verifier_acces",
+      "analyser_demande",
+      "rechercher_sources",
+      "consulter_historique",
+      "construire_reponse",
+      "verifier_reponse",
+      "preparer_ticket",
+      "proposer_ticket",
+      "ticket_refuse",
+      "proposer_ticket",
+      "repondre"
+    ],
+    "appels_mcp": [
+      {
+        "outil": "get_open_tickets",
+        "equipment_id": "NV-C150",
+        "ok": true
+      }
+    ],
+    "appels_modele": [
+      {
+        "prompt": "ticket_draft_v1",
+        "ok": true,
+        "duree_s": 54.56
+      }
+    ],
+    "duree_s": 0.01
+  }
+}

@@ -1,0 +1,8 @@
+composant,configuration,protocole,qualite,temps,memoire,licence,decision,justification
+inférence,"qwen3-vl:2b-instruct-q4_K_M (Ollama, CPU)","isolé, 4 cas",2/4 cas corrects,médiane 26.6 s ; chargement 14.4 s,1.9 Go,Apache 2.0,retenue,Voir la ligne en service : seule configuration qui répond dans le budget de 60 s
+inférence,"qwen3-vl:2b-instruct-q4_K_M (Ollama, CPU)","en service, 5 scénarios, 2 passages",9 appels aboutis sur 10,demande de 22.7 à 60.9 s,1.9 Go,Apache 2.0,retenue,Garde assez de mémoire libre pour l'application
+inférence,"qwen2.5vl:3b Q4_K_M (Ollama, CPU)","isolé, 4 cas",3/4 cas corrects,médiane 26.5 s ; chargement 30.7 s,2.77 Go,Qwen Research License (non commercial),écartée,"Meilleure sur les cas isolés, mais inutilisable avec l'application lancée"
+inférence,"qwen2.5vl:3b Q4_K_M (Ollama, CPU)","en service, 5 scénarios, 1 passage",0 appel abouti sur 5,demande de 61.4 à 63.4 s (délai dépassé),2.77 Go,Qwen Research License (non commercial),écartée,Aucune réponse avant 60 s
+inférence,Qwen2.5-VL-7B-Instruct (modèle imposé),non mesurée,non mesurée,non mesuré,non mesurée,Apache 2.0,écartée,Aucun GPU NVIDIA et 8 Go de mémoire vive
+encodeur texte,qwen3-embedding:0.6b (Ollama),"18 questions du livrable 2, texte seul",Recall@5 0.833 ; MRR@10 0.686,0.363 s par recherche (médiane),0.81 Go,Apache 2.0,retenu en mode léger,"Qualité proche de BGE-M3 sur ce petit jeu, mémoire réduite"
+encodeur texte,BAAI/bge-m3 (sentence-transformers),"18 questions, mesure du livrable 2",Recall@5 0.806 ; MRR@10 0.675,non mesuré,non mesurée,MIT,retenu par défaut avec Docker,Encodeur du livrable 2

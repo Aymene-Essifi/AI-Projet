@@ -1,112 +1,166 @@
 # MaintiDoc
 
-MaintiDoc est un prototype pédagogique d’assistant documentaire multimodal pour la
-maintenance. Il doit aider un technicien à retrouver des informations dans des
-documents et des images, consulter un historique fictif et préparer un brouillon
-de ticket. Toute création de ticket exige une approbation humaine.
+Assistant documentaire multimodal et agentique pour la maintenance de pompes et de compresseurs. Il répond avec des sources vérifiées, consulte l'historique d'un équipement et prépare des tickets. Aucun ticket n'est créé sans l'approbation d'une personne.
 
-> **Limite d’usage :** les équipements, documents, images, utilisateurs et tickets
-> du dépôt sont synthétiques. MaintiDoc ne pilote aucun équipement, ne garantit pas
-> un diagnostic et ne remplace ni les procédures de sécurité ni un technicien
-> habilité.
+Projet pédagogique EMSI 2026, réalisé par Aymene ESSIFI et Oussama BANANI. Version : livrable 3, RAG agentique.
 
-## État du projet
+> **Limite d'usage.** Les équipements, documents, photos, comptes et tickets sont fictifs. MaintiDoc ne pilote aucun équipement et ne remplace ni les procédures de sécurité ni un technicien habilité.
 
-La semaine 1 a cadré le corpus, l’architecture et les risques. La semaine 2 ajoute
-l’ingestion PDF, la recherche textuelle et visuelle, ainsi qu’un filtrage des
-résultats par groupes d’accès. Les livrables et les limites sont décrits dans le
-[cadrage de la semaine 1](docs/semaine-1-cadrage-architecture.md) et le
-[guide de la semaine 2](docs/semaine-2-ingestion-recherche-acces.md).
+## Fonctionnement
 
-Le dépôt contient aussi les générateurs, les jeux de données d’évaluation et un
-serveur MCP. Le prototype web permet une connexion de démonstration et la route
-`/ask` produit une réponse extractive hors ligne ou peut appeler un VLM configuré,
-puis vérifie que les citations renvoient à des preuves récupérées. Le branchement à
-un fournisseur d’identité externe reste à réaliser. Les webhooks Telegram et
-Discord utilisent un mapping serveur des identités externes vers les comptes
-MaintiDoc, sans laisser le canal choisir les groupes d’accès.
+1. L'API identifie l'utilisateur et ses groupes.
+2. Le workflow LangGraph analyse la demande et contrôle l'accès à l'équipement.
+3. La recherche texte et image ne renvoie que des sources autorisées.
+4. Le serveur MCP fournit l'historique et les tickets ouverts, si la question le demande.
+5. Le modèle vision-langage rédige. Le code vérifie les citations, les valeurs et les contradictions.
+6. Pour un ticket, le workflow s'interrompt jusqu'à la décision de l'utilisateur.
 
-Dans l’index SQLite local, les descripteurs d’image sont préparés à l’indexation ;
-la recherche visuelle lit les descripteurs et métadonnées sans recharger les images
-sources stockées.
+![Graphe de l'agent, généré par LangGraph](docs/diagrammes/graphe_agent.png)
 
-## Données de référence
+L'image est produite à partir du code par `python -m scripts.dessiner_graphe`.
 
-`data/universe.json` est la source de vérité du corpus du dépôt. Les PDF et données
-associées sont synthétiques et reproductibles. Les limites, statistiques et usages
-autorisés sont décrits dans la [fiche du dataset](data/DATASET_CARD.md) et le
-[plan de constitution](docs/data_plan.md).
+La réponse porte un de ces quatre statuts : `answered`, `needs_clarification`, `abstained` ou `ticket_proposed`. Les limites sont dans [config/budgets.yaml](config/budgets.yaml) : 3 appels MCP, 6 appels au modèle et 60 secondes de traitement automatique.
 
-Les autres fichiers de données remis avec le projet sont un jeu distinct. Ils ne
-doivent pas être mélangés au corpus du dépôt sans conversion, traçabilité et
-validation explicites.
+## Installation
 
-## Vérifier le corpus
-
-Depuis la racine du dépôt, après installation des dépendances du projet :
+Prérequis : Python 3.13 et [Ollama](https://ollama.com). Docker Desktop est nécessaire pour l'installation complète.
 
 ```powershell
-python scripts/validate_dataset.py
+git clone https://github.com/Aymene-Essifi/AI-VIsuelle-.git maintidoc
+cd maintidoc
+ollama pull qwen3-vl:2b-instruct-q4_K_M
+ollama pull qwen3-embedding:0.6b
+python scripts/preparer_env.py
 ```
 
-Le validateur contrôle notamment les scénarios d’évaluation, les citations, les
-images référencées, le seed MCP et les séparations du jeu de reranking. Il ne valide
-pas la qualité d’un modèle ni la sécurité d’un déploiement réel.
+`preparer_env.py` crée un fichier `.env` avec des secrets aléatoires et n'écrase jamais un fichier existant. Il a seulement besoin de PyYAML (`pip install pyyaml`). Les comptes et leurs mots de passe se trouvent dans la variable `MAINTIDOC_PASSWORDS_JSON` de ce fichier. `.env` est ignoré par Git.
+
+## Lancement
+
+### Avec Docker Compose
+
+```powershell
+docker compose up -d --build
+```
+
+Cette commande lance Qdrant, PostgreSQL, MinIO, le serveur MCP, l'ingestion du corpus, l'API FastAPI, l'interface Streamlit et MLflow. Ollama reste sur la machine hôte. Le premier démarrage télécharge les encodeurs et indexe le corpus.
+
+Sur une machine de 8 Go de mémoire, mettez `TEXT_ENCODER=ollama` dans `.env` pour éviter de charger BGE-M3.
+
+| Service | Adresse |
+|---|---|
+| Interface Streamlit | http://localhost:8501 |
+| API et documentation | http://localhost:8000/docs |
+| MLflow | http://localhost:5000 |
+
+L'ancienne interface web des semaines 1 à 4 reste disponible sur https://localhost:8443 avec `docker compose --profile web up -d`.
+
+### Sans Docker
+
+```powershell
+python -m pip install -r requirements-l3.txt
+python -m scripts.lancer
+```
+
+Ce mode utilise le même code. Seul le stockage change : Qdrant embarqué, SQLite pour les données de maintenance et fichiers du corpus lus sur disque. Le premier lancement indexe le corpus, ce qui prend plusieurs minutes sur processeur. Une indexation interrompue reprend où elle s'était arrêtée. `Ctrl+C` arrête tous les services ; les journaux sont dans `data/journaux/`.
+
+### Comptes de démonstration
+
+| Compte | Accès |
+|---|---|
+| `tech_pompes` | Pompes NV-P200 et NV-P300 |
+| `tech_compresseurs` | Compresseurs NV-C150 et NV-C250 |
+| `responsable` | Tous les équipements |
+| `sous_traitant` | Documents ouverts aux sous-traitants |
+
+Un compte créé depuis l'interface rejoint le groupe des sous-traitants. L'utilisateur ne choisit jamais ses droits.
+
+## Tests
+
+```powershell
+python -m pytest tests -q
+```
+
+| Fichier | Règles vérifiées |
+|---|---|
+| [tests/test_ticket.py](tests/test_ticket.py) | Approbation obligatoire, contenu modifié, jeton d'un autre utilisateur, absence de doublon |
+| [tests/test_injection.py](tests/test_injection.py) | Consignes piégées dans un document, une image lue par OCR et une réponse MCP |
+| [tests/test_acces.py](tests/test_acces.py) | Droits sur les équipements, les sources et les outils |
+| [tests/test_agent.py](tests/test_agent.py) | Statuts, budgets, contradictions, repli et interruption |
+
+## Évaluation
+
+L'application doit être lancée.
+
+```powershell
+python -m scripts.evaluer_agent                 # les 15 scénarios
+python -m scripts.evaluer_agent --seulement S01 # un essai, sans remplacer les résultats
+python -m scripts.benchmark_inference           # comparaison des modèles
+```
+
+Le script passe par l'API réelle. Il écrit [eval/resultats_scenarios.csv](eval/resultats_scenarios.csv), `eval/metriques_agent.json`, une sortie JSON par scénario dans `eval/sorties/` et un run MLflow. Les réponses attendues sont dans [eval/scenarios_test.csv](eval/scenarios_test.csv).
+
+## Modèles
+
+| Rôle | Modèle | Remarque |
+|---|---|---|
+| Génération et vision | Qwen3-VL-2B-Instruct, quantifié en Q4 (`qwen3-vl:2b-instruct-q4_K_M`) | Remplace Qwen2.5-VL-7B, faute de GPU |
+| Recherche texte | BGE-M3, ou `qwen3-embedding:0.6b` en mode léger | Choix avec `TEXT_ENCODER` |
+| Recherche image | CLIP ViT-B/32 multilingue | |
+| OCR | RapidOCR | |
+
+Pour changer de modèle, définir `MAINTIDOC_MODEL`. Sans GPU, la photo sert à l'OCR et à la recherche visuelle, mais n'est pas envoyée au modèle. Avec un GPU, passer `photo_au_modele` à `true` dans `config/budgets.yaml`.
+
+La comparaison des configurations se trouve dans [eval/benchmark_outils.csv](eval/benchmark_outils.csv).
+
+## Organisation du dépôt
+
+```text
+config/            utilisateurs, équipements et budgets
+corpus/            PDF, figures et photos synthétiques
+docs/diagrammes/   graphe LangGraph
+docs/veille/       veille sur les agents et sources
+eval/              scénarios, résultats et benchmark
+prompts/           quatre prompts versionnés
+scripts/           ingestion, lancement, évaluation
+src/acces/         comptes, groupes et jetons signés
+src/agent/         workflow, budgets, client MCP et suivi MLflow
+src/generation/    appel au modèle et vérification des preuves
+src/indexation/    encodeurs et stockage
+src/ingestion/     extraction PDF et OCR
+src/interface/     API FastAPI et interface Streamlit
+src/mcp_server/    trois outils de maintenance
+src/recherche/     recherche multimodale filtrée
+src/schemas/       schémas Pydantic
+tests/             tests automatiques
+app/, web/         interface web des semaines 1 à 4
+```
+
+## Sécurité
+
+- Les droits sont vérifiés par le code et par le serveur MCP, jamais par le modèle.
+- Le modèle n'a accès à aucun outil.
+- Les documents, le texte OCR et les réponses MCP sont traités comme des données.
+- L'approbation d'un ticket est signée et liée à l'utilisateur, à l'équipement et au contenu exact.
+- Les journaux et MLflow ne contiennent ni question, ni photo, ni jeton.
+
+## Limites connues
+
+- Les brouillons en attente sont gardés en mémoire : un redémarrage de l'API les efface.
+- Sans GPU, une réponse rédigée par le modèle peut demander plusieurs dizaines de secondes.
+- Si le modèle dépasse le délai ou n'est pas soutenu par les sources, l'utilisateur reçoit un extrait exact du document.
+- L'authentification est une démonstration, pas un fournisseur d'identité.
+
+## Interface web des semaines 1 à 4
+
+Cette interface utilise un autre corpus, décrit par `data/universe.json` et sa [fiche](data/DATASET_CARD.md). `python scripts/validate_dataset.py` en vérifie la cohérence.
 
 ## Documentation
 
-- [Cadrage, architecture cible et risques](docs/semaine-1-cadrage-architecture.md)
-- [Ingestion, recherche et contrôle d’accès](docs/semaine-2-ingestion-recherche-acces.md)
-- [Réponse fondée sur les preuves et VLM facultatif](docs/semaine-3-reponse-multimodale.md)
-- [Interface web et authentification de démonstration](docs/semaine-4-interface-authentification.md)
-- [Plan et limites du corpus](docs/data_plan.md)
-- [Fiche dataset et statistiques vérifiées](data/DATASET_CARD.md)
-- [Décisions techniques](docs/decisions.md)
-- [Workflow MCP et approbation](docs/mcp_workflow.md)
-
-Les paramètres sensibles doivent rester dans `.env`, fichier ignoré par Git. Ne
-jamais y placer de données industrielles ou personnelles pour ce prototype.
-
-## Extension L2 — corpus remis et recherche Qdrant
-
-Le corpus remis pour le travail est maintenant conservé sous `corpus/`, distinct
-de `data/universe.json` et de ses données de test. L'extension d'ingestion,
-authentification de démonstration et recherche multimodale est dans
-`src/maintidoc_l2/`. L'inventaire est sous `corpus/inventaire.csv`; la provenance
-manquante des prompts est consignée dans `corpus/prompts_corpus.md`.
-
-Installation locale (Python 3.13) :
-
-```powershell
-python -m pip install -r requirements.txt
-Copy-Item .env.example .env
-# Remplacer les valeurs CHANGE-ME par des secrets locaux distincts.
-docker compose up -d
-# Interface principale HTTPS locale : https://localhost:8443
-python -m scripts.prepare_l2_evaluation --corpus corpus
-python -m scripts.ingest --corpus corpus --exclude-photos-file corpus\evaluation\photo_holdout.txt
-uvicorn --env-file .env src.maintidoc_l2.api:app --reload
-```
-
-Dans un autre terminal, lancer l'interface avec
-`streamlit run src\maintidoc_l2\streamlit_app.py`. `APP_AUTH_SECRET`,
-`MAINTIDOC_PASSWORDS_JSON`, `POSTGRES_URL`, `MINIO_ACCESS_KEY` et
-`MINIO_SECRET_KEY` doivent être configurés avant l'usage. Les photos de
-`photo_holdout.txt` ne sont pas indexées pendant l'évaluation, afin d'éviter de
-retrouver une image de test exacte dans l'index.
-L'interface Streamlit permet aussi de créer un compte; les nouveaux comptes
-reçoivent automatiquement le groupe `grp_soustraitants`, sans pouvoir choisir
-leurs droits. Les mots de passe sont stockés sous forme de hash dans
-`AUTH_DATABASE_PATH` (par défaut `data/auth.sqlite3`). Ce parcours L2 est
-distinct du parcours de demande avec validation de l'interface web principale.
-
-Après ingestion, `python -m scripts.evaluate_l2 --corpus corpus` calcule
-Recall@5 et MRR@10 sur les questions avec des références document/page. Les
-benchmarks indépendants sont exécutés avec `python -m scripts.benchmark_ocr` et
-`python -m scripts.benchmark_image_encoders`. Ils téléchargent leurs modèles et
-peuvent nécessiter plusieurs minutes et une connexion réseau.
-
-Le corpus est synthétique. L'équipe confirme l'autorisation de publier les données
-fournies, mais la validation automatisée ne remplace pas la revue humaine de
-chaque document. Les prompts d'origine et la licence de la source ne figurent pas
-dans les données reçues; ces éléments restent à documenter.
+- [Veille sur les agents](docs/veille/veille_agents.md)
+- [Semaine 1 : cadrage et architecture](docs/semaine-1-cadrage-architecture.md)
+- [Semaine 2 : ingestion, recherche et accès](docs/semaine-2-ingestion-recherche-acces.md)
+- [Semaine 3 : réponse multimodale](docs/semaine-3-reponse-multimodale.md)
+- [Semaine 4 : interface et authentification](docs/semaine-4-interface-authentification.md)
+- [Décisions techniques](docs/decisions.md) et [workflow MCP](docs/mcp_workflow.md)
+- [Origine du corpus](corpus/prompts_corpus.md) et [plan des données](docs/data_plan.md)

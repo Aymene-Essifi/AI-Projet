@@ -121,8 +121,11 @@ def soutient(reponse: str, preuve: str) -> bool:
     return bool(mots) and len(mots & termes(preuve)) / len(mots) >= 0.3
 
 
+GRAVITE = re.compile(r"\b(critique|danger\w*|urgen\w+|grave|imminent\w*|arret automatique)\b")
+
+
 def affirmations_non_soutenues(reponse: str, preuves: str) -> list[str]:
-    """Codes, modèles et mesures de la réponse absents de toutes les preuves."""
+    """Codes, modèles, mesures et mots de gravité absents de toutes les preuves."""
     connues = set(mesures(preuves))
     absentes = [
         f"{valeur} {unite}"
@@ -131,6 +134,9 @@ def affirmations_non_soutenues(reponse: str, preuves: str) -> list[str]:
     ]
     for motif in (CODE, MODELE):
         absentes += sorted(set(motif.findall(reponse)) - set(motif.findall(preuves)))
+    absentes += sorted(
+        set(GRAVITE.findall(sans_accents(reponse))) - set(GRAVITE.findall(sans_accents(preuves)))
+    )
     return list(dict.fromkeys(absentes))
 
 
